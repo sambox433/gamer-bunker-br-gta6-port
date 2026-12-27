@@ -51,9 +51,9 @@
 
 ## 📸 Prints Reais Rodando na AMD RX 590 GME (8 GB) + Ryzen 5 5500
 
-| Cidade / Estacionamento (Perfil Realismo 936p — 41 FG) | Na Moto em Vice City / Leonida (Gráfico Nítido, 0 Artefatos) |
-| :---: | :---: |
-| ![GTA VI RX 590 Gamer Bunker BR - Print 1](assets/screenshot-1.png) | ![GTA VI RX 590 Gamer Bunker BR - Print 2](assets/screenshot-2.png) |
+| Cidade / Estacionamento (Perfil Realismo 936p — 41 FG) | Na Moto em Vice City / Leonida (Gráfico Nítido, 0 Artefatos) | Celular do Jason em 1ª Pessoa (47 FG na Estrada!) |
+| :---: | :---: | :---: |
+| ![GTA VI RX 590 Gamer Bunker BR - Print 1](assets/screenshot-1.png) | ![GTA VI RX 590 Gamer Bunker BR - Print 2](assets/screenshot-2.png) | ![Celular do Jason ao vivo no GTA VI - 47 FG](assets/screenshot-3-celular.jpg) |
 
 ---
 
@@ -83,6 +83,8 @@ Vá na aba **[Releases](../../releases/latest)** à direita (ou clique no botão
 
 ## 🪟 Tutorial Completo — Windows 10 e Windows 11
 
+![Guia Visual Passo a Passo — Windows 10 e Windows 11](assets/guia-windows.svg)
+
 ### Pré-requisitos
 - Windows 10 (21H2+) ou Windows 11 **64-bit**
 - Driver de vídeo atualizado (AMD Adrenalin / NVIDIA / Intel)
@@ -99,6 +101,9 @@ Vá na aba **[Releases](../../releases/latest)** à direita (ou clique no botão
 6. Aguarde a primeira compilação dos shaders (nas próximas aberturas carrega muito rápido!).
 
 ### 📱 Como usar o Celular do Jason no Windows 10 / 11 (QR Code no Wi-Fi)
+
+![Guia Visual — Celular do Jason no seu Smartphone Real via Wi-Fi QR Code](assets/guia-celular-jason.svg)
+
 1. **Não precisa instalar Python nem nenhum programa extra!**
 2. Clique no botão azul **`Abrir Celular do Jason (QR Code no Wi-Fi)`** dentro do Launcher — ou clique com o botão direito em **`Celular-do-Jason-Windows.bat`** → **Executar como Administrador** *(recomendado na primeira vez para liberar a porta `8087` na sua rede Wi-Fi)*.
 3. Se o **Firewall do Windows** perguntar, marque **Redes Privadas** e clique em **Permitir acesso**.
@@ -108,6 +113,8 @@ Vá na aba **[Releases](../../releases/latest)** à direita (ou clique no botão
 ---
 
 ## 🐧 Tutorial Completo — Linux
+
+![Guia Visual Passo a Passo — Linux](assets/guia-linux.svg)
 
 ### Pré-requisitos
 - Distribuição Linux 64-bit (**CachyOS, Arch Linux, Ubuntu, Linux Mint, Pop!_OS, Fedora, SteamOS**, etc.)
