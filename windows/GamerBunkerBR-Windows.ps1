@@ -257,7 +257,7 @@ try {
 $tdrStatus = if ($tdrVal -ge 8) { "Anti-Crash GPU (TdrDelay ${tdrVal}s): ATIVO" } else { "Anti-Crash GPU (TdrDelay ${tdrVal}s padrao): clique em 'Corrigir Anti-Crash' abaixo!" }
 
 $lblInfo = New-Object System.Windows.Forms.Label
-$lblInfo.Text = "v2.4 Anti-Crash Definitivo (Lucia/Policia): VKD3D no_descriptor_heap + --stream-budget 2800 +`nKEPT_MIPS=128 + COLD_THREADS=2 + Perto Nitido (0 quadradinhos) + Celular do Jason (QR) + SDL3.`n$tdrStatus"
+$lblInfo.Text = "v2.4 Motor 0.4.0 Estavel Windows (Zero Crash em Colisoes/Lucia): MESH_IB=64 + --stream-budget 2800 +`nKEPT_MIPS=128 + EVEN_PACING=1 + Perto Nitido (0 quadradinhos) + Salva Graficos + Celular do Jason.`n$tdrStatus"
 $lblInfo.ForeColor = if ($tdrVal -ge 8) { [System.Drawing.Color]::FromArgb(140, 240, 185) } else { [System.Drawing.Color]::FromArgb(255, 213, 79) }
 $lblInfo.Location = New-Object System.Drawing.Point(22, 282)
 $lblInfo.Size = New-Object System.Drawing.Size(665, 65)
@@ -339,15 +339,25 @@ $btnPlay.Add_Click({
             [System.Environment]::SetEnvironmentVariable($kv[0].Trim(), $val, "Process")
         }
     }
-    # Correcao definitiva Anti-Crash Windows (identica a estabilidade do 0.4.0/0.4.1 em perseguicoes/pipelines!):
-    [System.Environment]::SetEnvironmentVariable("VKD3D_CONFIG", "no_staggered_submit,no_descriptor_heap", "Process")
+    # Correcao definitiva Anti-Crash Windows (100% motor 0.4.0 oficial Windows — sem flags 0.4.1 Linux!):
+    [System.Environment]::SetEnvironmentVariable("VKD3D_CONFIG", "no_staggered_submit", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_MESH_IB", "64", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_MESH_SOFT", $null, "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_MESH_PSO_DEDUP", $null, "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_MESH_ARG_DEDUP", $null, "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_SKIP_EMPTY_LISTS", $null, "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_LATE_WATER", $null, "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_STALL_S", $null, "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_STACKS_AT_KILL", $null, "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_PHASE_RATE", "24:0;25:0;26:0;44:0;40:0", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_FRAME_CAP", "30", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_EVEN_PACING", "1", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_KEPT_MIPS_MB", "128", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_COPYBACK_RATE", "1", "Process")
-    [System.Environment]::SetEnvironmentVariable("LARP_LATE_MOST", "256", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_PIPELINE_COLD_THREADS", "2", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_PRELOAD_THREADS", "6", "Process")
-    [System.Environment]::SetEnvironmentVariable("LARP_COPY_MEMO", "0", "Process")
-    [System.Environment]::SetEnvironmentVariable("LARP_TEXTURE_AT_CACHE", "0", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_COPY_MEMO", $null, "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_TEXTURE_AT_CACHE", $null, "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_FSR_RCAS", $p.Rcas, "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_TRAFFIC_DENSITY", $p.Traffic, "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_CROWD_DENSITY", $p.Crowd, "Process")
