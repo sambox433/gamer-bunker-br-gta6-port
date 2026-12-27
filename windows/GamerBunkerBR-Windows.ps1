@@ -110,8 +110,8 @@ function Apply-Profile($key) {
 }
 
 $form = New-Object System.Windows.Forms.Form
-$form.Text = "Gamer Bunker BR v2.3 — GTA VI (Windows 10/11 Lite)"
-$form.Size = New-Object System.Drawing.Size(720, 525)
+$form.Text = "Gamer Bunker BR v2.3.1 — GTA VI (Windows 10/11 Anti-Crash)"
+$form.Size = New-Object System.Drawing.Size(720, 565)
 $form.StartPosition = "CenterScreen"
 $form.BackColor = [System.Drawing.Color]::FromArgb(14, 18, 30)
 $form.ForeColor = [System.Drawing.Color]::White
@@ -119,7 +119,7 @@ $form.FormBorderStyle = "FixedSingle"
 $form.MaximizeBox = $false
 
 $lblTitle = New-Object System.Windows.Forms.Label
-$lblTitle.Text = "GAMER BUNKER BR v2.3"
+$lblTitle.Text = "GAMER BUNKER BR v2.3.1"
 $lblTitle.Font = New-Object System.Drawing.Font("Segoe UI", 20, [System.Drawing.FontStyle]::Bold)
 $lblTitle.Location = New-Object System.Drawing.Point(20, 14)
 $lblTitle.AutoSize = $true
@@ -222,12 +222,37 @@ $cmbProfile.Add_SelectedIndexChanged({
     $lblDesc.Text = $Profiles[$k].Desc
 })
 
+$tdrVal = 2
+try {
+    $reg = Get-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers" -Name "TdrDelay" -ErrorAction SilentlyContinue
+    if ($reg -and $reg.TdrDelay) { $tdrVal = [int]$reg.TdrDelay }
+} catch {}
+$tdrStatus = if ($tdrVal -ge 8) { "Anti-Crash GPU (TdrDelay ${tdrVal}s): ATIVO" } else { "Anti-Crash GPU (TdrDelay ${tdrVal}s padrao): clique em 'Corrigir Anti-Crash' abaixo!" }
+
 $lblInfo = New-Object System.Windows.Forms.Label
-$lblInfo.Text = "Novidades v2.3: Celular do Jason (QR Code no Wi-Fi), Meta GPU LivePix, LATE_MOST=512, PSO/ARG DEDUP,`nCOPYBACK_RATE=4, phase 21:2/18:4, CPU otimizada (WAIT_SPIN=0, 6 workers), skip.txt e SDL3.dll (PS4/PS5).`n(Requer os arquivos do jogo GTA VI ja instalados no seu PC, de preferencia em SSD.)"
-$lblInfo.ForeColor = [System.Drawing.Color]::FromArgb(190, 206, 232)
+$lblInfo.Text = "Hotfix v2.3.1 Anti-Crash: --stream-budget 2800 (evita estourar VRAM na fuga da policia/Lucia),`nCOPYBACK_RATE=2, LATE_MOST=384, SUBRENDER automatico, Celular do Jason (QR) e SDL3.dll.`n$tdrStatus"
+$lblInfo.ForeColor = if ($tdrVal -ge 8) { [System.Drawing.Color]::FromArgb(140, 240, 185) } else { [System.Drawing.Color]::FromArgb(255, 213, 79) }
 $lblInfo.Location = New-Object System.Drawing.Point(22, 282)
 $lblInfo.Size = New-Object System.Drawing.Size(665, 65)
 $form.Controls.Add($lblInfo)
+
+$btnFix = New-Object System.Windows.Forms.Button
+$btnFix.Text = if ($tdrVal -ge 8) { "Anti-Crash Windows Ativo (TdrDelay ${tdrVal}s)" } else { "Corrigir Anti-Crash Windows (TdrDelay 10s + Firewall 8087)" }
+$btnFix.Font = New-Object System.Drawing.Font("Segoe UI", 9.5, [System.Drawing.FontStyle]::Bold)
+$btnFix.BackColor = if ($tdrVal -ge 8) { [System.Drawing.Color]::FromArgb(26, 94, 58) } else { [System.Drawing.Color]::FromArgb(196, 98, 0) }
+$btnFix.ForeColor = [System.Drawing.Color]::White
+$btnFix.FlatStyle = "Flat"
+$btnFix.Location = New-Object System.Drawing.Point(22, 355)
+$btnFix.Size = New-Object System.Drawing.Size(665, 36)
+$btnFix.Add_Click({
+    $fixBat = Join-Path $Root "Anti-Crash-Windows-Admin.bat"
+    if (Test-Path $fixBat) {
+        Start-Process -FilePath $fixBat -WorkingDirectory $Root
+    } else {
+        Start-Process powershell -Verb RunAs -ArgumentList '-NoProfile -ExecutionPolicy Bypass -Command "New-ItemProperty -Path HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers -Name TdrDelay -PropertyType DWord -Value 10 -Force | Out-Null; New-ItemProperty -Path HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers -Name TdrDdiDelay -PropertyType DWord -Value 10 -Force | Out-Null; Write-Host ''TdrDelay = 10s aplicado! Reinicie o PC uma vez.'' -ForegroundColor Green; Pause"'
+    }
+})
+$form.Controls.Add($btnFix)
 
 $btnPhone = New-Object System.Windows.Forms.Button
 $btnPhone.Text = "Abrir Celular do Jason (QR Code no Wi-Fi)"
@@ -235,7 +260,7 @@ $btnPhone.Font = New-Object System.Drawing.Font("Segoe UI", 10, [System.Drawing.
 $btnPhone.BackColor = [System.Drawing.Color]::FromArgb(0, 151, 178)
 $btnPhone.ForeColor = [System.Drawing.Color]::White
 $btnPhone.FlatStyle = "Flat"
-$btnPhone.Location = New-Object System.Drawing.Point(22, 355)
+$btnPhone.Location = New-Object System.Drawing.Point(22, 400)
 $btnPhone.Size = New-Object System.Drawing.Size(415, 38)
 $btnPhone.Add_Click({
     $bat = Join-Path $Root "Celular-do-Jason-Windows.bat"
@@ -249,18 +274,18 @@ $btnPix.Font = New-Object System.Drawing.Font("Segoe UI", 10, [System.Drawing.Fo
 $btnPix.BackColor = [System.Drawing.Color]::FromArgb(230, 145, 0)
 $btnPix.ForeColor = [System.Drawing.Color]::Black
 $btnPix.FlatStyle = "Flat"
-$btnPix.Location = New-Object System.Drawing.Point(447, 355)
+$btnPix.Location = New-Object System.Drawing.Point(447, 400)
 $btnPix.Size = New-Object System.Drawing.Size(240, 38)
 $btnPix.Add_Click({ Start-Process "https://livepix.gg/gamerbunkerbr" })
 $form.Controls.Add($btnPix)
 
 $btnPlay = New-Object System.Windows.Forms.Button
-$btnPlay.Text = "JOGAR GTA VI  —  GAMER BUNKER BR v2.3"
+$btnPlay.Text = "JOGAR GTA VI  —  GAMER BUNKER BR v2.3.1"
 $btnPlay.Font = New-Object System.Drawing.Font("Segoe UI", 13, [System.Drawing.FontStyle]::Bold)
 $btnPlay.BackColor = [System.Drawing.Color]::FromArgb(255, 46, 136)
 $btnPlay.ForeColor = [System.Drawing.Color]::White
 $btnPlay.FlatStyle = "Flat"
-$btnPlay.Location = New-Object System.Drawing.Point(22, 405)
+$btnPlay.Location = New-Object System.Drawing.Point(22, 448)
 $btnPlay.Size = New-Object System.Drawing.Size(665, 56)
 $btnPlay.Add_Click({
     $g = $txtPath.Text.Trim()
@@ -284,6 +309,9 @@ $btnPlay.Add_Click({
             [System.Environment]::SetEnvironmentVariable($kv[0].Trim(), $val, "Process")
         }
     }
+    [System.Environment]::SetEnvironmentVariable("LARP_KEPT_MIPS_MB", "256", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_COPYBACK_RATE", "2", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_LATE_MOST", "384", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_FSR_RCAS", $p.Rcas, "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_TRAFFIC_DENSITY", $p.Traffic, "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_CROWD_DENSITY", $p.Crowd, "Process")
@@ -293,7 +321,7 @@ $btnPlay.Add_Click({
     [System.Environment]::SetEnvironmentVariable("LARP_CACHE_DIR", (Join-Path $Root "cache"), "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_FSR_PATH", (Join-Path $EngineDir "fsr"), "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_DITTOSR_PATH", (Join-Path $EngineDir "dittosr"), "Process")
-    Start-Process -FilePath (Join-Path $EngineDir "larp.exe") -ArgumentList "run `"$exe`" --execute -- -skipToIIS" -WorkingDirectory $EngineDir
+    Start-Process -FilePath (Join-Path $EngineDir "larp.exe") -ArgumentList "run `"$exe`" --stream-budget 2800 --execute -- -skipToIIS" -WorkingDirectory $EngineDir
     $form.Close()
 })
 $form.Controls.Add($btnPlay)
