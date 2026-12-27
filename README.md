@@ -2,14 +2,14 @@
 
 <img src="assets/bunker-br-icon.svg" alt="Gamer Bunker BR" width="110" />
 
-# 🎮 Gamer Bunker BR v2.2 — GTA VI Lite Port & Launcher (Windows 10/11 & Linux)
+# 🎮 Gamer Bunker BR v2.3 — GTA VI Lite Launcher, Polaris Optimizer & Real Smartphone Companion (Windows 10/11 & Linux)
 
-**Launcher ultraleve + pacote completo de otimizações para placas AMD RX 580 / RX 590 GME (8 GB Polaris) e CPUs Ryzen**
+**Open-source Lite Launcher + AMD Polaris (RX 580 / RX 590 GME) optimization suite + Real-Time "Jason's Companion Phone" over local Wi-Fi QR Code — compatible with LarpCity (`larp`) / Acontese AMD Legacy.**
 
 [![YouTube](https://img.shields.io/badge/YouTube-@GAMER--BUNKER--BR-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/@GAMER-BUNKER-BR)
 [![Windows 10/11](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?style=for-the-badge&logo=windows&logoColor=white)](#-tutorial-completo--windows-10-e-windows-11)
 [![Linux](https://img.shields.io/badge/Linux-Arch%20%2F%20Ubuntu%20%2F%20Fedora-FCC624?style=for-the-badge&logo=linux&logoColor=black)](#-tutorial-completo--linux)
-[![Release v2.2](https://img.shields.io/badge/Download-Releases%20v2.2-2EA44F?style=for-the-badge)](../../releases/latest)
+[![Release v2.3](https://img.shields.io/badge/Download-Releases%20v2.3-2EA44F?style=for-the-badge)](../../releases/latest)
 [![LivePix](https://img.shields.io/badge/Apoiar_GPU_Nova-LivePix-FFB300?style=for-the-badge&logo=pix&logoColor=black)](https://livepix.gg/gamerbunkerbr)
 
 <br/>
@@ -18,45 +18,55 @@
   <img src="assets/youtube-qr.png" alt="QR Code @GAMER-BUNKER-BR" width="130" />
 </a>
 
-📺 **Inscreva-se no Canal Oficial:** [https://www.youtube.com/@GAMER-BUNKER-BR](https://www.youtube.com/@GAMER-BUNKER-BR) (**`@GAMER-BUNKER-BR`**)  
-💛 **Apoie a Meta da GPU Nova (Meta R$ 2.000):** [https://livepix.gg/gamerbunkerbr](https://livepix.gg/gamerbunkerbr)  
-*Escaneie o QR Code acima com o celular ou clique no botão dentro do próprio Launcher!*
+📺 **Official YouTube Channel:** [https://www.youtube.com/@GAMER-BUNKER-BR](https://www.youtube.com/@GAMER-BUNKER-BR) (**`@GAMER-BUNKER-BR`**)  
+💛 **Support our New GPU Goal (LivePix):** [https://livepix.gg/gamerbunkerbr](https://livepix.gg/gamerbunkerbr)
 
 </div>
 
 ---
 
+## 🌐 English Overview (PortWatch VI & International Community)
+
+**Gamer Bunker BR** is an open-source, zero-bloat **Launcher + AMD Polaris Optimization Pack + Real-Time Companion Phone Web App** for running GTA VI builds powered by **LarpCity (`larp`) / Acontese AMD Legacy** on both **Windows 10/11** and **Linux**.
+
+> ⚠️ **Legal / Policy Notice:** This repository **NEVER hosts, links, or redistributes any leaked GTA VI game assets, keys, or Rockstar executables**. All source code for the Linux launcher (`linux/`), Windows launcher & companion phone (`windows/`), and tuned configuration profiles (`configs/`) is openly auditable in this repository under GPL-3.0 / LGPL-2.1 / MIT licenses (see [`LICENSE`](LICENSE) and [`PROVENANCE.md`](PROVENANCE.md)).
+
+### Compatibility & Key Features
+| Feature | Windows 10 / 11 (64-bit) | Linux (CachyOS / Arch / Ubuntu / Fedora / SteamOS) |
+| :--- | :---: | :---: |
+| **Compatible Engine / Build** | LarpCity (`larp`) / Acontese AMD Legacy 0.4.1+ | LarpCity (`larp`) / Acontese AMD Legacy 0.4.1+ (umu + Proton + Mesa RADV 26.3.3) |
+| **3 Performance/Quality Profiles** | ✅ `PRO (45–55 FPS)`, `30 BRUTO (No FG)`, `REALISMO (936p)` | ✅ `PRO (45–55 FPS)`, `30 BRUTO (No FG)`, `REALISMO (936p)` |
+| **Jason's Companion Phone (Wi-Fi QR Code)** | ✅ Native PowerShell/.NET (zero installs!) | ✅ Native Python 3 stdlib (~0.1% CPU) |
+| **Live In-Game Phone Mirror + Remote Controls** | ✅ Live RAM JPEG crop + D-Pad + `R` close + Snapmatic | ✅ Live RAM JPEG crop + D-Pad + `R` close + Snapmatic + Live RX 590/Ryzen Telemetry |
+| **PlayStation DualShock 4 / DualSense** | ✅ Native `SDL3.dll` included | ✅ Native `SDL3.dll` + BlueZ fix guide |
+| **AMD Polaris (RX 470/480/570/580/590) Tuning** | ✅ `LATE_MOST=512`, `PSO/ARG DEDUP`, `COPYBACK_RATE=4`, `phase 21:2;18:4`, `WAIT_SPIN=0`, `RCAS`, `skip.txt` | ✅ Same + `RADV_TEX_ANISO=16` + LACT Auto-Boost (`1400 MHz @ 150 W`) |
+
+### Repository Source Structure
+- [`linux/`](linux/) — Native GTK3 launcher (`bunker_br_launcher.py`), Companion Phone server (`companion_phone.py`), QR Code launcher (`show_phone_qr.py`), and portable installer (`instalar-linux.sh`)
+- [`windows/`](windows/) — Native WinForms launcher (`GamerBunkerBR-Windows.ps1` + `.bat`) and zero-dependency Companion Phone server (`GamerBunkerBR-Phone-Windows.ps1` + `Celular-do-Jason-Windows.bat`)
+- [`configs/`](configs/) — Tuned `rx580_env.txt`, `settings.ini`, `tc_o2a.txt`, `visual_1c.txt`, `skip.txt`, and `controls.ini`
+- [`meta.json`](meta.json) — Remote JSON backing the community GPU goal bar in the Companion Phone app
+
+---
+
 ## 📸 Prints Reais Rodando na AMD RX 590 GME (8 GB) + Ryzen 5 5500
 
-| Estacionamento / Cidade (Perfil Realismo 936p — 41 FG) | Na Moto em Vice City / Leonida (Gráfico Nítido, 0 Artefatos) |
+| Cidade / Estacionamento (Perfil Realismo 936p — 41 FG) | Na Moto em Vice City / Leonida (Gráfico Nítido, 0 Artefatos) |
 | :---: | :---: |
-| ![GTA VI RX 590 Gamer Bunker BR v2.2 - Print 1](assets/screenshot-1.png) | ![GTA VI RX 590 Gamer Bunker BR v2.2 - Print 2](assets/screenshot-2.png) |
+| ![GTA VI RX 590 Gamer Bunker BR - Print 1](assets/screenshot-1.png) | ![GTA VI RX 590 Gamer Bunker BR - Print 2](assets/screenshot-2.png) |
 
 ---
 
-> ⚠️ **AVISO IMPORTANTE:** Este repositório **NÃO contém os arquivos do jogo GTA VI** (~209 GB) nem saves pessoais. Você precisa já ter a pasta `Game` do jogo (`game_scarlett_master.exe`) no seu computador (de preferência instalada em **SSD**).
+## 🆕 Novidades da v2.3 (Celular do Jason no seu Smartphone Real + Compatibilidade PortWatch VI)
 
----
-
-## 🚀 O que mudou na v2.2 (em relação à v2.1)
-
-### ⚡ Mais Fluidez e FPS (GPU + CPU destravadas)
-- **Zero travas de fila na GPU (`LARP_LATE_MOST=512`):** eliminou `4,6 ms` de espera em `lists in the air`, levando o aproveitamento real da placa de ~77% para **96–100%**.
-- **Deduplicação na emulação de Mesh Shaders (`LARP_MESH_PSO_DEDUP=1` + `LARP_MESH_ARG_DEDUP=1`):** reduz chamadas redundantes de estado de pipeline e argumentos sem perder 1 pixel de qualidade.
-- **Menos gargalo na fila de cópia (`LARP_COPYBACK_RATE=4`):** reduz readbacks GPU→CPU em 75%.
-- **CPU muito mais fria e rápida (`LARP_WAIT_SPIN_US=0`, `LARP_LOG=warn`, `LARP_SUBRENDER_WORKERS=6`):** removeu o loop de espera que superaquecia o Ryzen e cortou mais de 5.000 linhas/min de log na thread principal — elevando o clock real sustentado de ~3,85 GHz para **4,17 GHz**!
-- **Ritmo destravado (`LARP_FRAME_CAP=60`, `LARP_EVEN_PACING=0`):** acabou com as travas artificiais do ritmo em 30 FPS.
-- **Auto-Boost GPU LACT atualizado (Linux):** agora destrava o limite de potência (`150 W`) e clock (`1400 MHz @ 1150 mV`) automaticamente em placas Polaris com VBIOS capada.
-
-### 🎨 Gráfico mais Nítido e Correções Visuais
-- **Sombras parabolóides e mapa de reflexo otimizados (`phase 21:2;18:4`):** economiza 50%–75% do custo dessas fases **sem causar manchas pretas no chão**.
-- **Corte cirúrgico de névoa/bloom (`skip.txt`):** remove *pixel shaders* pesados de bloom/névoa volumétrica de postes e coronas, deixando a imagem **mais limpa e nítida** sem artefatos.
-- **Água e distância de árvores calibradas (`water_quality=low`, `imposter.trees 36`):** alivia a `phase 11` (que custava >7 ms mesmo no meio da cidade) mantendo `decal_quality=high`, `hair_gpu_memory_budget=high`, **Anisotrópico 16x**, `MIP_BIAS auto` e **`RCAS 0.72–0.80`**.
-
-### 🪟 Novo Launcher Windows 10/11 + 🎮 Controles PlayStation
-- **Launcher Windows 10/11 (`GamerBunkerBR-Windows.ps1`) atualizado com os 3 perfis selecionáveis** (`PRO`, `30 BRUTO` e `REALISMO`) igual ao Linux!
-- **Perfil `30 BRUTO (Sem FG)` turbinado:** atualizado para `1280×720 + FSR 3.1.6 Balanced + RCAS 0.80` e culling mais curto para máximo FPS nativo.
-- **`SDL3.dll` incluso nativamente:** suporte completo a controles **PlayStation DualShock 4 / DualSense** (ícones PlayStation + vibração) além de controles **Xbox / XInput**.
+- **📱 Celular do Jason via QR Code (Windows 10/11 & Linux):** conecte seu smartphone real na mesma rede Wi-Fi e tenha na palma da mão:
+  - **Espelho Ao Vivo da Telinha do Celular do Jason** (enquadramento exato `Só Celular`, `Amplo` ou `Tela Toda` — veja mensagens, contatos e notificações do jogo direto no seu celular!).
+  - **Controle Remoto sem piscada na tela:** `📱 Abrir (▲)`, `❌ Fechar (R)`, D-Pad completo (`▲ ▼ ◄ ► OK ⌫`), `🎥 Câmera (F8)`, `🗺️ Mapa (M)`, `🤝 G`, `🎯 E` e `🔫 Y`.
+  - **📸 Snapmatic & Galeria:** tire fotos em Full HD do GTA VI pelo seu celular e baixe na hora para postar!
+  - **⚡ Telemetria & Otimizador Ao Vivo:** veja FPS, clock, temperatura da RX 590/Ryzen e ligue/desligue `skip.txt`, distância de árvores e Turbo LACT sem reiniciar o jogo.
+  - **💛 Barra de Meta GPU Nova integrada ao LivePix (`livepix.gg/gamerbunkerbr`)** com atualização remota via `meta.json`.
+- **🔓 Código-fonte 100% aberto na branch `main`:** todos os scripts Python, PowerShell, Bash e configs otimizadas estão abertos e auditáveis no repositório (compatível com o tracker **PortWatch VI**).
+- **⚡ Todas as otimizações de fluidez da v2.2 inclusas:** `LARP_LATE_MOST=512`, `PSO/ARG DEDUP`, `COPYBACK_RATE=4`, `LARP_WAIT_SPIN_US=0`, `LARP_LOG=warn`, `SUBRENDER_WORKERS=6`, `FRAME_CAP=60`, `EVEN_PACING=0`, `phase 21:2;18:4`, `water_quality=low`, `skip.txt` sem piscada no vidro do celular e `SDL3.dll` (DualShock 4/DualSense).
 
 ---
 
@@ -66,103 +76,102 @@ Vá na aba **[Releases](../../releases/latest)** à direita (ou clique no botão
 
 | Sistema Operacional | Arquivo para Baixar | Tamanho |
 | :--- | :--- | :--- |
-| **Windows 10 / Windows 11 (64-bit)** | `Gamer-Bunker-BR-Windows-v2.2.zip` | ~84 MB |
-| **Linux (Arch, CachyOS, Ubuntu, Mint, Fedora, SteamOS)** | `Gamer-Bunker-BR-Linux-v2.2.tar.xz` | ~47 MB |
+| **Windows 10 / Windows 11 (64-bit)** | `Gamer-Bunker-BR-Windows-v2.3.zip` | ~84 MB |
+| **Linux (Arch, CachyOS, Ubuntu, Mint, Fedora, SteamOS)** | `Gamer-Bunker-BR-Linux-v2.3.tar.xz` | ~47 MB |
 
 ---
 
 ## 🪟 Tutorial Completo — Windows 10 e Windows 11
 
-### Pré-requisitos (Windows)
+### Pré-requisitos
 - Windows 10 (21H2+) ou Windows 11 **64-bit**
 - Driver de vídeo atualizado (AMD Adrenalin / NVIDIA / Intel)
 - [Microsoft Visual C++ Redistributable 2015–2022 (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe) instalado
-- Jogo GTA VI salvo de preferência em um **SSD**
+- Pasta `Game` do GTA VI (`game_scarlett_master.exe`) já instalada no seu PC (**de preferência em SSD**)
 
-### Passo a passo
-1. Baixe **`Gamer-Bunker-BR-Windows-v2.2.zip`** na aba **[Releases](../../releases/latest)**.
-2. Clique com o botão direito no `.zip` → **Extrair Tudo...** para uma pasta simples (exemplo: `C:\GamerBunkerBR\`).
-   - *Evite extrair dentro de pastas com acentos ou dentro de `Arquivos de Programas`.*
-3. Abra a pasta extraída **`Gamer-Bunker-BR-Windows-v2.2`**.
-4. Dê dois cliques no arquivo **`GamerBunkerBR-Windows.bat`**.
-   - *Se aparecer a tela azul do **Windows SmartScreen ("O Windows protegeu o computador")**: clique em **Mais informações** → **Executar assim mesmo**.*
-5. Na janela do **Gamer Bunker BR v2.2**, clique em **`Procurar...`** e selecione a pasta **`Game`** do seu GTA VI (onde fica **`game_scarlett_master.exe`**).
-6. Escolha o **Perfil de Desempenho / Qualidade** desejado (`PRO`, `30 BRUTO` ou `REALISMO`) e clique em **`JOGAR GTA VI — GAMER BUNKER BR v2.2`**.
-7. **Pronto!** Na primeira vez que abrir, aguarde a compilação inicial dos shaders (depois abre bem mais rápido).
+### Passo a passo — Instalar e Jogar no Windows
+1. Baixe **`Gamer-Bunker-BR-Windows-v2.3.zip`** na aba **[Releases](../../releases/latest)**.
+2. Clique com o botão direito no `.zip` → **Extrair Tudo...** para uma pasta simples sem acentos (ex.: `C:\GamerBunkerBR\`).
+3. Abra a pasta **`Gamer-Bunker-BR-Windows-v2.3`** e dê dois cliques em **`GamerBunkerBR-Windows.bat`**.
+   - *Se aparecer o aviso azul do **Windows SmartScreen ("O Windows protegeu o computador")**, clique em **Mais informações** → **Executar assim mesmo**.*
+4. Clique em **`Procurar...`** e selecione a pasta **`Game`** do seu GTA VI (onde está o `game_scarlett_master.exe`).
+5. Escolha um dos **3 perfis** (`PRO`, `30 BRUTO` ou `REALISMO`) e clique em **`JOGAR GTA VI — GAMER BUNKER BR v2.3`**.
+6. Aguarde a primeira compilação dos shaders (nas próximas aberturas carrega muito rápido!).
+
+### 📱 Como usar o Celular do Jason no Windows 10 / 11 (QR Code no Wi-Fi)
+1. **Não precisa instalar Python nem nenhum programa extra!**
+2. Clique no botão azul **`Abrir Celular do Jason (QR Code no Wi-Fi)`** dentro do Launcher — ou clique com o botão direito em **`Celular-do-Jason-Windows.bat`** → **Executar como Administrador** *(recomendado na primeira vez para liberar a porta `8087` na sua rede Wi-Fi)*.
+3. Se o **Firewall do Windows** perguntar, marque **Redes Privadas** e clique em **Permitir acesso**.
+4. Vai abrir uma janela com o **QR Code** e o endereço local (ex.: `http://192.168.1.XX:8087`).
+5. Com o seu **celular real no mesmo Wi-Fi do PC**, aponte a câmera para o QR Code → pronto! Toque em **`▶ LIGAR AO VIVO`** na aba **📱 Jason** para ver a telinha do celular do Jason em tempo real e controlar tudo (inclusive fechar com **`❌ Fechar (R)`**)!
 
 ---
 
 ## 🐧 Tutorial Completo — Linux
 
-### Pré-requisitos (Linux)
-- Distribuição Linux 64-bit atualizada (**CachyOS, Arch Linux, Ubuntu, Linux Mint, Pop!_OS, Fedora, SteamOS**, etc.)
-- **Python 3** + **GTK3** (já vêm instalados na maioria das distros com XFCE, GNOME, Cinnamon, MATE e KDE)
-- Driver Vulkan instalado (`vulkan-radeon` para AMD)
-- *(Opcional — recomendado para RX 580/590)* **LACT** instalado para o **Auto-Boost GPU (`1400 MHz @ 150 W`)** funcionar automaticamente
+### Pré-requisitos
+- Distribuição Linux 64-bit (**CachyOS, Arch Linux, Ubuntu, Linux Mint, Pop!_OS, Fedora, SteamOS**, etc.)
+- **Python 3** + **GTK3** + **Vulkan** (`vulkan-radeon` para AMD)
+- Para o **Celular do Jason (QR)** funcionar 100% no Linux, tenha instalados: `qrencode`, `ffmpeg` e `xdotool`:
+  - **Arch / CachyOS:** `sudo pacman -S --needed qrencode ffmpeg xdotool`
+  - **Ubuntu / Mint / Pop!_OS:** `sudo apt install qrencode ffmpeg xdotool`
+  - **Fedora:** `sudo dnf install qrencode ffmpeg xdotool`
+- *(Opcional — recomendado para RX 580/590)* **LACT** instalado para o **Auto-Boost GPU (`1400 MHz @ 150 W`)**
 
-### Passo a passo
-1. Baixe **`Gamer-Bunker-BR-Linux-v2.2.tar.xz`** na aba **[Releases](../../releases/latest)**.
-2. Abra o **Terminal** na pasta onde o arquivo foi baixado e execute:
+### Passo a passo — Instalar e Jogar no Linux
+1. Baixe **`Gamer-Bunker-BR-Linux-v2.3.tar.xz`** na aba **[Releases](../../releases/latest)**.
+2. Abra o **Terminal** na pasta onde baixou e execute:
 
 ```bash
-tar -xf Gamer-Bunker-BR-Linux-v2.2.tar.xz
-cd Gamer-Bunker-BR-Linux-v2.2
+tar -xf Gamer-Bunker-BR-Linux-v2.3.tar.xz
+cd Gamer-Bunker-BR-Linux-v2.3
 chmod +x instalar-linux.sh
 ./instalar-linux.sh
 ```
 
-3. O instalador vai perguntar o caminho completo da pasta **`Game`** do seu GTA VI. Exemplo:
-   ```text
-   /home/seu_usuario/Games/GTA 6 - Grand Theft Auto VI/Game
-   ```
-   Cole o caminho e aperte **Enter**.
-4. Dê dois cliques no ícone **`Gamer Bunker BR`** criado na sua **Área de Trabalho**!
-5. Escolha um dos **3 perfis prontos** e clique em **JOGAR**:
+3. Informe o caminho completo da pasta **`Game`** do seu GTA VI (ex.: `/home/seu_usuario/Games/GTA 6/Game`) e aperte **Enter**.
+4. O instalador cria **2 atalhos** prontos na sua Área de Trabalho:
+   - **`Gamer Bunker BR`** — Launcher Lite com 3 perfis + Auto-Boost GPU + QR Code do canal.
+   - **`Celular do Jason (QR)`** — Sobe o servidor local na porta `8087` e abre o QR Code na tela para conectar seu smartphone no mesmo Wi-Fi!
 
-| Perfil no Launcher (Windows & Linux) | Resolução / Modo | Indicado Para |
+---
+
+## ⚙️ Tabela dos 3 Perfis (Windows & Linux)
+
+| Perfil | Configuração | Indicado Para |
 | :--- | :--- | :--- |
 | **GAMER BUNKER PRO (45–55 FPS)** | `1664×936` + FSR 3.1.6 Performance + FG 2x + RCAS 0.72 | **Recomendado** — máxima fluidez com ótima nitidez |
 | **GAMER BUNKER 30 BRUTO (Sem FG)** | `1280×720` + FSR 3.1.6 Balanced + RCAS 0.80 + FG Off | Máximo FPS nativo e menor latência nos comandos |
-| **GAMER BUNKER REALISMO (936p)** | `1664×936` + FSR 3.1.6 Balanced + FG 2x + RCAS 0.72 | Melhor qualidade visual, mais carros e distância |
+| **GAMER BUNKER REALISMO (936p)** | `1664×936` + FSR 3.1.6 Balanced + FG 2x + RCAS 0.72 | Melhor visual, mais carros e maior alcance |
 
 ---
 
-## 🎮 Controles e Gamepad
+## 🎮 Controles & Gamepad
 
-### Teclado e Mouse (Pré-configurados em `controls.ini`)
-- **`W A S D`** — Movimentação
-- **`E`** — Mirar arma
-- **`Y`** — Atirar
-- **`G`** — Interagir
-- **`F8`** — Alternar centralização automática da câmera em veículos (`auto / off / on`)
-
-### Controle (Xbox / PlayStation DualShock 4 / DualSense)
-- Conecte o controle (**USB ou Bluetooth**) **antes** de abrir o jogo (`SDL3.dll` já vem incluso para ícones PlayStation nativos!).
-- **No Linux com controle PS4 via Bluetooth (BlueZ 5.70+):** se conectar no Bluetooth mas não responder no jogo, rode:
-  ```bash
-  sudo sed -i 's/^#ClassicBondedOnly=true/ClassicBondedOnly=false/' /etc/bluetooth/input.conf && sudo systemctl restart bluetooth
-  ```
+- **`W A S D`** — Movimentação | **`E`** — Mirar | **`Y`** — Atirar | **`G`** — Interagir
+- **`▲`** — Abrir Celular do Jason | **`R`** — Fechar Celular do Jason | **`M`** — Mapa | **`F8`** — Câmera em veículos
+- **Controles Xbox / PlayStation (DualShock 4 & DualSense):** conecte antes de abrir o jogo (`SDL3.dll` já incluso para ícones PlayStation!).
+  - *No Linux com PS4 via Bluetooth (BlueZ 5.70+):*
+    ```bash
+    sudo sed -i 's/^#ClassicBondedOnly=true/ClassicBondedOnly=false/' /etc/bluetooth/input.conf && sudo systemctl restart bluetooth
+    ```
 
 ---
 
-## 🛠️ Dicas de Desempenho & Solução de Problemas
+## 📜 Credits, Provenance & Open-Source Licenses
 
-- **Instale sempre em SSD:** rodar de HD mecânico causa travamentos e demora para carregar texturas.
-- **Ative o XMP / DOCP na BIOS:** memória RAM em velocidade padrão (2133/2400 MHz) derruba muito o FPS em CPUs Ryzen.
-- **No Windows (AMD Adrenalin):** ativar *Filtragem Anisotrópica 16x* no perfil do jogo deixa ruas e paredes ainda mais nítidas sem custo de FPS.
-- **Monitore a temperatura da CPU/GPU:** manter o Ryzen abaixo de `85 °C` evita redução automática de clock (*thermal throttling*).
+**Gamer Bunker BR** is a community launcher, Polaris optimization suite, and Wi-Fi Companion Phone built on top of open-source community work:
+- **LarpCity (`larp`) & Acontese AMD Legacy** — GPL-3.0-or-later
+- **vkd3d-proton** — LGPL-2.1-or-later
+- **Mesa RADV, FidelityFX SDK, DittoSR, DXVK & D3D12MA** — MIT / Apache-2.0 / zlib
 
----
-
-## 📜 Licenças e Créditos Open-Source
-
-Este projeto redistribui o motor e componentes open-source em conformidade com as respectivas licenças incluídas em `LICENSE`, `PROVENANCE.md` e na pasta `licencas/` dentro dos pacotes (**GPL-3.0-or-later**, **LGPL-2.1-or-later**, **MIT / Apache-2.0 / zlib**).
+Full provenance and all third-party license notices are preserved in [`LICENSE`](LICENSE), [`PROVENANCE.md`](PROVENANCE.md), and inside `licencas/` in every release package.
 
 ---
 
 <div align="center">
 
 Feito pela comunidade para a comunidade • **Gamer Bunker BR**  
-📺 **[https://www.youtube.com/@GAMER-BUNKER-BR](https://www.youtube.com/@GAMER-BUNKER-BR)**
+📺 **[https://www.youtube.com/@GAMER-BUNKER-BR](https://www.youtube.com/@GAMER-BUNKER-BR)** • 💛 **[https://livepix.gg/gamerbunkerbr](https://livepix.gg/gamerbunkerbr)**
 
 </div>
