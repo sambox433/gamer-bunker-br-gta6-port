@@ -16,7 +16,7 @@ import threading
 import time
 from pathlib import Path
 
-ENGINE_ROOT = Path.home() / ".local/share/AconteseAMDLegacy/app")
+ENGINE_ROOT = Path.home() / ".local/share/AconteseAMDLegacy/app"
 CFG_DIR = ENGINE_ROOT / "AconteseAMDLegacy"
 TOML_PATH = CFG_DIR / "AconteseAMDLegacy-linux.toml"
 SETTINGS_PATH = CFG_DIR / "data" / "7952987A" / "settings.ini"
@@ -27,13 +27,13 @@ VISUAL_PATH = CFG_DIR / "visual_1c.txt"
 LOG_PATH = CFG_DIR / "logs" / "play.log"
 SAVES_PATH = CFG_DIR / "data" / "7952987A" / "saves"
 GAME_DIR = Path("__GAME_DIR__")
-DRIVER_MARK = Path.home() / ".local/share/AconteseAMDLegacy/driver/em_uso.txt")
+DRIVER_MARK = Path.home() / ".local/share/AconteseAMDLegacy/driver/em_uso.txt"
 BACKEND_BIN = ENGINE_ROOT / "AconteseAMDLegacy-linux"
 SPLASH_IMG = GAME_DIR / "xbs_splash.png"
-ICON_PATH = Path.home() / ".local/share/BunkerBRLauncher/bunker-br-icon.svg")
-QR_PATH = Path.home() / ".local/share/BunkerBRLauncher/youtube-qr.png")
+ICON_PATH = Path.home() / ".local/share/BunkerBRLauncher/bunker-br-icon.svg"
+QR_PATH = Path.home() / ".local/share/BunkerBRLauncher/youtube-qr.png"
 YOUTUBE_URL = "https://www.youtube.com/@GAMER-BUNKER-BR"
-STATE_PATH = Path.home() / ".local/share/BunkerBRLauncher/state.json")
+STATE_PATH = Path.home() / ".local/share/BunkerBRLauncher/state.json"
 LACT_SOCK = "/run/lactd.sock"
 GPU_ID = "1002:6FDF-1002:0B31-0000:01:00.0"
 
@@ -193,6 +193,7 @@ def set_gpu_mode(mode="high"):
 def load_state():
     default = {
         "profile": "fluido",
+        "applied_profile": "",
         "fg_override": "auto",
         "fps_bar": "140",
         "close_on_play": True,
@@ -204,6 +205,122 @@ def load_state():
     except Exception:
         pass
     return default
+
+
+def sync_ingame_settings_to_toml():
+    """Sincroniza todas as alteracoes salvas dentro do jogo (settings.ini) de volta para o TOML,
+    garantindo que o motor nao sobrescreva as configuracoes graficas personalizadas ao reabrir."""
+    if not SETTINGS_PATH.exists() or not TOML_PATH.exists():
+        return False
+    try:
+        pic = {}
+        untested = {}
+        section = ""
+        for raw in SETTINGS_PATH.read_text(encoding="utf-8", errors="ignore").splitlines():
+            line = raw.strip()
+            if not line or line.startswith(";") or line.startswith("#"):
+                continue
+            if line.startswith("[") and line.endswith("]"):
+                section = line[1:-1].strip().lower()
+                continue
+            if "=" in line:
+                k, v = line.split("=", 1)
+                k = k.strip()
+                v = v.strip()
+                if section == "picture":
+                    pic[k] = v
+                elif section == "untested":
+                    untested[k] = v
+
+        bool_keys = {"nvapi_cvv", "first_person", "hdr"}
+        int_keys = {"hdr_max_nits", "hdr_paper_white"}
+        float_keys = {"exposure"}
+        str_keys = {
+            "language", "resolution", "frame_rate", "sync_interval", "upscaler",
+            "scaling_mode", "upscaler_mode", "upscaler_sharpening", "taa",
+            "texture_detail", "frame_generation", "frame_generator", "reflex",
+            "motion_blur", "motion_blur_limit", "motion_blur_scale", "gamma",
+            "hud_placement", "hud_scale",
+        }
+
+        toml_updates = {"advisor": "false"}
+        for k, v in pic.items():
+            vl = v.lower()
+            if k in bool_keys:
+                toml_updates[k] = "true" if vl in ("on", "true", "1", "yes") else "false"
+            elif k in int_keys:
+                try:
+                    toml_updates[k] = str(int(float(v)))
+                except ValueError:
+                    pass
+            elif k in float_keys:
+                try:
+                    toml_updates[k] = f"{float(v):.2f}"
+                except ValueError:
+                    pass
+            elif k in str_keys:
+                safe_v = v.replace("\\", "\\\\").replace('"', '\\"')
+                toml_updates[k] = f'"{safe_v}"'
+
+        new_lines = []
+        seen = set()
+        for line in TOML_PATH.read_text(encoding="utf-8", errors="ignore").splitlines():
+            s = line.strip()
+            if s.startswith("extra."):
+                continue
+            if s and not s.startswith("#") and "=" in s:
+                k = s.split("=", 1)[0].strip()
+                if k in toml_updates:
+                    new_lines.append(f"{k} = {toml_updates[k]}")
+                    seen.add(k)
+                    continue
+            new_lines.append(line)
+
+        for k, v in toml_updates.items():
+            if k not in seen:
+                new_lines.append(f"{k} = {v}")
+
+        for k in sorted(untested.keys()):
+            safe_v = untested[k].replace("\\", "\\\\").replace('"', '\\"')
+            new_lines.append(f'extra.{k} = "{safe_v}"')
+
+        TOML_PATH.write_text("\n".join(new_lines) + "\n", encoding="utf-8")
+        return True
+    except Exception:
+        return False
+
+
+def update_quick_options(fg_override=None, fps_bar=None, profile="fluido"):
+    """Atualiza apenas Frame Gen ou Barra de FPS sem apagar outras configuracoes salvas no jogo."""
+    if fg_override is not None:
+        p = PROFILES.get(profile, PROFILES["fluido"])
+        fg = fg_override if fg_override in ("2x", "off") else p["frame_generation"]
+        if SETTINGS_PATH.exists():
+            txt = SETTINGS_PATH.read_text(encoding="utf-8", errors="ignore")
+            txt = re.sub(r"(?m)^(\s*frame_generation\s*=\s*).*$", rf"\g<1>{fg}", txt)
+            SETTINGS_PATH.write_text(txt, encoding="utf-8")
+        if TOML_PATH.exists():
+            txt = TOML_PATH.read_text(encoding="utf-8", errors="ignore")
+            txt = re.sub(r'(?m)^(\s*frame_generation\s*=\s*).*$', rf'\g<1>"{fg}"', txt)
+            TOML_PATH.write_text(txt, encoding="utf-8")
+
+    if fps_bar is not None:
+        overlay_on = fps_bar != "off"
+        panel_scale = "140" if fps_bar == "140" else "100"
+        if TOML_PATH.exists():
+            txt = TOML_PATH.read_text(encoding="utf-8", errors="ignore")
+            txt = re.sub(r"(?m)^(\s*perf_overlay\s*=\s*).*$", rf"\g<1>{'true' if overlay_on else 'false'}", txt)
+            TOML_PATH.write_text(txt, encoding="utf-8")
+        if MENU_STYLE_PATH.exists():
+            txt = MENU_STYLE_PATH.read_text(encoding="utf-8", errors="ignore")
+            txt = re.sub(r"(?m)^(\s*panel_scale\s*=\s*).*$", rf"\g<1>{panel_scale}", txt)
+            txt = re.sub(r"(?m)^(\s*perf_overlay\s*=\s*).*$", rf"\g<1>{'mini' if overlay_on else 'off'}", txt)
+            MENU_STYLE_PATH.write_text(txt, encoding="utf-8")
+        if ENV_PATH.exists():
+            txt = ENV_PATH.read_text(encoding="utf-8", errors="ignore")
+            txt = re.sub(r"(?m)^(\s*LARP_PERF_OVERLAY=).*$", rf"\g<1>{'mini' if overlay_on else 'off'}", txt)
+            txt = re.sub(r"(?m)^(\s*LARP_PANEL_SCALE=).*$", rf"\g<1>{panel_scale}", txt)
+            ENV_PATH.write_text(txt, encoding="utf-8")
 
 
 def save_state(state):
@@ -621,7 +738,8 @@ hair_quality 1
         "LARP_COPYBACK_RATE": "2",
         "LARP_LATE_MOST": "384",
         "LARP_LOG": "warn",
-                "LARP_FRAME_CAP": "60",
+        "LARP_SUBRENDER_WORKERS": "6",
+        "LARP_FRAME_CAP": "60",
         "LARP_EVEN_PACING": "0",
         "LARP_PERF_OVERLAY": "mini" if overlay_on else "off",
         "LARP_PANEL_CORNER": "top-left",
@@ -646,8 +764,18 @@ hair_quality 1
     ENV_PATH.write_text("\n".join(new_lines) + "\n", encoding="utf-8")
 
 
-def launch_game(state, close_callback=None):
-    apply_profile_files(state)
+def launch_game(state, close_callback=None, force_reset=False):
+    needs_apply = (
+        force_reset
+        or not SETTINGS_PATH.exists()
+        or not TOML_PATH.exists()
+        or state.get("applied_profile") != state.get("profile")
+    )
+    if needs_apply:
+        apply_profile_files(state)
+        state["applied_profile"] = state["profile"]
+    else:
+        sync_ingame_settings_to_toml()
     save_state(state)
     set_gpu_mode("high")
     try:
@@ -1075,6 +1203,11 @@ class GamerBunkerApp:
             self.connect(ub, "clicked", lambda t=target: subprocess.Popen(["xdg-open", t]))
             gtk.gtk_box_pack_start(footer, ub, 0, 0, 0)
 
+        ub_reset = gtk.gtk_button_new_with_label(_b("↺ Restaurar Padrão"))
+        add_class(ub_reset, "util-btn")
+        self.connect(ub_reset, "clicked", self._on_reset_profile)
+        gtk.gtk_box_pack_start(footer, ub_reset, 0, 0, 0)
+
         ub_eco = gtk.gtk_button_new_with_label(_b("GPU Auto"))
         add_class(ub_eco, "util-btn")
         self.connect(ub_eco, "clicked", self._on_gpu_auto)
@@ -1112,22 +1245,45 @@ class GamerBunkerApp:
                 rem_class(b, "chip-active")
 
     def _select_profile(self, key):
+        changed = key != self.state.get("applied_profile")
         self.state["profile"] = key
-        save_state(self.state)
-        apply_profile_files(self.state)
+        if changed:
+            apply_profile_files(self.state)
+            self.state["applied_profile"] = key
+            save_state(self.state)
+            gtk.gtk_label_set_text(
+                self.lbl_status,
+                _b(f"Perfil alterado: {PROFILES[key]['name']} • Padrão aplicado!"),
+            )
+        else:
+            save_state(self.state)
+            gtk.gtk_label_set_text(
+                self.lbl_status,
+                _b("Perfil já ativo — alterações salvas no jogo preservadas (use '↺ Restaurar Padrão' para resetar)."),
+            )
         self._refresh_ui()
-        gtk.gtk_label_set_text(self.lbl_status, _b(f"Perfil aplicado: {PROFILES[key]['name']} • Pronto!"))
+
+    def _on_reset_profile(self):
+        key = self.state["profile"]
+        apply_profile_files(self.state)
+        self.state["applied_profile"] = key
+        save_state(self.state)
+        self._refresh_ui()
+        gtk.gtk_label_set_text(
+            self.lbl_status,
+            _b(f"↺ Padrão restaurado para: {PROFILES[key]['name']}!"),
+        )
 
     def _select_fg(self, key):
         self.state["fg_override"] = key
         save_state(self.state)
-        apply_profile_files(self.state)
+        update_quick_options(fg_override=key, profile=self.state["profile"])
         self._refresh_ui()
 
     def _select_bar(self, key):
         self.state["fps_bar"] = key
         save_state(self.state)
-        apply_profile_files(self.state)
+        update_quick_options(fps_bar=key, profile=self.state["profile"])
         self._refresh_ui()
 
     def _on_close_toggle(self):
@@ -1161,6 +1317,8 @@ def main():
     if "--apply" in sys.argv:
         st = load_state()
         apply_profile_files(st)
+        st["applied_profile"] = st["profile"]
+        save_state(st)
         print("Gamer Bunker BR profile applied:", st["profile"])
         return
 

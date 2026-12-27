@@ -12,11 +12,13 @@ $YouTubeUrl = "https://www.youtube.com/@GAMER-BUNKER-BR"
 
 $GamePath = ""
 $SavedProfile = "pro"
+$AppliedProfile = ""
 if (Test-Path $CfgFile) {
     try {
         $cfg = Get-Content $CfgFile -Raw | ConvertFrom-Json
         if ($cfg.game_dir) { $GamePath = $cfg.game_dir }
         if ($cfg.profile) { $SavedProfile = $cfg.profile }
+        if ($cfg.applied_profile) { $AppliedProfile = $cfg.applied_profile }
     } catch {}
 }
 
@@ -206,7 +208,7 @@ $form.Controls.Add($lblProf)
 $cmbProfile = New-Object System.Windows.Forms.ComboBox
 $cmbProfile.DropDownStyle = "DropDownList"
 $cmbProfile.Location = New-Object System.Drawing.Point(22, 212)
-$cmbProfile.Size = New-Object System.Drawing.Size(665, 28)
+$cmbProfile.Size = New-Object System.Drawing.Size(490, 28)
 $cmbProfile.BackColor = [System.Drawing.Color]::FromArgb(24, 30, 48)
 $cmbProfile.ForeColor = [System.Drawing.Color]::White
 $cmbProfile.Font = New-Object System.Drawing.Font("Segoe UI", 10)
@@ -217,8 +219,26 @@ if ($selIdx -lt 0) { $selIdx = 0 }
 $cmbProfile.SelectedIndex = $selIdx
 $form.Controls.Add($cmbProfile)
 
+$btnReset = New-Object System.Windows.Forms.Button
+$btnReset.Text = "Restaurar Padrao"
+$btnReset.Font = New-Object System.Drawing.Font("Segoe UI", 9, [System.Drawing.FontStyle]::Bold)
+$btnReset.BackColor = [System.Drawing.Color]::FromArgb(42, 54, 84)
+$btnReset.ForeColor = [System.Drawing.Color]::White
+$btnReset.FlatStyle = "Flat"
+$btnReset.Location = New-Object System.Drawing.Point(522, 211)
+$btnReset.Size = New-Object System.Drawing.Size(165, 29)
+$btnReset.Add_Click({
+    $pk = $ProfileOrder[$cmbProfile.SelectedIndex]
+    Apply-Profile $pk
+    $script:AppliedProfile = $pk
+    @{ game_dir = $txtPath.Text.Trim(); profile = $pk; applied_profile = $pk } | ConvertTo-Json | Set-Content -Path $CfgFile -Encoding UTF8
+    $lblDesc.Text = "Padrao restaurado: $($Profiles[$pk].Desc)"
+    [System.Windows.Forms.MessageBox]::Show("Padrao do perfil '$($Profiles[$pk].Name)' restaurado com sucesso!", "Gamer Bunker BR")
+})
+$form.Controls.Add($btnReset)
+
 $lblDesc = New-Object System.Windows.Forms.Label
-$lblDesc.Text = $Profiles[$ProfileOrder[$selIdx]].Desc
+$lblDesc.Text = "$($Profiles[$ProfileOrder[$selIdx]].Desc)  |  Alteracoes feitas no jogo ficam salvas!"
 $lblDesc.ForeColor = [System.Drawing.Color]::FromArgb(0, 229, 255)
 $lblDesc.Location = New-Object System.Drawing.Point(22, 248)
 $lblDesc.Size = New-Object System.Drawing.Size(665, 24)
@@ -226,7 +246,7 @@ $form.Controls.Add($lblDesc)
 
 $cmbProfile.Add_SelectedIndexChanged({
     $k = $ProfileOrder[$cmbProfile.SelectedIndex]
-    $lblDesc.Text = $Profiles[$k].Desc
+    $lblDesc.Text = "$($Profiles[$k].Desc)  |  Alteracoes feitas no jogo ficam salvas!"
 })
 
 $tdrVal = 2
@@ -303,8 +323,11 @@ $btnPlay.Add_Click({
     }
     $pk = $ProfileOrder[$cmbProfile.SelectedIndex]
     $p = $Profiles[$pk]
-    @{ game_dir = $g; profile = $pk } | ConvertTo-Json | Set-Content -Path $CfgFile -Encoding UTF8
-    Apply-Profile $pk
+    if ((-not (Test-Path $SettingsFile)) -or ($script:AppliedProfile -ne $pk)) {
+        Apply-Profile $pk
+        $script:AppliedProfile = $pk
+    }
+    @{ game_dir = $g; profile = $pk; applied_profile = $script:AppliedProfile } | ConvertTo-Json | Set-Content -Path $CfgFile -Encoding UTF8
 
     $logs = Join-Path $Root "logs"
     New-Item -ItemType Directory -Force -Path $logs | Out-Null
