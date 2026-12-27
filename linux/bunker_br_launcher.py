@@ -41,112 +41,112 @@ PROFILES = {
     "fluido": {
         "name": "GAMER BUNKER PRO (45–55 FPS)",
         "badge": "RECOMENDADO",
-        "desc": "1664×936 superamostrado + FSR 3.1.6 Performance + FSR FG 2x + 384MB Mips • Bordas nítidas e fluidez máxima",
+        "desc": "1664×936 + FSR 3.1.6 Performance + FG 2x + Perto Nítido (0 quadradinhos) + Longe Culling Forte",
         "resolution": "1664x936",
         "upscaler": "fsr",
         "upscaler_mode": "performance",
-        "upscaler_sharpening": "0.7",
-        "rcas": "0.72",
+        "upscaler_sharpening": "0.5",
+        "rcas": "0.48",
         "frame_generation": "2x",
         "frame_generator": "fsr",
         "exposure": 0.35,
         "small_cull": "2",
-        "object_detail": "0.25",
+        "object_detail": "0.5",
         "grass_lod": "0.25",
         "traffic": "0.20",
         "crowd": "0.20",
-        "tex_upgrades": "2",
+        "tex_upgrades": "5",
         "tex_dist_close": True,
         "tc": {
-            "dir_shadow_distance_multiplier": "0.20",
-            "reflection_probe_view_distance": "0.12",
-            "reflection_range": ("8", "18"),
-            "lod_mult_hd": "0.42",
-            "lod_mult_orphanhd": "0.35",
-            "lod_mult_lod": "0.18",
-            "lod_mult_environment_hd": "0.22",
-            "lod_mult_environment_lod": "0.16",
-            "lod_mult_prop": "0.18",
-            "lod_mult_grass": "0.15",
-            "lod_mult_vehicle": "0.52",
-            "lod_mult_batch_lod": "0.14",
-            "lod_mult_batch_slod": "0.05",
-            "slods": ("0.08", "0.05", "0.04", "0.03"),
-            "tree_imposter_dist_scale": "0.28",
+            "dir_shadow_distance_multiplier": "0.18",
+            "reflection_probe_view_distance": "0.10",
+            "reflection_range": ("6", "14"),
+            "lod_mult_hd": "0.65",
+            "lod_mult_orphanhd": "0.50",
+            "lod_mult_lod": "0.16",
+            "lod_mult_environment_hd": "0.32",
+            "lod_mult_environment_lod": "0.14",
+            "lod_mult_prop": "0.35",
+            "lod_mult_grass": "0.18",
+            "lod_mult_vehicle": "0.65",
+            "lod_mult_batch_lod": "0.12",
+            "lod_mult_batch_slod": "0.02",
+            "slods": ("0.05", "0.03", "0.02", "0.01"),
+            "tree_imposter_dist_scale": "0.45",
         },
     },
     "bruto": {
         "name": "GAMER BUNKER 30 BRUTO (Sem FG)",
         "badge": "25–30 NATIVO",
-        "desc": "1280×720 + FSR 3.1.6 Balanced + RCAS 0.80 + FG Off + Raio ~80–100m • Máximo FPS nativo e menor latência",
+        "desc": "1280×720 + FSR 3.1.6 Balanced + FG Off (ZERO halo/quadradinhos) + Perto Nítido / Longe Culling",
         "resolution": "1280x720",
         "upscaler": "fsr",
         "upscaler_mode": "balanced",
-        "upscaler_sharpening": "0.8",
-        "rcas": "0.80",
+        "upscaler_sharpening": "0.5",
+        "rcas": "0.52",
         "frame_generation": "off",
         "frame_generator": "fsr",
         "exposure": 0.36,
-        "small_cull": "4",
-        "object_detail": "0.25",
+        "small_cull": "2",
+        "object_detail": "0.5",
         "grass_lod": "0.25",
-        "traffic": "0.12",
-        "crowd": "0.12",
-        "tex_upgrades": "2",
+        "traffic": "0.15",
+        "crowd": "0.15",
+        "tex_upgrades": "5",
         "tex_dist_close": True,
         "tc": {
-            "dir_shadow_distance_multiplier": "0.14",
+            "dir_shadow_distance_multiplier": "0.16",
             "reflection_probe_view_distance": "0.08",
             "reflection_range": ("4", "12"),
-            "lod_mult_hd": "0.32",
-            "lod_mult_orphanhd": "0.26",
+            "lod_mult_hd": "0.60",
+            "lod_mult_orphanhd": "0.45",
             "lod_mult_lod": "0.12",
-            "lod_mult_environment_hd": "0.14",
+            "lod_mult_environment_hd": "0.28",
             "lod_mult_environment_lod": "0.10",
-            "lod_mult_prop": "0.12",
-            "lod_mult_grass": "0.08",
-            "lod_mult_vehicle": "0.45",
+            "lod_mult_prop": "0.30",
+            "lod_mult_grass": "0.12",
+            "lod_mult_vehicle": "0.60",
             "lod_mult_batch_lod": "0.08",
             "lod_mult_batch_slod": "0.02",
             "slods": ("0.04", "0.02", "0.02", "0.01"),
-            "tree_imposter_dist_scale": "0.16",
+            "tree_imposter_dist_scale": "0.40",
         },
     },
     "realismo": {
         "name": "GAMER BUNKER REALISMO (936p)",
         "badge": "VISUAL TOP",
-        "desc": "1664×936 superamostrado + FSR 3.1.6 Balanced (976×544) + FSR FG 2x • Detalhe e nitidez máximos",
+        "desc": "1664×936 + FSR 3.1.6 Balanced + FG 2x + Textura 4× mais nítida perto + Cabelo/Vegetação limpos",
         "resolution": "1664x936",
         "upscaler": "fsr",
         "upscaler_mode": "balanced",
-        "upscaler_sharpening": "0.7",
-        "rcas": "0.72",
+        "upscaler_sharpening": "0.5",
+        "rcas": "0.48",
         "frame_generation": "2x",
         "frame_generator": "fsr",
         "exposure": 0.35,
         "small_cull": "1",
         "object_detail": "0.5",
         "grass_lod": "0.5",
-        "traffic": "0.30",
-        "crowd": "0.30",
+        "traffic": "0.25",
+        "crowd": "0.25",
         "tex_upgrades": "5",
         "tex_dist_close": False,
         "tc": {
-            "dir_shadow_distance_multiplier": "0.32",
-            "reflection_probe_view_distance": "0.20",
-            "reflection_range": ("10", "24"),
-            "lod_mult_hd": "0.50",
-            "lod_mult_orphanhd": "0.45",
-            "lod_mult_lod": "0.25",
-            "lod_mult_environment_hd": "0.38",
-            "lod_mult_environment_lod": "0.22",
-            "lod_mult_prop": "0.38",
+            "dir_shadow_distance_multiplier": "0.26",
+            "reflection_probe_view_distance": "0.16",
+            "reflection_range": ("8", "20"),
+            "lod_mult_hd": "0.70",
+            "lod_mult_orphanhd": "0.55",
+            "lod_mult_lod": "0.22",
+            "lod_mult_environment_hd": "0.42",
+            "lod_mult_environment_lod": "0.18",
+            "lod_mult_prop": "0.42",
             "lod_mult_grass": "0.35",
-            "lod_mult_vehicle": "0.65",
-            "lod_mult_batch_lod": "0.20",
-            "lod_mult_batch_slod": "0.08",
-            "slods": ("0.12", "0.08", "0.06", "0.04"),
-            "tree_imposter_dist_scale": "0.48",
+            "lod_mult_vehicle": "0.70",
+            "lod_mult_batch_lod": "0.16",
+            "lod_mult_batch_slod": "0.05",
+            "slods": ("0.08", "0.05", "0.04", "0.02"),
+            "tree_imposter_dist_scale": "0.55",
         },
     },
 }
@@ -282,17 +282,17 @@ def apply_profile_files(state):
     panel_scale = "140" if fps_bar == "140" else "100"
 
     extra_tex_toml = (
-        'extra.texture_distance_buildings = "0.25"\n'
-        'extra.texture_distance_objects = "0.25"\n'
-        'extra.texture_distance_high_mat = "0.125"\n'
-        'extra.texture_distance_medium_mat = "0.25"\n'
+        'extra.texture_distance_buildings = "0.5"\n'
+        'extra.texture_distance_objects = "0.5"\n'
+        'extra.texture_distance_high_mat = "0.5"\n'
+        'extra.texture_distance_medium_mat = "0.5"\n'
         if p.get("tex_dist_close") else ""
     )
     extra_tex_ini = (
-        "texture_distance_buildings = 0.25\n"
-        "texture_distance_objects = 0.25\n"
-        "texture_distance_high_mat = 0.125\n"
-        "texture_distance_medium_mat = 0.25\n"
+        "texture_distance_buildings = 0.5\n"
+        "texture_distance_objects = 0.5\n"
+        "texture_distance_high_mat = 0.5\n"
+        "texture_distance_medium_mat = 0.5\n"
         if p.get("tex_dist_close") else ""
     )
 
@@ -348,7 +348,7 @@ motion_blur_scale = "default"
 hud_placement = "default"
 hud_scale = "default"
 perf_overlay = {'true' if overlay_on else 'false'}
-advisor = true
+advisor = false
 menu_style = "new"
 menu_see = "20"
 menu_text = "small"
@@ -405,7 +405,7 @@ extra.rt_directional_shadows = "low"
 extra.rt_dynamic_shadows = "off"
 extra.rt_local_shadows = "low"
 extra.rt_lod_light_shadows = "off"
-extra.shadow_alpha_shadow_quality = "low"
+extra.shadow_alpha_shadow_quality = "medium"
 extra.shadow_alpha_tinted_shadows = "off"
 extra.shadow_grass_shadows = "low"
 extra.shadow_long_shadows = "off"
@@ -424,7 +424,7 @@ extra.texture_distance_far_4 = "8"
 extra.texture_streaming_quality = "low"
 extra.texture_upgrades_a_frame = "{p.get('tex_upgrades', '5')}"
 extra.timecycle_quality = "low"
-extra.tree_quality = "low"
+extra.tree_quality = "medium"
 extra.tree_tessellation_enabled = "off"
 extra.vehicle_hd_count = "0"
 extra.vehicle_texture_limit = "high"
@@ -482,7 +482,7 @@ rt_lod_light_shadows = off
 rt_dynamic_shadows = off
 bvh_quality = low
 directional_screen_space_shadow_quality = 0
-shadow_alpha_shadow_quality = low
+shadow_alpha_shadow_quality = medium
 shadow_alpha_tinted_shadows = off
 shadow_grass_shadows = low
 shadow_long_shadows = off
@@ -504,7 +504,7 @@ particle_quality = low
 subsurface_scatter_quality = medium
 alpha_transmission = medium
 tessellation = low
-tree_quality = low
+tree_quality = medium
 tree_tessellation_enabled = off
 deepsurface_quality = medium
 pom_quality = low
@@ -584,7 +584,7 @@ lod_mult_vehicle {tc['lod_mult_vehicle']}
 lod_mult_batch_lod {tc.get('lod_mult_batch_lod', '0.14')}
 lod_mult_batch_slod {tc.get('lod_mult_batch_slod', '0.05')}
 tree_imposter_dist_scale {tc['tree_imposter_dist_scale']}
-hair_quality 0
+hair_quality 1
 """
     TC_PATH.write_text(tc_text, encoding="utf-8")
 
@@ -595,7 +595,7 @@ hair_quality 0
         "screenshadowfar.numsamplesmin 4\n"
         "screenshadowfar.numsamplesmax 4\n"
         "worldheightshadow.numsamplesmax 2\n"
-        "imposter.trees.verticalsplit.maxdistance 56\n"
+        "imposter.trees.verticalsplit.maxdistance 44\n"
         "misc.fog.precision 0.25\n"
         "misc.fog.precision_low 0.15\n",
         encoding="utf-8",
@@ -621,7 +621,7 @@ hair_quality 0
         "LARP_COPYBACK_RATE": "2",
         "LARP_LATE_MOST": "384",
         "LARP_LOG": "warn",
-        "LARP_FRAME_CAP": "60",
+                "LARP_FRAME_CAP": "60",
         "LARP_EVEN_PACING": "0",
         "LARP_PERF_OVERLAY": "mini" if overlay_on else "off",
         "LARP_PANEL_CORNER": "top-left",

@@ -83,7 +83,7 @@ LARP_PIPELINE_DROP_LATE=1
 LARP_PIPELINE_WAIT_MS=20
 
 # vkd3d-proton, DXVK, camadas e logs
-VKD3D_CONFIG=no_staggered_submit
+VKD3D_CONFIG=no_staggered_submit,no_descriptor_heap
 DISABLE_VULKAN_OBS_CAPTURE=1
 DISABLE_RTSS_LAYER=1
 LARP_LOG=warn

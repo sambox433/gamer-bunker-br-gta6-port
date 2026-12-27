@@ -2,14 +2,14 @@
 
 <img src="assets/bunker-br-icon.svg" alt="Gamer Bunker BR" width="110" />
 
-# 🎮 Gamer Bunker BR v2.3.1 — GTA VI Lite Launcher, Polaris Optimizer & Real Smartphone Companion (Windows 10/11 & Linux)
+# 🎮 Gamer Bunker BR v2.4 — GTA VI Lite Launcher, Polaris Optimizer & Real Smartphone Companion (Windows 10/11 & Linux)
 
 **Open-source Lite Launcher + AMD Polaris (RX 580 / RX 590 GME) optimization suite + Real-Time "Jason's Companion Phone" over local Wi-Fi QR Code — compatible with LarpCity (`larp`) / Acontese AMD Legacy.**
 
 [![YouTube](https://img.shields.io/badge/YouTube-@GAMER--BUNKER--BR-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/@GAMER-BUNKER-BR)
 [![Windows 10/11](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?style=for-the-badge&logo=windows&logoColor=white)](#-tutorial-completo--windows-10-e-windows-11)
 [![Linux](https://img.shields.io/badge/Linux-Arch%20%2F%20Ubuntu%20%2F%20Fedora-FCC624?style=for-the-badge&logo=linux&logoColor=black)](#-tutorial-completo--linux)
-[![Release v2.3.1](https://img.shields.io/badge/Download-Releases%20v2.3.1-2EA44F?style=for-the-badge)](../../releases/latest)
+[![Release v2.4](https://img.shields.io/badge/Download-Releases%20v2.4-2EA44F?style=for-the-badge)](../../releases/latest)
 [![LivePix](https://img.shields.io/badge/Apoiar_GPU_Nova-LivePix-FFB300?style=for-the-badge&logo=pix&logoColor=black)](https://livepix.gg/gamerbunkerbr)
 
 <br/>
@@ -57,12 +57,16 @@
 
 ---
 
-## 🛡️ Hotfix v2.3.1 — Correção Automática Anti-Crash no Windows 10/11 (Fuga da Polícia / Lucia)
-- **Limite seguro de streaming de VRAM no Windows (`--stream-budget 2800` + `LARP_KEPT_MIPS_MB=256`):** evita estouro de VRAM em placas de 6–8 GB durante perseguições policiais rápidas com a Lucia.
-- **Botão automático `Corrigir Anti-Crash Windows` no Launcher** (e script `Anti-Crash-Windows-Admin.bat`): ajusta automaticamente o **`TdrDelay` do Windows de `2s` → `10s`** (impede o Windows de fechar o jogo em picos de shader/explosões) **e já libera a porta `8087` no Firewall** para o Celular do Jason!
-- **Estabilidade universal de CPU/Fila (`LARP_COPYBACK_RATE=2`, `LARP_LATE_MOST=384`, `SUBRENDER` automático):** previne crashes em perseguições intensas e funciona liso em CPUs de 4, 6 ou 8+ núcleos.
+## 🛡️ Novidades da v2.4 — Correção Definitiva Anti-Crash (Pipelines / Fuga da Polícia com Lucia) + Fim dos Quadradinhos!
+- **Causa raiz do crash carregando pipelines na fuga da polícia (Windows 10/11) CORRIGIDA:**
+  - Adicionado **`VKD3D_CONFIG=no_staggered_submit,no_descriptor_heap`** no Windows *(obrigatório na RX 580/590 Polaris — faltava nas versões `v2.1`–`v2.3` e causava crash ao compilar pipelines durante perseguições de carro!)*
+  - Ativado **`--stream-budget 2800`** + **`LARP_KEPT_MIPS_MB=128`** + **`LARP_PIPELINE_COLD_THREADS=2`** + **`LARP_COPYBACK_RATE=1`** + **`LARP_LATE_MOST=256`** no Windows (estabilidade 100% idêntica ao `0.4.0/0.4.1`, inclusive em PCs com 16 GB RAM + Ryzen 5700G/iGPU!).
+  - Botão automático **`Corrigir Anti-Crash Windows (TdrDelay 10s + Firewall 8087)`** direto no Launcher.
+- **Fim dos "quadradinhos borrados" em volta do personagem, cabelo e vegetação (Windows & Linux):**
+  - `RCAS` recalibrado para **`0.48–0.52`** e `upscaler_sharpening = 0.5` (remove halos/blocos do FSR em movimento).
+  - **`hair_quality = 1`**, **`tree_quality = medium`**, **`shadow_alpha_shadow_quality = medium`**, **`lod_mult_hd = 0.65`**, **`tree_imposter_dist_scale = 0.45`** e **`texture_distance_high_mat = 0.5`** (perto ultra-nítido + culling agressivo lá longe!).
 
-## 🆕 Novidades da v2.3 (Celular do Jason no seu Smartphone Real + Compatibilidade PortWatch VI)
+## 🆕 Recursos inclusos desde a v2.3 (Celular do Jason no seu Smartphone Real + Compatibilidade PortWatch VI)
 
 - **📱 Celular do Jason via QR Code (Windows 10/11 & Linux):** conecte seu smartphone real na mesma rede Wi-Fi e tenha na palma da mão:
   - **Espelho Ao Vivo da Telinha do Celular do Jason** (enquadramento exato `Só Celular`, `Amplo` ou `Tela Toda` — veja mensagens, contatos e notificações do jogo direto no seu celular!).
@@ -81,8 +85,8 @@ Vá na aba **[Releases](../../releases/latest)** à direita (ou clique no botão
 
 | Sistema Operacional | Arquivo para Baixar | Tamanho |
 | :--- | :--- | :--- |
-| **Windows 10 / Windows 11 (64-bit)** | `Gamer-Bunker-BR-Windows-v2.3.1.zip` | ~84 MB |
-| **Linux (Arch, CachyOS, Ubuntu, Mint, Fedora, SteamOS)** | `Gamer-Bunker-BR-Linux-v2.3.1.tar.xz` | ~47 MB |
+| **Windows 10 / Windows 11 (64-bit)** | `Gamer-Bunker-BR-Windows-v2.4.zip` | ~84 MB |
+| **Linux (Arch, CachyOS, Ubuntu, Mint, Fedora, SteamOS)** | `Gamer-Bunker-BR-Linux-v2.4.tar.xz` | ~47 MB |
 
 ---
 
@@ -97,13 +101,13 @@ Vá na aba **[Releases](../../releases/latest)** à direita (ou clique no botão
 - Pasta `Game` do GTA VI (`game_scarlett_master.exe`) já instalada no seu PC (**de preferência em SSD**)
 
 ### Passo a passo — Instalar e Jogar no Windows
-1. Baixe **`Gamer-Bunker-BR-Windows-v2.3.1.zip`** na aba **[Releases](../../releases/latest)**.
+1. Baixe **`Gamer-Bunker-BR-Windows-v2.4.zip`** na aba **[Releases](../../releases/latest)**.
 2. Clique com o botão direito no `.zip` → **Extrair Tudo...** para uma pasta simples sem acentos (ex.: `C:\GamerBunkerBR\`).
-3. Abra a pasta **`Gamer-Bunker-BR-Windows-v2.3.1`** e dê dois cliques em **`GamerBunkerBR-Windows.bat`**.
+3. Abra a pasta **`Gamer-Bunker-BR-Windows-v2.4`** e dê dois cliques em **`GamerBunkerBR-Windows.bat`**.
    - *Se aparecer o aviso azul do **Windows SmartScreen ("O Windows protegeu o computador")**, clique em **Mais informações** → **Executar assim mesmo**.*
 4. *(Recomendado na 1ª vez — evita crash na fuga da polícia com a Lucia!)* Clique no botão laranja **`Corrigir Anti-Crash Windows (TdrDelay 10s + Firewall 8087)`** e reinicie o PC uma vez.
 5. Clique em **`Procurar...`** e selecione a pasta **`Game`** do seu GTA VI (onde está o `game_scarlett_master.exe`).
-6. Escolha um dos **3 perfis** (`PRO`, `30 BRUTO` ou `REALISMO`) e clique em **`JOGAR GTA VI — GAMER BUNKER BR v2.3.1`**.
+6. Escolha um dos **3 perfis** (`PRO`, `30 BRUTO` ou `REALISMO`) e clique em **`JOGAR GTA VI — GAMER BUNKER BR v2.4`**.
    - *Dica: se tiver 16 GB de RAM no Windows, deixe a Memória Virtual (Pagefile) do SSD em `16384–24576 MB` para evitar fechamento em perseguições longas.*
 
 ### 📱 Como usar o Celular do Jason no Windows 10 / 11 (QR Code no Wi-Fi)
@@ -132,12 +136,12 @@ Vá na aba **[Releases](../../releases/latest)** à direita (ou clique no botão
 - *(Opcional — recomendado para RX 580/590)* **LACT** instalado para o **Auto-Boost GPU (`1400 MHz @ 150 W`)**
 
 ### Passo a passo — Instalar e Jogar no Linux
-1. Baixe **`Gamer-Bunker-BR-Linux-v2.3.1.tar.xz`** na aba **[Releases](../../releases/latest)**.
+1. Baixe **`Gamer-Bunker-BR-Linux-v2.4.tar.xz`** na aba **[Releases](../../releases/latest)**.
 2. Abra o **Terminal** na pasta onde baixou e execute:
 
 ```bash
-tar -xf Gamer-Bunker-BR-Linux-v2.3.1.tar.xz
-cd Gamer-Bunker-BR-Linux-v2.3.1
+tar -xf Gamer-Bunker-BR-Linux-v2.4.tar.xz
+cd Gamer-Bunker-BR-Linux-v2.4
 chmod +x instalar-linux.sh
 ./instalar-linux.sh
 ```

@@ -23,33 +23,33 @@ if (Test-Path $CfgFile) {
 $Profiles = @{
     "pro" = @{
         Name = "GAMER BUNKER PRO (45-55 FPS) - Recomendado"
-        Desc = "1664x936 + FSR 3.1.6 Performance + FG 2x + RCAS 0.72 + Culling inteligente"
-        Res = "1664x936"; Mode = "performance"; Sharp = "0.7"; Rcas = "0.72"; FG = "2x"
-        Obj = "0.25"; Grass = "0.25"; SmallCull = "2"; TexUp = "2"; Traffic = "0.20"; Crowd = "0.20"; Lod = "0.18"
-        DirShadow = "0.20"; ReflDist = "0.12"; ReflStart = "8"; ReflEnd = "18"
-        LodHd = "0.42"; LodOrphan = "0.35"; LodLod = "0.18"; EnvHd = "0.22"; EnvLod = "0.16"
-        Prop = "0.18"; GrassM = "0.15"; Veh = "0.52"; BatchLod = "0.14"; BatchSlod = "0.05"
-        S1 = "0.08"; S2 = "0.05"; S3 = "0.04"; S4 = "0.03"; Tree = "0.28"
+        Desc = "1664x936 + FSR 3.1.6 Performance + FG 2x + Perto Nitido (0 quadradinhos) + Longe Culling Forte"
+        Res = "1664x936"; Mode = "performance"; Sharp = "0.5"; Rcas = "0.48"; FG = "2x"
+        Obj = "0.5"; Grass = "0.25"; SmallCull = "2"; TexUp = "5"; Traffic = "0.20"; Crowd = "0.20"; Lod = "0.18"
+        DirShadow = "0.18"; ReflDist = "0.10"; ReflStart = "6"; ReflEnd = "14"
+        LodHd = "0.65"; LodOrphan = "0.50"; LodLod = "0.16"; EnvHd = "0.32"; EnvLod = "0.14"
+        Prop = "0.35"; GrassM = "0.18"; Veh = "0.65"; BatchLod = "0.12"; BatchSlod = "0.02"
+        S1 = "0.05"; S2 = "0.03"; S3 = "0.02"; S4 = "0.01"; Tree = "0.45"
     }
     "bruto" = @{
-        Name = "GAMER BUNKER 30 BRUTO (Sem FG) - Menor Latencia"
-        Desc = "1280x720 + FSR 3.1.6 Balanced + RCAS 0.80 + FG Off + Maximo FPS nativo"
-        Res = "1280x720"; Mode = "balanced"; Sharp = "0.8"; Rcas = "0.80"; FG = "off"
-        Obj = "0.25"; Grass = "0.25"; SmallCull = "4"; TexUp = "2"; Traffic = "0.12"; Crowd = "0.12"; Lod = "0.14"
-        DirShadow = "0.14"; ReflDist = "0.08"; ReflStart = "4"; ReflEnd = "12"
-        LodHd = "0.32"; LodOrphan = "0.26"; LodLod = "0.12"; EnvHd = "0.14"; EnvLod = "0.10"
-        Prop = "0.12"; GrassM = "0.08"; Veh = "0.45"; BatchLod = "0.08"; BatchSlod = "0.02"
-        S1 = "0.04"; S2 = "0.02"; S3 = "0.02"; S4 = "0.01"; Tree = "0.16"
+        Name = "GAMER BUNKER 30 BRUTO (Sem FG) - Menor Latencia & Zero Halo"
+        Desc = "1280x720 + FSR 3.1.6 Balanced + FG Off (0 quadradinhos) + Perto Nitido / Longe Culling"
+        Res = "1280x720"; Mode = "balanced"; Sharp = "0.5"; Rcas = "0.52"; FG = "off"
+        Obj = "0.5"; Grass = "0.25"; SmallCull = "2"; TexUp = "5"; Traffic = "0.15"; Crowd = "0.15"; Lod = "0.14"
+        DirShadow = "0.16"; ReflDist = "0.08"; ReflStart = "4"; ReflEnd = "12"
+        LodHd = "0.60"; LodOrphan = "0.45"; LodLod = "0.12"; EnvHd = "0.28"; EnvLod = "0.10"
+        Prop = "0.30"; GrassM = "0.12"; Veh = "0.60"; BatchLod = "0.08"; BatchSlod = "0.02"
+        S1 = "0.04"; S2 = "0.02"; S3 = "0.02"; S4 = "0.01"; Tree = "0.40"
     }
     "realismo" = @{
         Name = "GAMER BUNKER REALISMO (936p) - Visual Top"
-        Desc = "1664x936 + FSR 3.1.6 Balanced + FG 2x + RCAS 0.72 + Maximo detalhe visual"
-        Res = "1664x936"; Mode = "balanced"; Sharp = "0.7"; Rcas = "0.72"; FG = "2x"
-        Obj = "0.5"; Grass = "0.5"; SmallCull = "1"; TexUp = "5"; Traffic = "0.30"; Crowd = "0.30"; Lod = "0.18"
-        DirShadow = "0.32"; ReflDist = "0.20"; ReflStart = "10"; ReflEnd = "24"
-        LodHd = "0.50"; LodOrphan = "0.45"; LodLod = "0.25"; EnvHd = "0.38"; EnvLod = "0.22"
-        Prop = "0.38"; GrassM = "0.35"; Veh = "0.65"; BatchLod = "0.20"; BatchSlod = "0.08"
-        S1 = "0.12"; S2 = "0.08"; S3 = "0.06"; S4 = "0.04"; Tree = "0.48"
+        Desc = "1664x936 + FSR 3.1.6 Balanced + FG 2x + Cabelo/Vegetacao limpos + Maximo detalhe"
+        Res = "1664x936"; Mode = "balanced"; Sharp = "0.5"; Rcas = "0.48"; FG = "2x"
+        Obj = "0.5"; Grass = "0.5"; SmallCull = "1"; TexUp = "5"; Traffic = "0.25"; Crowd = "0.25"; Lod = "0.18"
+        DirShadow = "0.26"; ReflDist = "0.16"; ReflStart = "8"; ReflEnd = "20"
+        LodHd = "0.70"; LodOrphan = "0.55"; LodLod = "0.22"; EnvHd = "0.42"; EnvLod = "0.18"
+        Prop = "0.42"; GrassM = "0.35"; Veh = "0.70"; BatchLod = "0.16"; BatchSlod = "0.05"
+        S1 = "0.08"; S2 = "0.05"; S3 = "0.04"; S4 = "0.02"; Tree = "0.55"
     }
 }
 
@@ -66,6 +66,13 @@ function Apply-Profile($key) {
             "grass_lod" = $p.Grass
             "small_cull_threshold" = $p.SmallCull
             "texture_upgrades_a_frame" = $p.TexUp
+            "texture_detail" = "2 levels down"
+            "tree_quality" = "medium"
+            "shadow_alpha_shadow_quality" = "medium"
+            "texture_distance_buildings" = "0.5"
+            "texture_distance_objects" = "0.5"
+            "texture_distance_high_mat" = "0.5"
+            "texture_distance_medium_mat" = "0.5"
             "water_quality" = "low"
         }
         foreach ($k in $reps.Keys) {
@@ -104,13 +111,13 @@ function Apply-Profile($key) {
         "lod_mult_batch_lod $($p.BatchLod)"
         "lod_mult_batch_slod $($p.BatchSlod)"
         "tree_imposter_dist_scale $($p.Tree)"
-        "hair_quality 0"
+        "hair_quality 1"
     )
     Set-Content -Path $TcFile -Value ($tcLines -join "`r`n") -Encoding ASCII
 }
 
 $form = New-Object System.Windows.Forms.Form
-$form.Text = "Gamer Bunker BR v2.3.1 — GTA VI (Windows 10/11 Anti-Crash)"
+$form.Text = "Gamer Bunker BR v2.4 — GTA VI (Windows 10/11 Anti-Crash & Nitidez)"
 $form.Size = New-Object System.Drawing.Size(720, 565)
 $form.StartPosition = "CenterScreen"
 $form.BackColor = [System.Drawing.Color]::FromArgb(14, 18, 30)
@@ -119,7 +126,7 @@ $form.FormBorderStyle = "FixedSingle"
 $form.MaximizeBox = $false
 
 $lblTitle = New-Object System.Windows.Forms.Label
-$lblTitle.Text = "GAMER BUNKER BR v2.3.1"
+$lblTitle.Text = "GAMER BUNKER BR v2.4"
 $lblTitle.Font = New-Object System.Drawing.Font("Segoe UI", 20, [System.Drawing.FontStyle]::Bold)
 $lblTitle.Location = New-Object System.Drawing.Point(20, 14)
 $lblTitle.AutoSize = $true
@@ -230,7 +237,7 @@ try {
 $tdrStatus = if ($tdrVal -ge 8) { "Anti-Crash GPU (TdrDelay ${tdrVal}s): ATIVO" } else { "Anti-Crash GPU (TdrDelay ${tdrVal}s padrao): clique em 'Corrigir Anti-Crash' abaixo!" }
 
 $lblInfo = New-Object System.Windows.Forms.Label
-$lblInfo.Text = "Hotfix v2.3.1 Anti-Crash: --stream-budget 2800 (evita estourar VRAM na fuga da policia/Lucia),`nCOPYBACK_RATE=2, LATE_MOST=384, SUBRENDER automatico, Celular do Jason (QR) e SDL3.dll.`n$tdrStatus"
+$lblInfo.Text = "v2.4 Anti-Crash Definitivo (Lucia/Policia): VKD3D no_descriptor_heap + --stream-budget 2800 +`nKEPT_MIPS=128 + COLD_THREADS=2 + Perto Nitido (0 quadradinhos) + Celular do Jason (QR) + SDL3.`n$tdrStatus"
 $lblInfo.ForeColor = if ($tdrVal -ge 8) { [System.Drawing.Color]::FromArgb(140, 240, 185) } else { [System.Drawing.Color]::FromArgb(255, 213, 79) }
 $lblInfo.Location = New-Object System.Drawing.Point(22, 282)
 $lblInfo.Size = New-Object System.Drawing.Size(665, 65)
@@ -280,7 +287,7 @@ $btnPix.Add_Click({ Start-Process "https://livepix.gg/gamerbunkerbr" })
 $form.Controls.Add($btnPix)
 
 $btnPlay = New-Object System.Windows.Forms.Button
-$btnPlay.Text = "JOGAR GTA VI  —  GAMER BUNKER BR v2.3.1"
+$btnPlay.Text = "JOGAR GTA VI  —  GAMER BUNKER BR v2.4"
 $btnPlay.Font = New-Object System.Drawing.Font("Segoe UI", 13, [System.Drawing.FontStyle]::Bold)
 $btnPlay.BackColor = [System.Drawing.Color]::FromArgb(255, 46, 136)
 $btnPlay.ForeColor = [System.Drawing.Color]::White
@@ -309,9 +316,15 @@ $btnPlay.Add_Click({
             [System.Environment]::SetEnvironmentVariable($kv[0].Trim(), $val, "Process")
         }
     }
-    [System.Environment]::SetEnvironmentVariable("LARP_KEPT_MIPS_MB", "256", "Process")
-    [System.Environment]::SetEnvironmentVariable("LARP_COPYBACK_RATE", "2", "Process")
-    [System.Environment]::SetEnvironmentVariable("LARP_LATE_MOST", "384", "Process")
+    # Correcao definitiva Anti-Crash Windows (identica a estabilidade do 0.4.0/0.4.1 em perseguicoes/pipelines!):
+    [System.Environment]::SetEnvironmentVariable("VKD3D_CONFIG", "no_staggered_submit,no_descriptor_heap", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_KEPT_MIPS_MB", "128", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_COPYBACK_RATE", "1", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_LATE_MOST", "256", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_PIPELINE_COLD_THREADS", "2", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_PRELOAD_THREADS", "6", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_COPY_MEMO", "0", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_TEXTURE_AT_CACHE", "0", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_FSR_RCAS", $p.Rcas, "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_TRAFFIC_DENSITY", $p.Traffic, "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_CROWD_DENSITY", $p.Crowd, "Process")
