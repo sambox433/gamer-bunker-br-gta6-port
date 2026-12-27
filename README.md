@@ -10,6 +10,7 @@
 [![Windows 10/11](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?style=for-the-badge&logo=windows&logoColor=white)](#-tutorial-completo--windows-10-e-windows-11)
 [![Linux](https://img.shields.io/badge/Linux-Arch%20%2F%20Ubuntu%20%2F%20Fedora-FCC624?style=for-the-badge&logo=linux&logoColor=black)](#-tutorial-completo--linux)
 [![Release v2.2](https://img.shields.io/badge/Download-Releases%20v2.2-2EA44F?style=for-the-badge)](../../releases/latest)
+[![LivePix](https://img.shields.io/badge/Apoiar_GPU_Nova-LivePix-FFB300?style=for-the-badge&logo=pix&logoColor=black)](https://livepix.gg/gamerbunkerbr)
 
 <br/>
 
@@ -18,6 +19,7 @@
 </a>
 
 📺 **Inscreva-se no Canal Oficial:** [https://www.youtube.com/@GAMER-BUNKER-BR](https://www.youtube.com/@GAMER-BUNKER-BR) (**`@GAMER-BUNKER-BR`**)  
+💛 **Apoie a Meta da GPU Nova (Meta R$ 2.000):** [https://livepix.gg/gamerbunkerbr](https://livepix.gg/gamerbunkerbr)  
 *Escaneie o QR Code acima com o celular ou clique no botão dentro do próprio Launcher!*
 
 </div>
