@@ -58,9 +58,11 @@ LARP_PANEL_SMALL_DETAIL=on
 LARP_AMBIENT=0.85
 LARP_AMBIENT_ONCE=1
 LARP_AMBIENT_MOST=1.20
-# Novas otimizacoes 0.5.0: luz ambiente e reflexos foscos no motor (+3 a +12% FPS!)
+# Novas otimizacoes 0.5.0: luz ambiente, reflexos foscos e filtro anti-verde/roxo (+3 a +12% FPS!)
 LARP_AMBIENT_ALONE=1.15
 LARP_AMBIENT_ROUGH=1
+LARP_AMBIENT_CHROMA_SCRUB=1
+LARP_OPAQUE_STATS=1
 LARP_ASYNC_COMPUTE=0
 LARP_ASYNC_PASS=0
 

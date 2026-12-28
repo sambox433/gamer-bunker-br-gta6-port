@@ -1,4 +1,4 @@
-﻿Add-Type -AssemblyName System.Windows.Forms
+Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -27,7 +27,7 @@ $Profiles = @{
         Name = "GAMER BUNKER PRO (45-55 FPS) - Recomendado"
         Desc = "1664x936 + FSR 3.1.6 Performance + FG 2x + Motor 0.5.0 + Super Culling/HLOD + Perto Nitido"
         Res = "1664x936"; Mode = "performance"; Sharp = "0.5"; Rcas = "0.48"; FG = "2x"
-        Obj = "0.35"; Grass = "0.15"; SmallCull = "4"; TexUp = "5"; Traffic = "0.20"; Crowd = "0.20"; Lod = "0.18"
+        Obj = "0.25"; Grass = "0.25"; SmallCull = "4"; TexUp = "5"; Traffic = "0.20"; Crowd = "0.20"; Lod = "0.18"
         DirShadow = "0.18"; ReflDist = "0.10"; ReflStart = "6"; ReflEnd = "14"
         LodHd = "0.65"; LodOrphan = "0.45"; LodLod = "0.14"; EnvHd = "0.30"; EnvOrphan = "0.25"; EnvLod = "0.12"
         TerHd = "0.45"; TerOrphan = "0.30"; TerLod = "0.16"
@@ -38,7 +38,7 @@ $Profiles = @{
         Name = "GAMER BUNKER 30 BRUTO (Sem FG) - Menor Latencia & Zero Halo"
         Desc = "1280x720 + FSR 3.1.6 Balanced + FG Off + Motor 0.5.0 + Super Culling/HLOD + Perto Nitido"
         Res = "1280x720"; Mode = "balanced"; Sharp = "0.5"; Rcas = "0.52"; FG = "off"
-        Obj = "0.35"; Grass = "0.15"; SmallCull = "4"; TexUp = "5"; Traffic = "0.15"; Crowd = "0.15"; Lod = "0.14"
+        Obj = "0.25"; Grass = "0.25"; SmallCull = "4"; TexUp = "5"; Traffic = "0.15"; Crowd = "0.15"; Lod = "0.14"
         DirShadow = "0.16"; ReflDist = "0.08"; ReflStart = "4"; ReflEnd = "12"
         LodHd = "0.60"; LodOrphan = "0.40"; LodLod = "0.12"; EnvHd = "0.28"; EnvOrphan = "0.22"; EnvLod = "0.10"
         TerHd = "0.40"; TerOrphan = "0.25"; TerLod = "0.14"
@@ -49,7 +49,7 @@ $Profiles = @{
         Name = "GAMER BUNKER REALISMO (936p) - Visual Top"
         Desc = "1664x936 + FSR 3.1.6 Balanced + FG 2x + Motor 0.5.0 + Cabelo/Vegetacao limpos + Maximo detalhe"
         Res = "1664x936"; Mode = "balanced"; Sharp = "0.5"; Rcas = "0.48"; FG = "2x"
-        Obj = "0.45"; Grass = "0.35"; SmallCull = "2"; TexUp = "5"; Traffic = "0.25"; Crowd = "0.25"; Lod = "0.18"
+        Obj = "0.5"; Grass = "0.25"; SmallCull = "2"; TexUp = "5"; Traffic = "0.25"; Crowd = "0.25"; Lod = "0.18"
         DirShadow = "0.26"; ReflDist = "0.16"; ReflStart = "8"; ReflEnd = "20"
         LodHd = "0.70"; LodOrphan = "0.55"; LodLod = "0.20"; EnvHd = "0.42"; EnvOrphan = "0.35"; EnvLod = "0.16"
         TerHd = "0.55"; TerOrphan = "0.40"; TerLod = "0.20"
@@ -137,7 +137,7 @@ function Apply-Profile($key) {
 }
 
 $form = New-Object System.Windows.Forms.Form
-$form.Text = "Gamer Bunker BR v2.5 — GTA VI (Motor 0.5.0 Windows 10/11 + Noite & +12% FPS)"
+$form.Text = "Gamer Bunker BR v2.5 - GTA VI (Motor 0.5.0 Windows 10/11 + Anti-Crash & Zero Verde/Roxo)"
 $form.Size = New-Object System.Drawing.Size(720, 565)
 $form.StartPosition = "CenterScreen"
 $form.BackColor = [System.Drawing.Color]::FromArgb(14, 18, 30)
@@ -153,7 +153,7 @@ $lblTitle.AutoSize = $true
 $form.Controls.Add($lblTitle)
 
 $lblSub = New-Object System.Windows.Forms.Label
-$lblSub.Text = "LITE LAUNCHER WINDOWS 10/11  •  MOTOR 0.5.0 + NOITE CORRIGIDA + RX 580/590"
+$lblSub.Text = "LITE LAUNCHER WINDOWS 10/11  |  MOTOR 0.5.0 + NOITE CORRIGIDA + RX 580/590"
 $lblSub.Font = New-Object System.Drawing.Font("Segoe UI", 8.5, [System.Drawing.FontStyle]::Bold)
 $lblSub.ForeColor = [System.Drawing.Color]::FromArgb(0, 229, 255)
 $lblSub.Location = New-Object System.Drawing.Point(22, 54)
@@ -333,12 +333,12 @@ $btnAbout.FlatStyle = "Flat"
 $btnAbout.Location = New-Object System.Drawing.Point(618, 400)
 $btnAbout.Size = New-Object System.Drawing.Size(69, 38)
 $btnAbout.Add_Click({
-    [System.Windows.Forms.MessageBox]::Show("Gamer Bunker BR v2.5 (Versao modificada, GPL-3.0)`nCanal Oficial: https://www.youtube.com/@GAMER-BUNKER-BR`n`nBase de motor: Acontese AMD Legacy 0.5.0 (Equipe Acontese)`nCodigo-fonte original: https://git.gtahub.st/baianoleek2/acontese-amd-legacy`nDiscord da base: https://discord.gg/nJYdTDy462`nDetalhes completos em PROVENANCE.md e LICENSE.", "Sobre — Gamer Bunker BR v2.5")
+    [System.Windows.Forms.MessageBox]::Show("Gamer Bunker BR v2.5 (Versao modificada, GPL-3.0)`nCanal Oficial: https://www.youtube.com/@GAMER-BUNKER-BR`n`nBase de motor: Acontese AMD Legacy 0.5.0 (Equipe Acontese)`nCodigo-fonte original: https://git.gtahub.st/baianoleek2/acontese-amd-legacy`nDiscord da base: https://discord.gg/nJYdTDy462`nDetalhes completos em PROVENANCE.md e LICENSE.", "Sobre - Gamer Bunker BR v2.5")
 })
 $form.Controls.Add($btnAbout)
 
 $btnPlay = New-Object System.Windows.Forms.Button
-$btnPlay.Text = "JOGAR GTA VI  —  GAMER BUNKER BR v2.5"
+$btnPlay.Text = "JOGAR GTA VI  -  GAMER BUNKER BR v2.5"
 $btnPlay.Font = New-Object System.Drawing.Font("Segoe UI", 13, [System.Drawing.FontStyle]::Bold)
 $btnPlay.BackColor = [System.Drawing.Color]::FromArgb(255, 46, 136)
 $btnPlay.ForeColor = [System.Drawing.Color]::White
@@ -388,6 +388,8 @@ $btnPlay.Add_Click({
     [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_MOST", "1.20", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_ALONE", "1.15", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_ROUGH", "1", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_CHROMA_SCRUB", "1", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_OPAQUE_STATS", "1", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_FRAME_CAP", "30", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_EVEN_PACING", "1", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_KEPT_MIPS_MB", "128", "Process")
@@ -405,8 +407,25 @@ $btnPlay.Add_Click({
     [System.Environment]::SetEnvironmentVariable("LARP_CACHE_DIR", (Join-Path $Root "cache"), "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_FSR_PATH", (Join-Path $EngineDir "fsr"), "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_DITTOSR_PATH", (Join-Path $EngineDir "dittosr"), "Process")
-    Start-Process -FilePath (Join-Path $EngineDir "larp.exe") -ArgumentList "run `"$exe`" --stream-budget 2800 --execute -- -skipToIIS" -WorkingDirectory $EngineDir
-    $form.Close()
+    $larpExe = Join-Path $EngineDir "larp.exe"
+    if (-not (Test-Path $larpExe)) {
+        [System.Windows.Forms.MessageBox]::Show("Arquivo engine\amd\larp.exe nao encontrado! Verifique se voce extraiu o ZIP inteiro ou se o Windows Defender/antivirus colocou em quarentena.", "Gamer Bunker BR - Erro")
+        return
+    }
+    $playLog = Join-Path $logs "play.log"
+    try {
+        $proc = Start-Process -FilePath $larpExe -ArgumentList "run `"$exe`" --stream-budget 2800 --execute -- -skipToIIS" -WorkingDirectory $EngineDir -PassThru
+        Start-Sleep -Seconds 3
+        if ($proc.HasExited) {
+            $tail = ""
+            if (Test-Path $playLog) { $tail = (Get-Content $playLog -Tail 12) -join "`n" }
+            [System.Windows.Forms.MessageBox]::Show("O jogo fechou logo ao iniciar (codigo $($proc.ExitCode)).`n`nCausas comuns no Windows 10:`n1. Instale o Visual C++ Redistributable 2015-2022 (x64)`n2. Atualize o driver da placa de video (Vulkan/DX12)`n3. Clique em 'Corrigir Anti-Crash Windows'`n`nLog:`n$tail", "Gamer Bunker BR - Diagnostico")
+            return
+        }
+        $form.Close()
+    } catch {
+        [System.Windows.Forms.MessageBox]::Show("Falha ao iniciar larp.exe: $($_.Exception.Message)", "Gamer Bunker BR - Erro")
+    }
 })
 $form.Controls.Add($btnPlay)
 
