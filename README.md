@@ -2,14 +2,14 @@
 
 <img src="assets/bunker-br-icon.svg" alt="Gamer Bunker BR" width="110" />
 
-# 🎮 Gamer Bunker BR v2.4 — GTA VI Lite Launcher, Polaris Optimizer & Real Smartphone Companion (Windows 10/11 & Linux)
+# 🎮 Gamer Bunker BR v2.5 — GTA VI Lite Launcher, Motor 0.5.0 & Real Smartphone Companion (Windows 10/11 & Linux)
 
-**Open-source Lite Launcher + AMD Polaris (RX 580 / RX 590 GME) optimization suite + Real-Time "Jason's Companion Phone" over local Wi-Fi QR Code — compatible with LarpCity (`larp`) / Acontese AMD Legacy.**
+**Open-source Lite Launcher + AMD Polaris (RX 580 / RX 590 GME) optimization suite + Real-Time "Jason's Companion Phone" over local Wi-Fi QR Code — modified distribution built on LarpCity (`larp`) / [Acontese AMD Legacy 0.5.0](https://git.gtahub.st/baianoleek2/acontese-amd-legacy) (Equipe Acontese, GPL-3.0).**
 
 [![YouTube](https://img.shields.io/badge/YouTube-@GAMER--BUNKER--BR-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/@GAMER-BUNKER-BR)
 [![Windows 10/11](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?style=for-the-badge&logo=windows&logoColor=white)](#-tutorial-completo--windows-10-e-windows-11)
 [![Linux](https://img.shields.io/badge/Linux-Arch%20%2F%20Ubuntu%20%2F%20Fedora-FCC624?style=for-the-badge&logo=linux&logoColor=black)](#-tutorial-completo--linux)
-[![Release v2.4](https://img.shields.io/badge/Download-Releases%20v2.4-2EA44F?style=for-the-badge)](../../releases/latest)
+[![Release v2.5](https://img.shields.io/badge/Download-Releases%20v2.5-2EA44F?style=for-the-badge)](../../releases/latest)
 [![LivePix](https://img.shields.io/badge/Apoiar_GPU_Nova-LivePix-FFB300?style=for-the-badge&logo=pix&logoColor=black)](https://livepix.gg/gamerbunkerbr)
 
 <br/>
@@ -29,17 +29,18 @@
 
 **Gamer Bunker BR** is an open-source, zero-bloat **Launcher + AMD Polaris Optimization Pack + Real-Time Companion Phone Web App** for running GTA VI builds powered by **LarpCity (`larp`) / Acontese AMD Legacy** on both **Windows 10/11** and **Linux**.
 
-> ⚠️ **Legal / Policy Notice:** This repository **NEVER hosts, links, or redistributes any leaked GTA VI game assets, keys, or Rockstar executables**. All source code for the Linux launcher (`linux/`), Windows launcher & companion phone (`windows/`), and tuned configuration profiles (`configs/`) is openly auditable in this repository under GPL-3.0 / LGPL-2.1 / MIT licenses (see [`LICENSE`](LICENSE) and [`PROVENANCE.md`](PROVENANCE.md)).
+> ⚠️ **Legal / License Notice (GPL-3.0):** This repository **NEVER hosts, links, or redistributes any leaked GTA VI game assets, keys, or Rockstar executables**. **Gamer Bunker BR** is an independent modified distribution/launcher built on top of **Acontese AMD Legacy 0.5.0 (Equipe Acontese)** ([Git](https://git.gtahub.st/baianoleek2/acontese-amd-legacy) · [Discord](https://discord.gg/nJYdTDy462)) and **LarpCity (`larp`)** — it is NOT the original Acontese release. All source code in `linux/`, `windows/`, and `configs/` is open and auditable under GPL-3.0 / LGPL-2.1 / MIT (see [`LICENSE`](LICENSE) and [`PROVENANCE.md`](PROVENANCE.md)).
 
 ### Compatibility & Key Features
 | Feature | Windows 10 / 11 (64-bit) | Linux (CachyOS / Arch / Ubuntu / Fedora / SteamOS) |
 | :--- | :---: | :---: |
-| **Compatible Engine / Build** | LarpCity (`larp`) / Acontese AMD Legacy 0.4.1+ | LarpCity (`larp`) / Acontese AMD Legacy 0.4.1+ (umu + Proton + Mesa RADV 26.3.3) |
+| **Compatible Engine / Build** | Motor **0.5.0** (LarpCity / Acontese AMD Legacy 0.5.0) | Motor **0.5.0** (umu + Proton + Mesa RADV 26.3.3) |
 | **3 Performance/Quality Profiles** | ✅ `PRO (45–55 FPS)`, `30 BRUTO (No FG)`, `REALISMO (936p)` | ✅ `PRO (45–55 FPS)`, `30 BRUTO (No FG)`, `REALISMO (936p)` |
+| **In-Game Settings Preservation** | ✅ Keeps saved in-game graphics + 1-click `Restaurar Padrao` | ✅ Auto-syncs `settings.ini` → TOML + `↺ Restaurar Padrão` |
 | **Jason's Companion Phone (Wi-Fi QR Code)** | ✅ Native PowerShell/.NET (zero installs!) | ✅ Native Python 3 stdlib (~0.1% CPU) |
 | **Live In-Game Phone Mirror + Remote Controls** | ✅ Live RAM JPEG crop + D-Pad + `R` close + Snapmatic | ✅ Live RAM JPEG crop + D-Pad + `R` close + Snapmatic + Live RX 590/Ryzen Telemetry |
 | **PlayStation DualShock 4 / DualSense** | ✅ Native `SDL3.dll` included | ✅ Native `SDL3.dll` + BlueZ fix guide |
-| **AMD Polaris (RX 470/480/570/580/590) Tuning** | ✅ `LATE_MOST=512`, `PSO/ARG DEDUP`, `COPYBACK_RATE=4`, `phase 21:2;18:4`, `WAIT_SPIN=0`, `RCAS`, `skip.txt` | ✅ Same + `RADV_TEX_ANISO=16` + LACT Auto-Boost (`1400 MHz @ 150 W`) |
+| **AMD Polaris (RX 470/480/570/580/590) Stability & FPS** | ✅ `AMBIENT_ALONE=1.15`, `AMBIENT_ROUGH=1`, `MESH_IB=64`, `--stream-budget 2800`, `KEPT_MIPS=128`, `EVEN_PACING=1`, 1-click `TdrDelay 10s` | ✅ `AMBIENT_ALONE=1.15`, `AMBIENT_ROUGH=1`, `SUBRENDER_WORKERS=7`, `WAIT_SPIN=0`, `KEPT_MIPS=128`, `RADV_TEX_ANISO=16` + LACT Safe Boost (`1340 MHz @ 145 W`) |
 
 ### Repository Source Structure
 - [`linux/`](linux/) — Native GTK3 launcher (`bunker_br_launcher.py`), Companion Phone server (`companion_phone.py`), QR Code launcher (`show_phone_qr.py`), and portable installer (`instalar-linux.sh`)
@@ -57,14 +58,19 @@
 
 ---
 
-## 🛡️ Novidades da v2.4 — Correção Definitiva Anti-Crash (Pipelines / Fuga da Polícia com Lucia) + Fim dos Quadradinhos!
-- **Causa raiz do crash carregando pipelines na fuga da polícia (Windows 10/11) CORRIGIDA:**
-  - Adicionado **`VKD3D_CONFIG=no_staggered_submit,no_descriptor_heap`** no Windows *(obrigatório na RX 580/590 Polaris — faltava nas versões `v2.1`–`v2.3` e causava crash ao compilar pipelines durante perseguições de carro!)*
-  - Ativado **`--stream-budget 2800`** + **`LARP_KEPT_MIPS_MB=128`** + **`LARP_PIPELINE_COLD_THREADS=2`** + **`LARP_COPYBACK_RATE=1`** + **`LARP_LATE_MOST=256`** no Windows (estabilidade 100% idêntica ao `0.4.0/0.4.1`, inclusive em PCs com 16 GB RAM + Ryzen 5700G/iGPU!).
-  - Botão automático **`Corrigir Anti-Crash Windows (TdrDelay 10s + Firewall 8087)`** direto no Launcher.
+## 🚀 Novidades da v2.5 — Motor 0.5.0 (Noite Corrigida + +12% FPS + Zero Crash!) + Melhorias Exclusivas Gamer Bunker BR
+- **Atualizado para o motor `0.5.0` (Windows 10/11 & Linux):**
+  - **A noite voltou ao normal:** céu com cor, pôr do sol roxo, postes e faróis acesos, sem personagens ou prédios chapados à noite!
+  - **TV e iluminação interna das casas corrigidas:** a TV não pisca mais e os cômodos não clareiam/escurecem de repente ao girar a câmera.
+  - **Correção de crash na memória da placa:** eliminado overflow de escrita na GPU ao entrar no mundo!
+  - **+3% a +9% mais FPS parado e até +12% girando a câmera** (quedas abaixo de 25 FPS cortadas em até **4×** na RX 580/590 + Ryzen 5 5500!) com **`LARP_AMBIENT_ALONE=1.15`**, **`LARP_AMBIENT_ROUGH=1`**, caminho rápido de geometria para personagens/modelos, menos envios à GPU por quadro e `LARP_SUBRENDER_WORKERS=7`.
+- **Estabilidade blindada (Zero `ring gfx timeout` no Linux + Zero crash em colisões/Lucia no Windows):**
+  - **Linux:** GPU calibrada em **`1340 MHz @ 1150 mV / 145 W`** (sem instabilidade de overclock), `stream_budget=2800`, `LARP_KEPT_MIPS_MB=128`, `LARP_EVEN_PACING=1`, `LARP_FRAME_CAP=30` (até 60 FPS c/ FSR FG 2x) e zero flags experimentais que travam a fila da GPU.
+  - **Windows 10/11:** motor `0.5.0` com `LARP_MESH_IB=64` (zero crash ao bater o carro na perseguição com a Lucia!), `LARP_ASYNC_COMPUTE=0`, `--stream-budget 2800`, `KEPT_MIPS=128`, `COLD_THREADS=2` e botão **`Corrigir Anti-Crash Windows (TdrDelay 10s + Firewall 8087)`**.
+- **Alterações gráficas salvas no jogo preservadas + botão `↺ Restaurar Padrão`:**
+  - Tudo que você alterar e salvar dentro do jogo fica preservado ao fechar e reabrir — e quando quiser voltar ao padrão de fábrica do perfil, basta clicar em **`↺ Restaurar Padrão`**.
 - **Fim dos "quadradinhos borrados" em volta do personagem, cabelo e vegetação (Windows & Linux):**
-  - `RCAS` recalibrado para **`0.48–0.52`** e `upscaler_sharpening = 0.5` (remove halos/blocos do FSR em movimento).
-  - **`hair_quality = 1`**, **`tree_quality = medium`**, **`shadow_alpha_shadow_quality = medium`**, **`lod_mult_hd = 0.65`**, **`tree_imposter_dist_scale = 0.45`** e **`texture_distance_high_mat = 0.5`** (perto ultra-nítido + culling agressivo lá longe!).
+  - `RCAS` recalibrado (`0.48–0.52`), `upscaler_sharpening = 0.5`, **`hair_quality = 1`**, **`tree_quality = medium`**, **`shadow_alpha_shadow_quality = medium`**, **`lod_mult_hd = 0.65`** (perto ultra-nítido + culling agressivo de horizonte longe!).
 
 ## 🆕 Recursos inclusos desde a v2.3 (Celular do Jason no seu Smartphone Real + Compatibilidade PortWatch VI)
 

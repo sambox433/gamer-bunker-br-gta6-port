@@ -119,7 +119,7 @@ function Apply-Profile($key) {
 }
 
 $form = New-Object System.Windows.Forms.Form
-$form.Text = "Gamer Bunker BR v2.4 — GTA VI (Windows 10/11 Anti-Crash & Nitidez)"
+$form.Text = "Gamer Bunker BR v2.5 — GTA VI (Motor 0.5.0 Windows 10/11 + Noite & +12% FPS)"
 $form.Size = New-Object System.Drawing.Size(720, 565)
 $form.StartPosition = "CenterScreen"
 $form.BackColor = [System.Drawing.Color]::FromArgb(14, 18, 30)
@@ -128,14 +128,14 @@ $form.FormBorderStyle = "FixedSingle"
 $form.MaximizeBox = $false
 
 $lblTitle = New-Object System.Windows.Forms.Label
-$lblTitle.Text = "GAMER BUNKER BR v2.4"
+$lblTitle.Text = "GAMER BUNKER BR v2.5"
 $lblTitle.Font = New-Object System.Drawing.Font("Segoe UI", 20, [System.Drawing.FontStyle]::Bold)
 $lblTitle.Location = New-Object System.Drawing.Point(20, 14)
 $lblTitle.AutoSize = $true
 $form.Controls.Add($lblTitle)
 
 $lblSub = New-Object System.Windows.Forms.Label
-$lblSub.Text = "LITE ENGINE LAUNCHER WINDOWS 10/11  •  FSR 3.1.6 + OTIMIZACOES RX 580/590"
+$lblSub.Text = "LITE LAUNCHER WINDOWS 10/11  •  MOTOR 0.5.0 + NOITE CORRIGIDA + RX 580/590"
 $lblSub.Font = New-Object System.Drawing.Font("Segoe UI", 8.5, [System.Drawing.FontStyle]::Bold)
 $lblSub.ForeColor = [System.Drawing.Color]::FromArgb(0, 229, 255)
 $lblSub.Location = New-Object System.Drawing.Point(22, 54)
@@ -257,7 +257,7 @@ try {
 $tdrStatus = if ($tdrVal -ge 8) { "Anti-Crash GPU (TdrDelay ${tdrVal}s): ATIVO" } else { "Anti-Crash GPU (TdrDelay ${tdrVal}s padrao): clique em 'Corrigir Anti-Crash' abaixo!" }
 
 $lblInfo = New-Object System.Windows.Forms.Label
-$lblInfo.Text = "v2.4 Motor 0.4.0 Estavel Windows (Zero Crash em Colisoes/Lucia): MESH_IB=64 + --stream-budget 2800 +`nKEPT_MIPS=128 + EVEN_PACING=1 + Perto Nitido (0 quadradinhos) + Salva Graficos + Celular do Jason.`n$tdrStatus"
+$lblInfo.Text = "v2.5 Motor 0.5.0 (Noite + TV + Luz Interna + +12% FPS + Zero Crash Memoria/Colisoes): MESH_IB=64 +`nAMBIENT_ALONE/ROUGH + --stream-budget 2800 + KEPT_MIPS=128 + Perto Nitido + Celular do Jason.`n$tdrStatus"
 $lblInfo.ForeColor = if ($tdrVal -ge 8) { [System.Drawing.Color]::FromArgb(140, 240, 185) } else { [System.Drawing.Color]::FromArgb(255, 213, 79) }
 $lblInfo.Location = New-Object System.Drawing.Point(22, 282)
 $lblInfo.Size = New-Object System.Drawing.Size(665, 65)
@@ -296,18 +296,31 @@ $btnPhone.Add_Click({
 $form.Controls.Add($btnPhone)
 
 $btnPix = New-Object System.Windows.Forms.Button
-$btnPix.Text = "Apoiar GPU Nova (LivePix)"
-$btnPix.Font = New-Object System.Drawing.Font("Segoe UI", 10, [System.Drawing.FontStyle]::Bold)
+$btnPix.Text = "Apoiar GPU (LivePix)"
+$btnPix.Font = New-Object System.Drawing.Font("Segoe UI", 9.5, [System.Drawing.FontStyle]::Bold)
 $btnPix.BackColor = [System.Drawing.Color]::FromArgb(230, 145, 0)
 $btnPix.ForeColor = [System.Drawing.Color]::Black
 $btnPix.FlatStyle = "Flat"
 $btnPix.Location = New-Object System.Drawing.Point(447, 400)
-$btnPix.Size = New-Object System.Drawing.Size(240, 38)
+$btnPix.Size = New-Object System.Drawing.Size(165, 38)
 $btnPix.Add_Click({ Start-Process "https://livepix.gg/gamerbunkerbr" })
 $form.Controls.Add($btnPix)
 
+$btnAbout = New-Object System.Windows.Forms.Button
+$btnAbout.Text = "Sobre"
+$btnAbout.Font = New-Object System.Drawing.Font("Segoe UI", 9, [System.Drawing.FontStyle]::Bold)
+$btnAbout.BackColor = [System.Drawing.Color]::FromArgb(32, 42, 68)
+$btnAbout.ForeColor = [System.Drawing.Color]::White
+$btnAbout.FlatStyle = "Flat"
+$btnAbout.Location = New-Object System.Drawing.Point(618, 400)
+$btnAbout.Size = New-Object System.Drawing.Size(69, 38)
+$btnAbout.Add_Click({
+    [System.Windows.Forms.MessageBox]::Show("Gamer Bunker BR v2.5 (Versao modificada, GPL-3.0)`nCanal Oficial: https://www.youtube.com/@GAMER-BUNKER-BR`n`nBase de motor: Acontese AMD Legacy 0.5.0 (Equipe Acontese)`nCodigo-fonte original: https://git.gtahub.st/baianoleek2/acontese-amd-legacy`nDiscord da base: https://discord.gg/nJYdTDy462`nDetalhes completos em PROVENANCE.md e LICENSE.", "Sobre — Gamer Bunker BR v2.5")
+})
+$form.Controls.Add($btnAbout)
+
 $btnPlay = New-Object System.Windows.Forms.Button
-$btnPlay.Text = "JOGAR GTA VI  —  GAMER BUNKER BR v2.4"
+$btnPlay.Text = "JOGAR GTA VI  —  GAMER BUNKER BR v2.5"
 $btnPlay.Font = New-Object System.Drawing.Font("Segoe UI", 13, [System.Drawing.FontStyle]::Bold)
 $btnPlay.BackColor = [System.Drawing.Color]::FromArgb(255, 46, 136)
 $btnPlay.ForeColor = [System.Drawing.Color]::White
@@ -339,7 +352,7 @@ $btnPlay.Add_Click({
             [System.Environment]::SetEnvironmentVariable($kv[0].Trim(), $val, "Process")
         }
     }
-    # Correcao definitiva Anti-Crash Windows (100% motor 0.4.0 oficial Windows — sem flags 0.4.1 Linux!):
+    # Motor 0.5.0 Windows (Noite + TV + Luz Interna + +12% FPS + Zero Crash de memoria/colisoes):
     [System.Environment]::SetEnvironmentVariable("VKD3D_CONFIG", "no_staggered_submit", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_MESH_IB", "64", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_MESH_SOFT", $null, "Process")
@@ -347,9 +360,16 @@ $btnPlay.Add_Click({
     [System.Environment]::SetEnvironmentVariable("LARP_MESH_ARG_DEDUP", $null, "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_SKIP_EMPTY_LISTS", $null, "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_LATE_WATER", $null, "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_ASYNC_COMPUTE", "0", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_ASYNC_PASS", "0", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_STALL_S", $null, "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_STACKS_AT_KILL", $null, "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_PHASE_RATE", "24:0;25:0;26:0;44:0;40:0", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT", "0.85", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_ONCE", "1", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_MOST", "1.20", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_ALONE", "1.15", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_ROUGH", "1", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_FRAME_CAP", "30", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_EVEN_PACING", "1", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_KEPT_MIPS_MB", "128", "Process")

@@ -1,5 +1,5 @@
-# Gamer Bunker BR v2.4 — Configuracao estavel Windows 10/11 (baseada no motor 0.4.0 oficial para Windows)
-# Sem flags experimentais exclusivas do 0.4.1 Linux (sem LARP_MESH_IB=4x64, LARP_MESH_SOFT, LARP_STALL_S, LARP_LATE_WATER).
+# Gamer Bunker BR v2.5 — Configuracao estavel Windows 10/11 (Motor 0.5.0 oficial + Anti-Crash Colisoes)
+# Traz todas as melhorias da 0.5.0 (noite, TV, luz interna, +12% FPS, fix memoria GPU) mantendo MESH_IB=64 seguro no Windows.
 
 LARP_CAPTION_NAME=Gamer Bunker BR — Grand Theft Auto VI
 
@@ -55,9 +55,14 @@ LARP_PANEL_CORNER=top-left
 LARP_PANEL_SCALE=140
 LARP_PANEL_OPACITY=50
 LARP_PANEL_SMALL_DETAIL=on
-LARP_AMBIENT=0.90
+LARP_AMBIENT=0.85
 LARP_AMBIENT_ONCE=1
 LARP_AMBIENT_MOST=1.20
+# Novas otimizacoes 0.5.0: luz ambiente e reflexos foscos no motor (+3 a +12% FPS!)
+LARP_AMBIENT_ALONE=1.15
+LARP_AMBIENT_ROUGH=1
+LARP_ASYNC_COMPUTE=0
+LARP_ASYNC_PASS=0
 
 # Ritmo de quadros (padrao 0.4.0: 30 base = 60 com FSR FG 2x, sem encher a fila do driver AMD em colisoes)
 LARP_FRAME_CAP=30

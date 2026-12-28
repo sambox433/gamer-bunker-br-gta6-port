@@ -734,8 +734,11 @@ hair_quality 1
         "LARP_CROWD_DENSITY": p["crowd"],
         "LARP_MIP_BIAS": "auto",
         "LARP_FSR_RCAS": p["rcas"],
-        "LARP_AMBIENT": "0.90",
+        "LARP_AMBIENT": "0.85",
+        "LARP_AMBIENT_ONCE": "1",
         "LARP_AMBIENT_MOST": "1.20",
+        "LARP_AMBIENT_ALONE": "1.15",
+        "LARP_AMBIENT_ROUGH": "1",
         "LARP_RT_SKIP_DEAD": "6",
         "LARP_FOG_NEUTRAL": "0",
         "LARP_PHASE_RATE": "24:0;25:0;26:0;44:0;40:0",
@@ -744,7 +747,7 @@ hair_quality 1
         "LARP_LOD_SCALE": "0.14" if state["profile"] == "bruto" else "0.18",
         "LARP_COPYBACK_RATE": "1",
         "LARP_LOG": "warn",
-        "LARP_SUBRENDER_WORKERS": "6",
+        "LARP_SUBRENDER_WORKERS": "7",
         "LARP_PRELOAD_THREADS": "6",
         "LARP_PIPELINE_COLD_THREADS": "2",
         "LARP_FRAME_CAP": "30",
@@ -1078,7 +1081,7 @@ class GamerBunkerApp:
     def _build_ui(self):
         self._apply_css()
         self.win = gtk.gtk_window_new(0)
-        gtk.gtk_window_set_title(self.win, _b("Gamer Bunker BR — Grand Theft Auto VI"))
+        gtk.gtk_window_set_title(self.win, _b("Gamer Bunker BR v2.5 — Grand Theft Auto VI"))
         gtk.gtk_window_set_default_size(self.win, 820, 490)
         gtk.gtk_window_set_position(self.win, 1)
         gtk.gtk_window_set_resizable(self.win, 0)
@@ -1092,10 +1095,10 @@ class GamerBunkerApp:
 
         header = gtk.gtk_box_new(0, 12)
         h_left = gtk.gtk_box_new(1, 3)
-        lbl_title = gtk.gtk_label_new(_b("GAMER BUNKER BR"))
+        lbl_title = gtk.gtk_label_new(_b("GAMER BUNKER BR v2.5"))
         add_class(lbl_title, "brand-title")
         gtk.gtk_label_set_xalign(lbl_title, 0.0)
-        lbl_sub = gtk.gtk_label_new(_b("LITE ENGINE LAUNCHER  •  REALISM & AUTO-BOOST GPU"))
+        lbl_sub = gtk.gtk_label_new(_b("LITE ENGINE LAUNCHER  •  MOTOR 0.5.0 + NOITE CORRIGIDA + +12% FPS"))
         add_class(lbl_sub, "brand-sub")
         gtk.gtk_label_set_xalign(lbl_sub, 0.0)
         pill = gtk.gtk_label_new(_b("LITE  •  0% CPU IN-GAME  •  AF 16x"))
@@ -1223,6 +1226,11 @@ class GamerBunkerApp:
         self.connect(ub_eco, "clicked", self._on_gpu_auto)
         gtk.gtk_box_pack_start(footer, ub_eco, 0, 0, 0)
 
+        ub_about = gtk.gtk_button_new_with_label(_b("Sobre"))
+        add_class(ub_about, "util-btn")
+        self.connect(ub_about, "clicked", self._on_about)
+        gtk.gtk_box_pack_start(footer, ub_about, 0, 0, 0)
+
         self.btn_play = gtk.gtk_button_new_with_label(_b("▶  JOGAR GTA VI  —  GAMER BUNKER BR"))
         add_class(self.btn_play, "play-btn")
         gtk.gtk_widget_set_hexpand(self.btn_play, 1)
@@ -1303,6 +1311,15 @@ class GamerBunkerApp:
     def _on_gpu_auto(self):
         if set_gpu_mode("auto"):
             gtk.gtk_label_set_text(self.lbl_status, _b("GPU devolvida para modo Auto (economia em repouso)."))
+
+    def _on_about(self):
+        prov = CFG_DIR / "PROVENANCE.md"
+        if prov.exists():
+            subprocess.Popen(["xdg-open", str(prov)])
+        gtk.gtk_label_set_text(
+            self.lbl_status,
+            _b("Gamer Bunker BR v2.5 (GPL-3.0) • Base modificada: Acontese AMD Legacy (Equipe Acontese) — git.gtahub.st/baianoleek2/acontese-amd-legacy"),
+        )
 
     def _on_play(self):
         gtk.gtk_button_set_label(self.btn_play, _b("ATIVANDO BOOST GPU & INICIANDO GTA VI..."))
