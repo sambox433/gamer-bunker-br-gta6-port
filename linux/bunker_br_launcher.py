@@ -50,9 +50,9 @@ PROFILES = {
         "frame_generation": "2x",
         "frame_generator": "fsr",
         "exposure": 0.35,
-        "small_cull": "2",
-        "object_detail": "0.5",
-        "grass_lod": "0.25",
+        "small_cull": "4",
+        "object_detail": "0.35",
+        "grass_lod": "0.15",
         "traffic": "0.20",
         "crowd": "0.20",
         "tex_upgrades": "5",
@@ -62,14 +62,18 @@ PROFILES = {
             "reflection_probe_view_distance": "0.10",
             "reflection_range": ("6", "14"),
             "lod_mult_hd": "0.65",
-            "lod_mult_orphanhd": "0.50",
-            "lod_mult_lod": "0.16",
-            "lod_mult_environment_hd": "0.32",
-            "lod_mult_environment_lod": "0.14",
-            "lod_mult_prop": "0.35",
-            "lod_mult_grass": "0.18",
+            "lod_mult_orphanhd": "0.45",
+            "lod_mult_lod": "0.14",
+            "lod_mult_environment_hd": "0.30",
+            "lod_mult_environment_orphanhd": "0.25",
+            "lod_mult_environment_lod": "0.12",
+            "lod_mult_terrain_hd": "0.45",
+            "lod_mult_terrain_orphanhd": "0.30",
+            "lod_mult_terrain_lod": "0.16",
+            "lod_mult_prop": "0.30",
+            "lod_mult_grass": "0.15",
             "lod_mult_vehicle": "0.65",
-            "lod_mult_batch_lod": "0.12",
+            "lod_mult_batch_lod": "0.10",
             "lod_mult_batch_slod": "0.02",
             "slods": ("0.05", "0.03", "0.02", "0.01"),
             "tree_imposter_dist_scale": "0.45",
@@ -87,9 +91,9 @@ PROFILES = {
         "frame_generation": "off",
         "frame_generator": "fsr",
         "exposure": 0.36,
-        "small_cull": "2",
-        "object_detail": "0.5",
-        "grass_lod": "0.25",
+        "small_cull": "4",
+        "object_detail": "0.35",
+        "grass_lod": "0.15",
         "traffic": "0.15",
         "crowd": "0.15",
         "tex_upgrades": "5",
@@ -99,11 +103,15 @@ PROFILES = {
             "reflection_probe_view_distance": "0.08",
             "reflection_range": ("4", "12"),
             "lod_mult_hd": "0.60",
-            "lod_mult_orphanhd": "0.45",
+            "lod_mult_orphanhd": "0.40",
             "lod_mult_lod": "0.12",
             "lod_mult_environment_hd": "0.28",
+            "lod_mult_environment_orphanhd": "0.22",
             "lod_mult_environment_lod": "0.10",
-            "lod_mult_prop": "0.30",
+            "lod_mult_terrain_hd": "0.40",
+            "lod_mult_terrain_orphanhd": "0.25",
+            "lod_mult_terrain_lod": "0.14",
+            "lod_mult_prop": "0.28",
             "lod_mult_grass": "0.12",
             "lod_mult_vehicle": "0.60",
             "lod_mult_batch_lod": "0.08",
@@ -124,9 +132,9 @@ PROFILES = {
         "frame_generation": "2x",
         "frame_generator": "fsr",
         "exposure": 0.35,
-        "small_cull": "1",
-        "object_detail": "0.5",
-        "grass_lod": "0.5",
+        "small_cull": "2",
+        "object_detail": "0.45",
+        "grass_lod": "0.35",
         "traffic": "0.25",
         "crowd": "0.25",
         "tex_upgrades": "5",
@@ -137,14 +145,18 @@ PROFILES = {
             "reflection_range": ("8", "20"),
             "lod_mult_hd": "0.70",
             "lod_mult_orphanhd": "0.55",
-            "lod_mult_lod": "0.22",
+            "lod_mult_lod": "0.20",
             "lod_mult_environment_hd": "0.42",
-            "lod_mult_environment_lod": "0.18",
-            "lod_mult_prop": "0.42",
-            "lod_mult_grass": "0.35",
+            "lod_mult_environment_orphanhd": "0.35",
+            "lod_mult_environment_lod": "0.16",
+            "lod_mult_terrain_hd": "0.55",
+            "lod_mult_terrain_orphanhd": "0.40",
+            "lod_mult_terrain_lod": "0.20",
+            "lod_mult_prop": "0.40",
+            "lod_mult_grass": "0.30",
             "lod_mult_vehicle": "0.70",
-            "lod_mult_batch_lod": "0.16",
-            "lod_mult_batch_slod": "0.05",
+            "lod_mult_batch_lod": "0.14",
+            "lod_mult_batch_slod": "0.04",
             "slods": ("0.08", "0.05", "0.04", "0.02"),
             "tree_imposter_dist_scale": "0.55",
         },
@@ -403,6 +415,9 @@ def apply_profile_files(state):
         'extra.texture_distance_objects = "0.5"\n'
         'extra.texture_distance_high_mat = "0.5"\n'
         'extra.texture_distance_medium_mat = "0.5"\n'
+        'extra.texture_distance_low_mat = "0.5"\n'
+        'extra.texture_distance_hd_models = "0.75"\n'
+        'extra.texture_distance_lone_hd = "0.5"\n'
         if p.get("tex_dist_close") else ""
     )
     extra_tex_ini = (
@@ -410,6 +425,9 @@ def apply_profile_files(state):
         "texture_distance_objects = 0.5\n"
         "texture_distance_high_mat = 0.5\n"
         "texture_distance_medium_mat = 0.5\n"
+        "texture_distance_low_mat = 0.5\n"
+        "texture_distance_hd_models = 0.75\n"
+        "texture_distance_lone_hd = 0.5\n"
         if p.get("tex_dist_close") else ""
     )
 
@@ -684,13 +702,21 @@ reflection_slod_range_start {r_start}
 reflection_slod_range_end {r_end}
 lod_mult_hd {tc['lod_mult_hd']}
 lod_mult_orphanhd {tc['lod_mult_orphanhd']}
-lod_mult_lod {tc.get('lod_mult_lod', '0.18')}
+lod_mult_lod {tc.get('lod_mult_lod', '0.14')}
+lod_mult_slod1 {s1}
+lod_mult_slod2 {s2}
+lod_mult_slod3 {s3}
+lod_mult_slod4 {s4}
 lod_mult_environment_hd {tc['lod_mult_environment_hd']}
-lod_mult_environment_lod {tc.get('lod_mult_environment_lod', '0.16')}
+lod_mult_environment_orphanhd {tc.get('lod_mult_environment_orphanhd', '0.25')}
+lod_mult_environment_lod {tc.get('lod_mult_environment_lod', '0.12')}
 lod_mult_environment_slod1 {s1}
 lod_mult_environment_slod2 {s2}
 lod_mult_environment_slod3 {s3}
 lod_mult_environment_slod4 {s4}
+lod_mult_terrain_hd {tc.get('lod_mult_terrain_hd', '0.45')}
+lod_mult_terrain_orphanhd {tc.get('lod_mult_terrain_orphanhd', '0.30')}
+lod_mult_terrain_lod {tc.get('lod_mult_terrain_lod', '0.16')}
 lod_mult_terrain_slod1 {s1}
 lod_mult_terrain_slod2 {s2}
 lod_mult_terrain_slod3 {s3}

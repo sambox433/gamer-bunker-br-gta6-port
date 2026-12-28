@@ -25,32 +25,35 @@ if (Test-Path $CfgFile) {
 $Profiles = @{
     "pro" = @{
         Name = "GAMER BUNKER PRO (45-55 FPS) - Recomendado"
-        Desc = "1664x936 + FSR 3.1.6 Performance + FG 2x + Perto Nitido (0 quadradinhos) + Longe Culling Forte"
+        Desc = "1664x936 + FSR 3.1.6 Performance + FG 2x + Motor 0.5.0 + Super Culling/HLOD + Perto Nitido"
         Res = "1664x936"; Mode = "performance"; Sharp = "0.5"; Rcas = "0.48"; FG = "2x"
-        Obj = "0.5"; Grass = "0.25"; SmallCull = "2"; TexUp = "5"; Traffic = "0.20"; Crowd = "0.20"; Lod = "0.18"
+        Obj = "0.35"; Grass = "0.15"; SmallCull = "4"; TexUp = "5"; Traffic = "0.20"; Crowd = "0.20"; Lod = "0.18"
         DirShadow = "0.18"; ReflDist = "0.10"; ReflStart = "6"; ReflEnd = "14"
-        LodHd = "0.65"; LodOrphan = "0.50"; LodLod = "0.16"; EnvHd = "0.32"; EnvLod = "0.14"
-        Prop = "0.35"; GrassM = "0.18"; Veh = "0.65"; BatchLod = "0.12"; BatchSlod = "0.02"
+        LodHd = "0.65"; LodOrphan = "0.45"; LodLod = "0.14"; EnvHd = "0.30"; EnvOrphan = "0.25"; EnvLod = "0.12"
+        TerHd = "0.45"; TerOrphan = "0.30"; TerLod = "0.16"
+        Prop = "0.30"; GrassM = "0.15"; Veh = "0.65"; BatchLod = "0.10"; BatchSlod = "0.02"
         S1 = "0.05"; S2 = "0.03"; S3 = "0.02"; S4 = "0.01"; Tree = "0.45"
     }
     "bruto" = @{
         Name = "GAMER BUNKER 30 BRUTO (Sem FG) - Menor Latencia & Zero Halo"
-        Desc = "1280x720 + FSR 3.1.6 Balanced + FG Off (0 quadradinhos) + Perto Nitido / Longe Culling"
+        Desc = "1280x720 + FSR 3.1.6 Balanced + FG Off + Motor 0.5.0 + Super Culling/HLOD + Perto Nitido"
         Res = "1280x720"; Mode = "balanced"; Sharp = "0.5"; Rcas = "0.52"; FG = "off"
-        Obj = "0.5"; Grass = "0.25"; SmallCull = "2"; TexUp = "5"; Traffic = "0.15"; Crowd = "0.15"; Lod = "0.14"
+        Obj = "0.35"; Grass = "0.15"; SmallCull = "4"; TexUp = "5"; Traffic = "0.15"; Crowd = "0.15"; Lod = "0.14"
         DirShadow = "0.16"; ReflDist = "0.08"; ReflStart = "4"; ReflEnd = "12"
-        LodHd = "0.60"; LodOrphan = "0.45"; LodLod = "0.12"; EnvHd = "0.28"; EnvLod = "0.10"
-        Prop = "0.30"; GrassM = "0.12"; Veh = "0.60"; BatchLod = "0.08"; BatchSlod = "0.02"
+        LodHd = "0.60"; LodOrphan = "0.40"; LodLod = "0.12"; EnvHd = "0.28"; EnvOrphan = "0.22"; EnvLod = "0.10"
+        TerHd = "0.40"; TerOrphan = "0.25"; TerLod = "0.14"
+        Prop = "0.28"; GrassM = "0.12"; Veh = "0.60"; BatchLod = "0.08"; BatchSlod = "0.02"
         S1 = "0.04"; S2 = "0.02"; S3 = "0.02"; S4 = "0.01"; Tree = "0.40"
     }
     "realismo" = @{
         Name = "GAMER BUNKER REALISMO (936p) - Visual Top"
-        Desc = "1664x936 + FSR 3.1.6 Balanced + FG 2x + Cabelo/Vegetacao limpos + Maximo detalhe"
+        Desc = "1664x936 + FSR 3.1.6 Balanced + FG 2x + Motor 0.5.0 + Cabelo/Vegetacao limpos + Maximo detalhe"
         Res = "1664x936"; Mode = "balanced"; Sharp = "0.5"; Rcas = "0.48"; FG = "2x"
-        Obj = "0.5"; Grass = "0.5"; SmallCull = "1"; TexUp = "5"; Traffic = "0.25"; Crowd = "0.25"; Lod = "0.18"
+        Obj = "0.45"; Grass = "0.35"; SmallCull = "2"; TexUp = "5"; Traffic = "0.25"; Crowd = "0.25"; Lod = "0.18"
         DirShadow = "0.26"; ReflDist = "0.16"; ReflStart = "8"; ReflEnd = "20"
-        LodHd = "0.70"; LodOrphan = "0.55"; LodLod = "0.22"; EnvHd = "0.42"; EnvLod = "0.18"
-        Prop = "0.42"; GrassM = "0.35"; Veh = "0.70"; BatchLod = "0.16"; BatchSlod = "0.05"
+        LodHd = "0.70"; LodOrphan = "0.55"; LodLod = "0.20"; EnvHd = "0.42"; EnvOrphan = "0.35"; EnvLod = "0.16"
+        TerHd = "0.55"; TerOrphan = "0.40"; TerLod = "0.20"
+        Prop = "0.40"; GrassM = "0.30"; Veh = "0.70"; BatchLod = "0.14"; BatchSlod = "0.04"
         S1 = "0.08"; S2 = "0.05"; S3 = "0.04"; S4 = "0.02"; Tree = "0.55"
     }
 }
@@ -75,10 +78,17 @@ function Apply-Profile($key) {
             "texture_distance_objects" = "0.5"
             "texture_distance_high_mat" = "0.5"
             "texture_distance_medium_mat" = "0.5"
+            "texture_distance_low_mat" = "0.5"
+            "texture_distance_hd_models" = "0.75"
+            "texture_distance_lone_hd" = "0.5"
             "water_quality" = "low"
         }
         foreach ($k in $reps.Keys) {
-            $txt = [regex]::Replace($txt, "(?m)^(\s*$k\s*=\s*).*$", "`${1}$($reps[$k])")
+            if ($txt -match "(?m)^\s*$k\s*=") {
+                $txt = [regex]::Replace($txt, "(?m)^(\s*$k\s*=\s*).*$", "`${1}$($reps[$k])")
+            } else {
+                $txt = $txt.TrimEnd() + "`r`n$k = $($reps[$k])"
+            }
         }
         Set-Content -Path $SettingsFile -Value $txt -Encoding UTF8
     }
@@ -97,12 +107,20 @@ function Apply-Profile($key) {
         "lod_mult_hd $($p.LodHd)"
         "lod_mult_orphanhd $($p.LodOrphan)"
         "lod_mult_lod $($p.LodLod)"
+        "lod_mult_slod1 $($p.S1)"
+        "lod_mult_slod2 $($p.S2)"
+        "lod_mult_slod3 $($p.S3)"
+        "lod_mult_slod4 $($p.S4)"
         "lod_mult_environment_hd $($p.EnvHd)"
+        "lod_mult_environment_orphanhd $($p.EnvOrphan)"
         "lod_mult_environment_lod $($p.EnvLod)"
         "lod_mult_environment_slod1 $($p.S1)"
         "lod_mult_environment_slod2 $($p.S2)"
         "lod_mult_environment_slod3 $($p.S3)"
         "lod_mult_environment_slod4 $($p.S4)"
+        "lod_mult_terrain_hd $($p.TerHd)"
+        "lod_mult_terrain_orphanhd $($p.TerOrphan)"
+        "lod_mult_terrain_lod $($p.TerLod)"
         "lod_mult_terrain_slod1 $($p.S1)"
         "lod_mult_terrain_slod2 $($p.S2)"
         "lod_mult_terrain_slod3 $($p.S3)"

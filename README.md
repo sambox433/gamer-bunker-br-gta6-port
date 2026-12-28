@@ -52,9 +52,13 @@
 
 ## 📸 Prints Reais Rodando na AMD RX 590 GME (8 GB) + Ryzen 5 5500
 
-| Cidade / Estacionamento (Perfil Realismo 936p — 41 FG) | Na Moto em Vice City / Leonida (Gráfico Nítido, 0 Artefatos) | Celular do Jason em 1ª Pessoa (47 FG na Estrada!) |
+| Pôr do Sol / Hamlet Police Dept (v2.5 Motor 0.5.0 — 0 Quadradinhos!) | Delegacia / Pátio ao Entardecer (v2.5 Super Culling + HLOD) | Celular do Jason em 1ª Pessoa (47 FG na Estrada!) |
 | :---: | :---: | :---: |
-| ![GTA VI RX 590 Gamer Bunker BR - Print 1](assets/screenshot-1.png) | ![GTA VI RX 590 Gamer Bunker BR - Print 2](assets/screenshot-2.png) | ![Celular do Jason ao vivo no GTA VI - 47 FG](assets/screenshot-3-celular.jpg) |
+| ![GTA VI RX 590 Gamer Bunker BR v2.5 - Print 1](assets/screenshot-v25-1.jpg) | ![GTA VI RX 590 Gamer Bunker BR v2.5 - Print 2](assets/screenshot-v25-2.jpg) | ![Celular do Jason ao vivo no GTA VI - 47 FG](assets/screenshot-3-celular.jpg) |
+
+| Cidade / Estacionamento (Perfil Realismo 936p — 41 FG) | Na Moto em Vice City / Leonida (Gráfico Nítido, 0 Artefatos) | Celular Real Espelhando o Celular do Jason ao Vivo! |
+| :---: | :---: | :---: |
+| ![GTA VI RX 590 Gamer Bunker BR - Print 1](assets/screenshot-1.png) | ![GTA VI RX 590 Gamer Bunker BR - Print 2](assets/screenshot-2.png) | ![Celular Real conectado ao Celular do Jason](assets/cover-celular-jason.jpg) |
 
 ---
 
@@ -69,6 +73,10 @@
   - **Windows 10/11:** motor `0.5.0` com `LARP_MESH_IB=64` (zero crash ao bater o carro na perseguição com a Lucia!), `LARP_ASYNC_COMPUTE=0`, `--stream-budget 2800`, `KEPT_MIPS=128`, `COLD_THREADS=2` e botão **`Corrigir Anti-Crash Windows (TdrDelay 10s + Firewall 8087)`**.
 - **Alterações gráficas salvas no jogo preservadas + botão `↺ Restaurar Padrão`:**
   - Tudo que você alterar e salvar dentro do jogo fica preservado ao fechar e reabrir — e quando quiser voltar ao padrão de fábrica do perfil, basta clicar em **`↺ Restaurar Padrão`**.
+- **Super Distance Culling + LOD 0/1/2/3 + HLOD (SLOD) + Texture Streaming completo (14 chaves novas do motor `0.5.0`!):**
+  - `small_cull_threshold = 4`, `object_detail_distance = 0.35`, `grass_lod = 0.15` (corta micro-objetos distantes sem mexer no perto).
+  - `lod_mult_slod1..4` (HLOD global) + `lod_mult_environment_orphanhd` + `lod_mult_terrain_hd/orphanhd/lod` (terreno e prédios distantes super leves).
+  - `texture_distance_low_mat = 0.5`, `texture_distance_lone_hd = 0.5`, `texture_distance_hd_models = 0.75` (personagens e carros ultra-nítidos de perto, menos VRAM longe).
 - **Fim dos "quadradinhos borrados" em volta do personagem, cabelo e vegetação (Windows & Linux):**
   - `RCAS` recalibrado (`0.48–0.52`), `upscaler_sharpening = 0.5`, **`hair_quality = 1`**, **`tree_quality = medium`**, **`shadow_alpha_shadow_quality = medium`**, **`lod_mult_hd = 0.65`** (perto ultra-nítido + culling agressivo de horizonte longe!).
 
