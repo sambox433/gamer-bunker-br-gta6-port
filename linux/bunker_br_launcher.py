@@ -171,14 +171,14 @@ def lact_req(obj):
 
 
 def set_gpu_mode(mode="high"):
-    """mode='high' libera 150W + 1375/1550 MHz @ 1150 mV para jogar; mode='auto' devolve economia em repouso."""
+    """mode='high' libera 145W + 1340 MHz @ 1150 mV (100% estavel na RX 590 GME 2048SP, sem ring gfx timeout); mode='auto' devolve economia."""
     if not Path(LACT_SOCK).exists():
         return False
     if mode == "high":
         for cmd in (
-            {"command": "set_power_cap", "args": {"id": GPU_ID, "cap": 150.0}},
+            {"command": "set_power_cap", "args": {"id": GPU_ID, "cap": 145.0}},
             {"command": "set_clocks_value", "args": {"id": GPU_ID, "command": {"type": "max_voltage", "value": 1150}}},
-            {"command": "set_clocks_value", "args": {"id": GPU_ID, "command": {"type": "max_core_clock", "value": 1400}}},
+            {"command": "set_clocks_value", "args": {"id": GPU_ID, "command": {"type": "max_core_clock", "value": 1340}}},
         ):
             r0 = lact_req(cmd)
             if r0 and r0.get("status") == "ok":
@@ -434,7 +434,7 @@ radv = false
 driver_ajustado = "auto"
 fila_paralela = true
 console = "series-s"
-stream_budget = "3000"
+stream_budget = "2800"
 card_budget = "default"
 resolution = "{p['resolution']}"
 display_mode = "borderless"
@@ -662,7 +662,7 @@ panel_opacity = 50
 panel_scale = {panel_scale}
 panel_small_detail = on
 perf_overlay = {'mini' if overlay_on else 'off'}
-stream_budget = 3000
+stream_budget = 2800
 stretch = 1
 style = new
 """
@@ -718,7 +718,16 @@ hair_quality 1
         encoding="utf-8",
     )
 
-    env_lines = ENV_PATH.read_text(encoding="utf-8").splitlines()
+    env_lines = ENV_PATH.read_text(encoding="utf-8").splitlines() if ENV_PATH.exists() else []
+    # Remove flags experimentais fora da base 0.4.1 que causavam ring gfx timeout / fila travada na cidade:
+    remove_keys = {
+        "LARP_SKIP_EMPTY_LISTS",
+        "LARP_LATE_MOST",
+        "LARP_MESH_PSO_DEDUP",
+        "LARP_MESH_ARG_DEDUP",
+        "LARP_TEXTURE_AT_CACHE",
+        "LARP_COPY_MEMO",
+    }
     overrides = {
         "LARP_CAPTION_NAME": "Gamer Bunker BR — Grand Theft Auto VI",
         "LARP_TRAFFIC_DENSITY": p["traffic"],
@@ -729,18 +738,17 @@ hair_quality 1
         "LARP_AMBIENT_MOST": "1.20",
         "LARP_RT_SKIP_DEAD": "6",
         "LARP_FOG_NEUTRAL": "0",
-        "LARP_SKIP_EMPTY_LISTS": "1",
-        "LARP_TEXTURE_AT_CACHE": "1",
-        "LARP_COPY_MEMO": "1",
+        "LARP_PHASE_RATE": "24:0;25:0;26:0;44:0;40:0",
         "LARP_WAIT_SPIN_US": "0",
-        "LARP_KEPT_MIPS_MB": "384",
+        "LARP_KEPT_MIPS_MB": "128",
         "LARP_LOD_SCALE": "0.14" if state["profile"] == "bruto" else "0.18",
-        "LARP_COPYBACK_RATE": "2",
-        "LARP_LATE_MOST": "384",
+        "LARP_COPYBACK_RATE": "1",
         "LARP_LOG": "warn",
         "LARP_SUBRENDER_WORKERS": "6",
-        "LARP_FRAME_CAP": "60",
-        "LARP_EVEN_PACING": "0",
+        "LARP_PRELOAD_THREADS": "6",
+        "LARP_PIPELINE_COLD_THREADS": "2",
+        "LARP_FRAME_CAP": "30",
+        "LARP_EVEN_PACING": "1",
         "LARP_PERF_OVERLAY": "mini" if overlay_on else "off",
         "LARP_PANEL_CORNER": "top-left",
         "LARP_PANEL_SCALE": panel_scale,
@@ -753,6 +761,8 @@ hair_quality 1
         s = line.strip()
         if s and not s.startswith("#") and "=" in s:
             k = s.split("=", 1)[0].strip()
+            if k in remove_keys:
+                continue
             if k in overrides:
                 new_lines.append(f"{k}={overrides[k]}")
                 seen.add(k)
@@ -1185,7 +1195,7 @@ class GamerBunkerApp:
         gtk.gtk_box_pack_start(tune_card, row_bar, 0, 0, 0)
 
         self.chk_close = gtk.gtk_check_button_new_with_label(
-            _b("Fechar Gamer Bunker BR ao jogar (0% CPU/RAM) + Auto-Boost GPU 1330 MHz")
+            _b("Fechar Gamer Bunker BR ao jogar (0% CPU/RAM) + Auto-Boost Seguro 1340 MHz / 145W")
         )
         gtk.gtk_toggle_button_set_active(self.chk_close, 1 if self.state.get("close_on_play", True) else 0)
         self.connect(self.chk_close, "toggled", self._on_close_toggle)
