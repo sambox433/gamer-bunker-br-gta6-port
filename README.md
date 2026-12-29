@@ -4,8 +4,7 @@
 
 # 🎮 Gamer Bunker BR v4.6 — GTA VI Lite Launcher & Celular do Jason (Windows 10/11 & Linux)
 
-**Launcher leve + Motor otimizado para AMD RX 580 / RX 590 + Celular do Jason em tempo real no seu smartphone via Wi-Fi QR Code.**  
-*Versão modificada (GPL-3.0) baseada em [Acontese AMD Legacy 0.5.0](https://git.gtahub.st/baianoleek2/acontese-amd-legacy) (Equipe Acontese) e LarpCity (`larp`).*
+**Launcher leve + Motor Gamer Bunker BR v4.6 otimizado para AMD RX 580 / RX 590 + Celular do Jason em tempo real no seu smartphone via Wi-Fi QR Code.**
 
 [![YouTube](https://img.shields.io/badge/YouTube-@GAMER--BUNKER--BR-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/@GAMER-BUNKER-BR)
 [![Download v4.6](https://img.shields.io/badge/Download-v4.6-2EA44F?style=for-the-badge)](../../releases/latest)
