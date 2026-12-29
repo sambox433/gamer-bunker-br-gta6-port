@@ -16,7 +16,7 @@ import threading
 import time
 from pathlib import Path
 
-ENGINE_ROOT = Path.home() / ".local/share/AconteseAMDLegacy/app"
+ENGINE_ROOT = Path("/home/sambox/.local/share/AconteseAMDLegacy/app")
 CFG_DIR = ENGINE_ROOT / "AconteseAMDLegacy"
 TOML_PATH = CFG_DIR / "AconteseAMDLegacy-linux.toml"
 SETTINGS_PATH = CFG_DIR / "data" / "7952987A" / "settings.ini"
@@ -27,138 +27,120 @@ VISUAL_PATH = CFG_DIR / "visual_1c.txt"
 LOG_PATH = CFG_DIR / "logs" / "play.log"
 SAVES_PATH = CFG_DIR / "data" / "7952987A" / "saves"
 GAME_DIR = Path("__GAME_DIR__")
-DRIVER_MARK = Path.home() / ".local/share/AconteseAMDLegacy/driver/em_uso.txt"
+DRIVER_MARK = Path("/home/sambox/.local/share/AconteseAMDLegacy/driver/em_uso.txt")
 BACKEND_BIN = ENGINE_ROOT / "AconteseAMDLegacy-linux"
 SPLASH_IMG = GAME_DIR / "xbs_splash.png"
-ICON_PATH = Path.home() / ".local/share/BunkerBRLauncher/bunker-br-icon.svg"
-QR_PATH = Path.home() / ".local/share/BunkerBRLauncher/youtube-qr.png"
+ICON_PATH = Path("/home/sambox/.local/share/BunkerBRLauncher/bunker-br-icon.svg")
+QR_PATH = Path("/home/sambox/.local/share/BunkerBRLauncher/youtube-qr.png")
 YOUTUBE_URL = "https://www.youtube.com/@GAMER-BUNKER-BR"
-STATE_PATH = Path.home() / ".local/share/BunkerBRLauncher/state.json"
+STATE_PATH = Path("/home/sambox/.local/share/BunkerBRLauncher/state.json")
 LACT_SOCK = "/run/lactd.sock"
 GPU_ID = "1002:6FDF-1002:0B31-0000:01:00.0"
 
 PROFILES = {
     "fluido": {
-        "name": "GAMER BUNKER PRO (45–55 FPS)",
+        "name": "GAMER BUNKER PRO (Nítido + Streaming Turbo)",
         "badge": "RECOMENDADO",
-        "desc": "1664×936 + FSR 3.1.6 Performance + FG 2x + Perto Nítido (0 quadradinhos) + Longe Culling Forte",
-        "resolution": "1664x936",
-        "upscaler": "fsr",
+        "desc": "1920×1080 + DittoSR Performance Nítido (0.72 + AF 4×) + DirectStorage 128 MB + Horizonte Completo (Zero Pop-in)",
+        "resolution": "1920x1080",
+        "upscaler": "dittosr",
         "upscaler_mode": "performance",
-        "upscaler_sharpening": "0.25",
-        "rcas": "0.30",
-        "frame_generation": "2x",
-        "frame_generator": "fsr",
-        "exposure": 0.35,
-        "small_cull": "4",
-        "object_detail": "0.25",
-        "grass_lod": "0.25",
-        "traffic": "0.20",
-        "crowd": "0.20",
-        "tex_upgrades": "5",
-        "tex_dist_close": True,
+        "upscaler_sharpening": "off",
+        "rcas": "0.32",
+        "frame_generation": "off",
+        "frame_generator": "mvfg",
+        "exposure": 0.40,
+        "small_cull": "1",
+        "object_detail": "0.75",
+        "grass_lod": "0.5",
+        "traffic": "0.25",
+        "crowd": "0.25",
+        "tex_upgrades": "32",
+        "tex_dist_close": False,
         "tc": {
-            "dir_shadow_distance_multiplier": "0.18",
+            "dir_shadow_distance_multiplier": "0.28",
             "reflection_probe_view_distance": "0.35",
             "reflection_range": ("15", "40"),
-            "lod_mult_hd": "0.65",
-            "lod_mult_orphanhd": "0.45",
-            "lod_mult_lod": "0.14",
-            "lod_mult_environment_hd": "0.30",
-            "lod_mult_environment_orphanhd": "0.25",
-            "lod_mult_environment_lod": "0.12",
-            "lod_mult_terrain_hd": "0.45",
-            "lod_mult_terrain_orphanhd": "0.30",
-            "lod_mult_terrain_lod": "0.16",
-            "lod_mult_prop": "0.30",
-            "lod_mult_grass": "0.15",
-            "lod_mult_vehicle": "0.65",
-            "lod_mult_batch_lod": "0.10",
-            "lod_mult_batch_slod": "0.02",
-            "slods": ("0.05", "0.03", "0.02", "0.01"),
-            "tree_imposter_dist_scale": "0.45",
+            "lod_mult_hd": "0.75",
+            "lod_mult_orphanhd": "0.65",
+            "lod_mult_lod": "0.55",
+            "lod_mult_environment_hd": "0.50",
+            "lod_mult_environment_lod": "0.55",
+            "lod_mult_prop": "0.55",
+            "lod_mult_grass": "0.30",
+            "lod_mult_vehicle": "0.85",
+            "lod_mult_batch_lod": "0.55",
+            "tree_imposter_dist_scale": "0.55",
         },
     },
     "bruto": {
-        "name": "GAMER BUNKER 30 BRUTO (Sem FG)",
-        "badge": "25–30 NATIVO",
-        "desc": "1280×720 + FSR 3.1.6 Balanced + FG Off (ZERO halo/quadradinhos) + Perto Nítido / Longe Culling",
-        "resolution": "1280x720",
-        "upscaler": "fsr",
-        "upscaler_mode": "balanced",
-        "upscaler_sharpening": "0.25",
+        "name": "GAMER BUNKER 30+ BRUTO (Sem FG)",
+        "badge": "30–38 NATIVO",
+        "desc": "1664×936 + DittoSR Performance Nítido (0.72 + AF 4×) + DirectStorage 128 MB + Horizonte Completo",
+        "resolution": "1664x936",
+        "upscaler": "dittosr",
+        "upscaler_mode": "performance",
+        "upscaler_sharpening": "off",
         "rcas": "0.32",
         "frame_generation": "off",
-        "frame_generator": "fsr",
-        "exposure": 0.36,
-        "small_cull": "4",
-        "object_detail": "0.25",
-        "grass_lod": "0.25",
-        "traffic": "0.15",
-        "crowd": "0.15",
-        "tex_upgrades": "5",
-        "tex_dist_close": True,
-        "tc": {
-            "dir_shadow_distance_multiplier": "0.16",
-            "reflection_probe_view_distance": "0.35",
-            "reflection_range": ("15", "40"),
-            "lod_mult_hd": "0.60",
-            "lod_mult_orphanhd": "0.40",
-            "lod_mult_lod": "0.12",
-            "lod_mult_environment_hd": "0.28",
-            "lod_mult_environment_orphanhd": "0.22",
-            "lod_mult_environment_lod": "0.10",
-            "lod_mult_terrain_hd": "0.40",
-            "lod_mult_terrain_orphanhd": "0.25",
-            "lod_mult_terrain_lod": "0.14",
-            "lod_mult_prop": "0.28",
-            "lod_mult_grass": "0.12",
-            "lod_mult_vehicle": "0.60",
-            "lod_mult_batch_lod": "0.08",
-            "lod_mult_batch_slod": "0.02",
-            "slods": ("0.04", "0.02", "0.02", "0.01"),
-            "tree_imposter_dist_scale": "0.40",
-        },
-    },
-    "realismo": {
-        "name": "GAMER BUNKER REALISMO (936p)",
-        "badge": "VISUAL TOP",
-        "desc": "1664×936 + FSR 3.1.6 Balanced + FG 2x + Textura 4× mais nítida perto + Cabelo/Vegetação limpos",
-        "resolution": "1664x936",
-        "upscaler": "fsr",
-        "upscaler_mode": "balanced",
-        "upscaler_sharpening": "0.25",
-        "rcas": "0.30",
-        "frame_generation": "2x",
-        "frame_generator": "fsr",
-        "exposure": 0.35,
-        "small_cull": "2",
+        "frame_generator": "mvfg",
+        "exposure": 0.40,
+        "small_cull": "1",
         "object_detail": "0.5",
         "grass_lod": "0.25",
-        "traffic": "0.25",
-        "crowd": "0.25",
-        "tex_upgrades": "5",
+        "traffic": "0.20",
+        "crowd": "0.20",
+        "tex_upgrades": "32",
         "tex_dist_close": False,
         "tc": {
-            "dir_shadow_distance_multiplier": "0.26",
+            "dir_shadow_distance_multiplier": "0.22",
             "reflection_probe_view_distance": "0.35",
             "reflection_range": ("15", "40"),
             "lod_mult_hd": "0.70",
             "lod_mult_orphanhd": "0.55",
-            "lod_mult_lod": "0.20",
-            "lod_mult_environment_hd": "0.42",
-            "lod_mult_environment_orphanhd": "0.35",
-            "lod_mult_environment_lod": "0.16",
-            "lod_mult_terrain_hd": "0.55",
-            "lod_mult_terrain_orphanhd": "0.40",
-            "lod_mult_terrain_lod": "0.20",
-            "lod_mult_prop": "0.40",
-            "lod_mult_grass": "0.30",
-            "lod_mult_vehicle": "0.70",
-            "lod_mult_batch_lod": "0.14",
-            "lod_mult_batch_slod": "0.04",
-            "slods": ("0.08", "0.05", "0.04", "0.02"),
-            "tree_imposter_dist_scale": "0.55",
+            "lod_mult_lod": "0.48",
+            "lod_mult_environment_hd": "0.45",
+            "lod_mult_environment_lod": "0.48",
+            "lod_mult_prop": "0.45",
+            "lod_mult_grass": "0.25",
+            "lod_mult_vehicle": "0.75",
+            "lod_mult_batch_lod": "0.48",
+            "tree_imposter_dist_scale": "0.48",
+        },
+    },
+    "realismo": {
+        "name": "GAMER BUNKER REALISMO (1080p Balanced)",
+        "badge": "VISUAL TOP",
+        "desc": "1920×1080 + DittoSR Balanced Nítido (1120×624 + AF 4×) + DirectStorage 128 MB + Horizonte Completo",
+        "resolution": "1920x1080",
+        "upscaler": "dittosr",
+        "upscaler_mode": "balanced",
+        "upscaler_sharpening": "off",
+        "rcas": "0.30",
+        "frame_generation": "off",
+        "frame_generator": "mvfg",
+        "exposure": 0.40,
+        "small_cull": "1",
+        "object_detail": "0.75",
+        "grass_lod": "0.5",
+        "traffic": "0.30",
+        "crowd": "0.30",
+        "tex_upgrades": "32",
+        "tex_dist_close": False,
+        "tc": {
+            "dir_shadow_distance_multiplier": "0.32",
+            "reflection_probe_view_distance": "0.35",
+            "reflection_range": ("15", "40"),
+            "lod_mult_hd": "0.80",
+            "lod_mult_orphanhd": "0.70",
+            "lod_mult_lod": "0.60",
+            "lod_mult_environment_hd": "0.55",
+            "lod_mult_environment_lod": "0.60",
+            "lod_mult_prop": "0.60",
+            "lod_mult_grass": "0.35",
+            "lod_mult_vehicle": "0.90",
+            "lod_mult_batch_lod": "0.60",
+            "tree_imposter_dist_scale": "0.60",
         },
     },
 }
@@ -511,36 +493,36 @@ disable_watchdog = false
 preload_threads = "8"
 sim_vram_mb = 0
 leave_out = ""
-extra.alpha_transmission = "default"
-extra.bvh_quality = "default"
-extra.decal_quality = "high"
+extra.alpha_transmission = "low"
+extra.bvh_quality = "low"
+extra.decal_quality = "medium"
 extra.decoration_texture_shift = "0"
-extra.deepsurface_quality = "default"
+extra.deepsurface_quality = "medium"
 extra.directional_screen_space_shadow_quality = "0"
 extra.directional_shadow_quality = "low"
 extra.fur_display_quality = "low"
-extra.global_illumination_quality = "default"
-extra.graphics_quality_preset = "default"
+extra.global_illumination_quality = "low"
+extra.graphics_quality_preset = "0"
 extra.grass_lod = "{p['grass_lod']}"
-extra.hair_gpu_memory_budget = "high"
+extra.hair_gpu_memory_budget = "low"
 extra.hair_simulation_quality = "low"
 extra.imposter_quality = "low"
 extra.lens_flares_screen_res_div_exponent = "2"
-extra.lighting_quality = "default"
+extra.lighting_quality = "medium"
 extra.local_shadow_quality = "low"
 extra.map_msaa = "off"
-extra.mirror_quality = "default"
+extra.mirror_quality = "medium"
 extra.object_detail_distance = "{p['object_detail']}"
-extra.particle_quality = "default"
+extra.particle_quality = "medium"
 extra.people_props_texture_limit = "high"
 extra.people_texture_limit = "high"
-extra.pom_quality = "default"
-extra.reflection_quality = "default"
+extra.pom_quality = "medium"
+extra.reflection_quality = "low"
 extra.rt_directional_shadows = "low"
 extra.rt_dynamic_shadows = "off"
 extra.rt_local_shadows = "low"
 extra.rt_lod_light_shadows = "off"
-extra.shadow_alpha_shadow_quality = "medium"
+extra.shadow_alpha_shadow_quality = "low"
 extra.shadow_alpha_tinted_shadows = "off"
 extra.shadow_grass_shadows = "low"
 extra.shadow_long_shadows = "off"
@@ -548,18 +530,18 @@ extra.shadow_particle_shadows = "off"
 extra.shadow_soft_shadows = "low"
 extra.small_cull_threshold = "{p['small_cull']}"
 extra.ssro_sample_count = "default"
-extra.subsurface_scatter_quality = "default"
+extra.subsurface_scatter_quality = "medium"
 extra.tessellation = "low"
-extra.texture_distance_distant = "0.5"
+extra.texture_distance_distant = "1"
 extra.texture_distance_far_1 = "1"
 extra.texture_distance_far_2 = "2"
 extra.texture_distance_far_3 = "4"
 extra.texture_distance_far_4 = "8"
 {extra_tex_toml}extra.texture_quality = "medium"
-extra.texture_streaming_quality = "low"
+extra.texture_streaming_quality = "medium"
 extra.texture_upgrades_a_frame = "{p.get('tex_upgrades', '5')}"
-extra.timecycle_quality = "default"
-extra.tree_quality = "medium"
+extra.timecycle_quality = "low"
+extra.tree_quality = "low"
 extra.tree_tessellation_enabled = "off"
 extra.vehicle_hd_count = "0"
 extra.vehicle_texture_limit = "high"
@@ -583,7 +565,7 @@ extra.world_height_shadow_quality = "0"
 [picture]
 language = pt-BR
 resolution = {p['resolution']}
-frame_rate = 30
+frame_rate = 60
 sync_interval = default
 upscaler = {p['upscaler']}
 scaling_mode = default
@@ -604,20 +586,20 @@ hud_scale = default
 nvapi_cvv = off
 first_person = off
 [untested]
-global_illumination_quality = default
-lighting_quality = default
+global_illumination_quality = low
+lighting_quality = medium
 directional_shadow_quality = low
 local_shadow_quality = low
 shadow_soft_shadows = low
-reflection_quality = default
-mirror_quality = default
+reflection_quality = low
+mirror_quality = medium
 rt_directional_shadows = low
 rt_local_shadows = low
 rt_lod_light_shadows = off
 rt_dynamic_shadows = off
-bvh_quality = default
+bvh_quality = low
 directional_screen_space_shadow_quality = 0
-shadow_alpha_shadow_quality = medium
+shadow_alpha_shadow_quality = low
 shadow_alpha_tinted_shadows = off
 shadow_grass_shadows = low
 shadow_long_shadows = off
@@ -634,24 +616,24 @@ water_reflection_ssr = off
 water_simulation_quality = medium
 water_surface_wave_sim_quality = medium
 water_tessellation_quality = low
-graphics_quality_preset = default
-particle_quality = default
-subsurface_scatter_quality = default
-alpha_transmission = default
+graphics_quality_preset = 0
+particle_quality = medium
+subsurface_scatter_quality = medium
+alpha_transmission = low
 tessellation = low
-tree_quality = medium
+tree_quality = low
 tree_tessellation_enabled = off
-deepsurface_quality = default
-pom_quality = default
-decal_quality = high
+deepsurface_quality = medium
+pom_quality = medium
+decal_quality = medium
 fur_display_quality = low
 hair_simulation_quality = low
-hair_gpu_memory_budget = high
+hair_gpu_memory_budget = low
 vehicle_hd_count = 0
-timecycle_quality = default
+timecycle_quality = low
 map_msaa = off
 texture_quality = medium
-texture_streaming_quality = low
+texture_streaming_quality = medium
 decoration_texture_shift = 0
 people_texture_limit = high
 people_props_texture_limit = high
@@ -663,8 +645,8 @@ imposter_quality = low
 small_cull_threshold = {p['small_cull']}
 world_height_shadow_quality = 0
 lens_flares_screen_res_div_exponent = 2
-texture_upgrades_a_frame = {p.get('tex_upgrades', '5')}
-texture_distance_distant = 0.5
+texture_upgrades_a_frame = {p.get('tex_upgrades', '24')}
+texture_distance_distant = 1
 texture_distance_far_1 = 1
 texture_distance_far_2 = 2
 texture_distance_far_3 = 4
@@ -680,15 +662,15 @@ panel_opacity = 50
 panel_scale = {panel_scale}
 panel_small_detail = on
 perf_overlay = {'mini' if overlay_on else 'off'}
-stream_budget = 2800
+stream_budget = 3200
 stretch = 1
 style = new
 """
     MENU_STYLE_PATH.write_text(menu_text, encoding="utf-8")
 
     tc = p["tc"]
-    r_start, r_end = tc.get("reflection_range", ("8", "18"))
-    s1, s2, s3, s4 = tc.get("slods", ("0.08", "0.05", "0.04", "0.03"))
+    r_start, r_end = tc.get("reflection_range", ("15", "40"))
+    # Sem cortes em SLOD1..4 / terrain / batch_slod: o horizonte da cidade fica 100% carregado ao dirigir rapido!
     tc_text = f"""dir_shadow_num_cascades 1
 dir_shadow_distance_multiplier {tc['dir_shadow_distance_multiplier']}
 dir_shadow_use_low_resolution 1
@@ -700,30 +682,13 @@ reflection_lod_range_start {r_start}
 reflection_lod_range_end {r_end}
 lod_mult_hd {tc['lod_mult_hd']}
 lod_mult_orphanhd {tc['lod_mult_orphanhd']}
-lod_mult_lod {tc.get('lod_mult_lod', '0.14')}
-lod_mult_slod1 {s1}
-lod_mult_slod2 {s2}
-lod_mult_slod3 {s3}
-lod_mult_slod4 {s4}
+lod_mult_lod {tc.get('lod_mult_lod', '0.55')}
 lod_mult_environment_hd {tc['lod_mult_environment_hd']}
-lod_mult_environment_orphanhd {tc.get('lod_mult_environment_orphanhd', '0.25')}
-lod_mult_environment_lod {tc.get('lod_mult_environment_lod', '0.12')}
-lod_mult_environment_slod1 {s1}
-lod_mult_environment_slod2 {s2}
-lod_mult_environment_slod3 {s3}
-lod_mult_environment_slod4 {s4}
-lod_mult_terrain_hd {tc.get('lod_mult_terrain_hd', '0.45')}
-lod_mult_terrain_orphanhd {tc.get('lod_mult_terrain_orphanhd', '0.30')}
-lod_mult_terrain_lod {tc.get('lod_mult_terrain_lod', '0.16')}
-lod_mult_terrain_slod1 {s1}
-lod_mult_terrain_slod2 {s2}
-lod_mult_terrain_slod3 {s3}
-lod_mult_terrain_slod4 {s4}
+lod_mult_environment_lod {tc.get('lod_mult_environment_lod', '0.55')}
 lod_mult_prop {tc['lod_mult_prop']}
 lod_mult_grass {tc['lod_mult_grass']}
 lod_mult_vehicle {tc['lod_mult_vehicle']}
-lod_mult_batch_lod {tc.get('lod_mult_batch_lod', '0.14')}
-lod_mult_batch_slod {tc.get('lod_mult_batch_slod', '0.05')}
+lod_mult_batch_lod {tc.get('lod_mult_batch_lod', '0.55')}
 tree_imposter_dist_scale {tc['tree_imposter_dist_scale']}
 hair_quality 1
 """
@@ -743,7 +708,7 @@ hair_quality 1
     )
 
     env_lines = ENV_PATH.read_text(encoding="utf-8").splitlines() if ENV_PATH.exists() else []
-    # Remove flags experimentais fora da base 0.4.1 que causavam ring gfx timeout / fila travada na cidade:
+    # Remove flags experimentais que causam ring gfx timeout, stalls (25ms gate) ou artefatos vermelhos/verdes:
     remove_keys = {
         "LARP_SKIP_EMPTY_LISTS",
         "LARP_LATE_MOST",
@@ -752,9 +717,11 @@ hair_quality 1
         "LARP_TEXTURE_AT_CACHE",
         "LARP_COPY_MEMO",
         "LARP_AMBIENT_CHROMA_SCRUB",
+        "LARP_TILES_EARLY",
+        "LARP_AMBIENT_AHEAD",
     }
     overrides = {
-        "LARP_CAPTION_NAME": "Gamer Bunker BR — Grand Theft Auto VI",
+        "LARP_CAPTION_NAME": "Gamer Bunker BR v4.6 — Grand Theft Auto VI",
         "LARP_TRAFFIC_DENSITY": p["traffic"],
         "LARP_CROWD_DENSITY": p["crowd"],
         "LARP_MIP_BIAS": "auto",
@@ -766,19 +733,22 @@ hair_quality 1
         "LARP_AMBIENT_ALONE": "1.15",
         "LARP_AMBIENT_ROUGH": "1",
         "LARP_OPAQUE_STATS": "1",
-        "LARP_GCN_FLOAT": "0",
+        "LARP_GCN_FLOAT": "1",
         "LARP_RT_SKIP_DEAD": "6",
         "LARP_FOG_NEUTRAL": "0",
         "LARP_PHASE_RATE": "24:0;25:0;26:0;44:0;40:0",
+        "LARP_ASYNC_PASS": "35",
         "LARP_WAIT_SPIN_US": "0",
-        "LARP_KEPT_MIPS_MB": "128",
-        "LARP_LOD_SCALE": "0.14" if state["profile"] == "bruto" else "0.18",
+        "LARP_KEPT_MIPS_MB": "256",
+        "LARP_DSTORAGE_STAGING_MB": "128",
+        "LARP_DSTORAGE_WORKERS": "6",
+        "LARP_LOD_SCALE": "0.26" if state["profile"] == "bruto" else "0.30",
         "LARP_COPYBACK_RATE": "1",
         "LARP_LOG": "warn",
         "LARP_SUBRENDER_WORKERS": "7",
-        "LARP_PRELOAD_THREADS": "6",
-        "LARP_PIPELINE_COLD_THREADS": "2",
-        "LARP_FRAME_CAP": "30",
+        "LARP_PRELOAD_THREADS": "8",
+        "LARP_PIPELINE_COLD_THREADS": "4",
+        "LARP_FRAME_CAP": "60",
         "LARP_EVEN_PACING": "1",
         "LARP_PERF_OVERLAY": "mini" if overlay_on else "off",
         "LARP_PANEL_CORNER": "top-left",
@@ -807,6 +777,50 @@ hair_quality 1
 
 def _to_wine_path(p):
     return "Z:" + str(p).replace("/", "\\")
+
+
+def _ensure_formas_file(cache_dir):
+    """Cria/retorna formas_<W>x<H>.txt correspondente a resolucao interna ativa (necessario para LARP_FOG_EARLY=1 sem aliasing)."""
+    res, upscaler, mode = "1920x1080", "dittosr", "performance"
+    if SETTINGS_PATH.exists():
+        for raw in SETTINGS_PATH.read_text(encoding="utf-8", errors="ignore").splitlines():
+            s = raw.strip()
+            if "=" in s and not s.startswith((";", "#")):
+                k, v = [x.strip() for x in s.split("=", 1)]
+                if k == "resolution":
+                    res = v
+                elif k == "upscaler":
+                    upscaler = v.lower()
+                elif k == "upscaler_mode":
+                    mode = v.lower()
+    try:
+        sw, sh = [int(x) for x in res.lower().split("x", 1)]
+    except Exception:
+        sw, sh = 1920, 1080
+    scale_map = {
+        "native": 1.0,
+        "ultra quality": 0.77,
+        "quality": 2.0 / 3.0,
+        "balanced": 0.58,
+        "performance": 0.5,
+        "ultra performance": 1.0 / 3.0,
+    }
+    scale = 1.0 if upscaler == "off" else scale_map.get(mode, 0.5)
+    def _lado(s):
+        return max(1, min(s // 16, int(s * scale / 16.0 + 0.5))) * 16
+    w, h = _lado(sw), _lado(sh)
+    if w * 2 == sw and h * 2 != sh and w + 16 <= sw:
+        w += 16
+    while w * sh < h * sw and w + 16 <= sw:
+        w += 16
+    formas = cache_dir / f"formas_{w}x{h}.txt"
+    if not formas.is_file():
+        formas.write_text(
+            f"t{w}x{h}x1m1f16u5\nt{w}x{h}x1m1f3u5\nt{w}x{h}x1m1f41u1\n"
+            f"t{w}x{h}x1m1f61u5\nt{w // 4}x{h}x1m1f42u5\nt{w // 2}x{h // 2}x1m1f34u1\n",
+            encoding="utf-8",
+        )
+    return formas
 
 
 def launch_game(state, close_callback=None, force_reset=False):
@@ -838,9 +852,9 @@ def launch_game(state, close_callback=None, force_reset=False):
 
     env = os.environ.copy()
     env.pop("AMD_VULKAN_ICD", None)
+    env["RADV_TEX_ANISO"] = "4"
     env.setdefault("DISPLAY", ":0.0")
     env["STAGING_SHARED_MEMORY"] = "1"
-    env["RADV_TEX_ANISO"] = "16"
 
     if umu_run.exists() and motor_larp.exists() and game_exe.exists():
         logs_dir = CFG_DIR / "logs"
@@ -849,8 +863,9 @@ def launch_game(state, close_callback=None, force_reset=False):
         cache_dir.mkdir(parents=True, exist_ok=True)
         w_cfg = _to_wine_path(CFG_DIR)
         w_logs = _to_wine_path(logs_dir)
+        formas_file = _ensure_formas_file(cache_dir)
 
-        # Base Proton / umu / RADV 26.3.3 ajustado (100% controle Gamer Bunker BR, sem sobrescritas escondidas!)
+        # Base Proton / umu / RADV 26.3.3 ajustado + Gamer Bunker Engine v4.6 (Series S + Early Fog proprio!)
         env.update({
             "GAMEID": "umu-default",
             "UMU_FOLDERS_PATH": str(umu_root),
@@ -876,13 +891,14 @@ def launch_game(state, close_callback=None, force_reset=False):
             "LARP_TELEMETRY_INTERVAL_MS": "500",
             "LARP_F16_NATIVE": "1",
             "LARP_LEGACY_NATIVE": "1",
-            "LARP_GCN_FLOAT": "0",
+            "LARP_GCN_FLOAT": "1",
             "LARP_OPAQUE_STATS": "1",
             "LARP_AMBIENT_ROOM": "1.2",
             "LARP_ASYNC_COMPUTE": "1",
             "LARP_ASYNC_LOOSE": "14",
             "LARP_ASYNC_PASS": "35",
             "LARP_FOG_EARLY": "1",
+            "LARP_POOL_OWN": _to_wine_path(formas_file),
             "LARP_SUBRENDER_ASYNC": "1",
             "LARP_SUBRENDER_EARLY": "24",
             "LARP_FG_BACKEND": "streamline",
@@ -919,7 +935,7 @@ def launch_game(state, close_callback=None, force_reset=False):
         env["VKD3D_CONFIG"] = vkcfg
 
         log_fp = open(LOG_PATH, "w", encoding="utf-8")
-        log_fp.write("Gamer Bunker BR v2.5 (Direct umu + Motor 0.5.0 + RADV 26.3.3, LARP_GCN_FLOAT=0)\n")
+        log_fp.write("Gamer Bunker Engine v4.6 (Series S + Direct umu + RADV 26.3.3 + LARP_GCN_FLOAT=1 + Anti-Firefly)\n")
         log_fp.flush()
 
         subprocess.Popen(
@@ -927,7 +943,8 @@ def launch_game(state, close_callback=None, force_reset=False):
                 "python3", "-I", str(umu_run),
                 _to_wine_path(motor_larp),
                 "run", _to_wine_path(game_exe),
-                "--stream-budget", "2800",
+                "--console", "series-s",
+                "--stream-budget", "3200",
                 "--execute", "--", "-skipToIIS",
             ],
             cwd=str(CFG_DIR),
@@ -1217,7 +1234,7 @@ class GamerBunkerApp:
     def _build_ui(self):
         self._apply_css()
         self.win = gtk.gtk_window_new(0)
-        gtk.gtk_window_set_title(self.win, _b("Gamer Bunker BR v2.5 — Grand Theft Auto VI"))
+        gtk.gtk_window_set_title(self.win, _b("Gamer Bunker BR v4.6 — Grand Theft Auto VI"))
         gtk.gtk_window_set_default_size(self.win, 820, 490)
         gtk.gtk_window_set_position(self.win, 1)
         gtk.gtk_window_set_resizable(self.win, 0)
@@ -1231,7 +1248,7 @@ class GamerBunkerApp:
 
         header = gtk.gtk_box_new(0, 12)
         h_left = gtk.gtk_box_new(1, 3)
-        lbl_title = gtk.gtk_label_new(_b("GAMER BUNKER BR v2.5"))
+        lbl_title = gtk.gtk_label_new(_b("GAMER BUNKER BR v4.6"))
         add_class(lbl_title, "brand-title")
         gtk.gtk_label_set_xalign(lbl_title, 0.0)
         lbl_sub = gtk.gtk_label_new(_b("LITE ENGINE LAUNCHER  •  MOTOR 0.5.0 + NOITE CORRIGIDA + +12% FPS"))
@@ -1454,7 +1471,7 @@ class GamerBunkerApp:
             subprocess.Popen(["xdg-open", str(prov)])
         gtk.gtk_label_set_text(
             self.lbl_status,
-            _b("Gamer Bunker BR v2.5 (GPL-3.0) • Base modificada: Acontese AMD Legacy (Equipe Acontese) — git.gtahub.st/baianoleek2/acontese-amd-legacy"),
+            _b("Gamer Bunker BR v4.6 (GPL-3.0) • Base modificada: Acontese AMD Legacy (Equipe Acontese) — git.gtahub.st/baianoleek2/acontese-amd-legacy"),
         )
 
     def _on_play(self):

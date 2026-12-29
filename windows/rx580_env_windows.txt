@@ -1,9 +1,9 @@
-# Gamer Bunker BR v2.5 — Configuracao estavel Windows 10/11 (Motor 0.5.0 oficial + Anti-Crash Colisoes)
-# Traz todas as melhorias da 0.5.0 (noite, TV, luz interna, +12% FPS, fix memoria GPU) mantendo MESH_IB=64 seguro no Windows.
+# Gamer Bunker BR v4.6 — Configuracao estavel Windows 10/11 (Motor Proprio v4.6 Rust/HLSL + Streaming Turbo 4x)
+# Base: Acontese AMD Legacy 0.5.0 + Patches Rust Gamer Bunker BR (Anti-NaN IEEE, Anti-Artefato Noturno, Far-Horizon Suave).
 
-LARP_CAPTION_NAME=Gamer Bunker BR — Grand Theft Auto VI
+LARP_CAPTION_NAME=Gamer Bunker BR v4.6 — Grand Theft Auto VI
 
-# Forma dos shaders e malha (padrao 0.4.0 estavel no Windows AMD Adrenalin)
+# Forma dos shaders e malha (padrao estavel no Windows AMD Adrenalin)
 LARP_LEGACY_FORM=4
 LARP_MESH_VS=2
 LARP_MESH_IB=64
@@ -34,7 +34,7 @@ LARP_ONE_QUEUE=0
 LARP_BARRIER_ACCESS=1
 LARP_CARD_TIMES=0
 
-# Ray tracing e passes (exato 0.4.0 estavel — sem 21:2/18:4 que podem falhar em colisoes no Windows)
+# Ray tracing e passes (sem 21:2/18:4 que causam piscadas noturnas)
 LARP_RT_SKIP_DEAD=6
 LARP_RT_NEUTRAL=2
 LARP_RT_EMPTY=1
@@ -43,13 +43,15 @@ LARP_VISUAL_SETTINGS={launcher}\visual_1c.txt
 LARP_TIMECYCLE_OVERRIDES={launcher}\tc_o2a.txt
 LARP_SKIP_FILE={launcher}\skip.txt
 
-# Cidade, luz, nitidez e VRAM segura (128 MB kept mips evita estouro em 16 GB RAM + 8 GB VRAM)
-LARP_TRAFFIC_DENSITY=0.20
-LARP_CROWD_DENSITY=0.20
-LARP_LOD_SCALE=0.18
-LARP_KEPT_MIPS_MB=128
+# Cidade, nitidez e Streaming DirectStorage 4x mais rapido
+LARP_TRAFFIC_DENSITY=0.25
+LARP_CROWD_DENSITY=0.25
+LARP_LOD_SCALE=0.30
+LARP_KEPT_MIPS_MB=256
+LARP_DSTORAGE_STAGING_MB=128
+LARP_DSTORAGE_WORKERS=6
 LARP_MIP_BIAS=auto
-LARP_FSR_RCAS=0.30
+LARP_FSR_RCAS=0.32
 LARP_PERF_OVERLAY=mini
 LARP_PANEL_CORNER=top-left
 LARP_PANEL_SCALE=140
@@ -59,7 +61,6 @@ LARP_AMBIENT=0.8
 LARP_AMBIENT_ONCE=1
 LARP_AMBIENT_MOST=1.2
 LARP_AMBIENT_ROOM=1.2
-# Novas otimizacoes 0.5.0: luz ambiente, reflexos foscos, pintura limpa e anti-NaN (+3 a +12% FPS!)
 LARP_AMBIENT_ALONE=1.15
 LARP_AMBIENT_ROUGH=1
 LARP_OPAQUE_STATS=1
@@ -67,21 +68,21 @@ LARP_GCN_FLOAT=0
 LARP_ASYNC_COMPUTE=0
 LARP_ASYNC_PASS=0
 
-# Ritmo de quadros (padrao 0.4.0: 30 base = 60 com FSR FG 2x, sem encher a fila do driver AMD em colisoes)
-LARP_FRAME_CAP=30
+# Ritmo de quadros liberado ate 60 FPS com pacing suave
+LARP_FRAME_CAP=60
 LARP_EVEN_PACING=1
 
-# Preparo de pipelines seguro (menos threads frias simultaneas = zero crash em perseguicoes)
-LARP_PRELOAD_THREADS=6
+# Preparo de pipelines rapido
+LARP_PRELOAD_THREADS=8
 LARP_PIPELINE_BACKGROUND_THREADS=1
-LARP_PIPELINE_COLD_THREADS=2
+LARP_PIPELINE_COLD_THREADS=4
 LARP_COLD_DRAIN_MIN=32
 LARP_COLD_DRAIN_MAX_S=180
 LARP_PIPELINE_HOLD_PRIORITY=normal
 LARP_PIPELINE_DROP_LATE=1
 LARP_PIPELINE_WAIT_MS=20
 
-# vkd3d-proton, DXVK, camadas e logs (padrao 0.4.0 Windows)
+# vkd3d-proton, DXVK, camadas e logs
 VKD3D_CONFIG=no_staggered_submit
 DISABLE_VULKAN_OBS_CAPTURE=1
 DISABLE_RTSS_LAYER=1

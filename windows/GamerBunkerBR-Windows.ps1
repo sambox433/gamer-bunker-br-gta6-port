@@ -24,37 +24,31 @@ if (Test-Path $CfgFile) {
 
 $Profiles = @{
     "pro" = @{
-        Name = "GAMER BUNKER PRO (45-55 FPS) - Recomendado"
-        Desc = "1664x936 + FSR 3.1.6 Performance + FG 2x + Motor 0.5.0 + Zero Manchas + Super Culling/HLOD"
-        Res = "1664x936"; Mode = "performance"; Sharp = "0.25"; Rcas = "0.30"; FG = "2x"
-        Obj = "0.25"; Grass = "0.25"; SmallCull = "4"; TexUp = "5"; Traffic = "0.20"; Crowd = "0.20"; Lod = "0.18"
-        DirShadow = "0.18"; ReflDist = "0.35"; ReflStart = "15"; ReflEnd = "40"
-        LodHd = "0.65"; LodOrphan = "0.45"; LodLod = "0.14"; EnvHd = "0.30"; EnvOrphan = "0.25"; EnvLod = "0.12"
-        TerHd = "0.45"; TerOrphan = "0.30"; TerLod = "0.16"
-        Prop = "0.30"; GrassM = "0.15"; Veh = "0.65"; BatchLod = "0.10"; BatchSlod = "0.02"
-        S1 = "0.05"; S2 = "0.03"; S3 = "0.02"; S4 = "0.01"; Tree = "0.45"
+        Name = "GAMER BUNKER PRO (Nitido + Streaming Turbo) - Recomendado"
+        Desc = "1920x1080 + DittoSR Performance Nitido (0.72) + DirectStorage 128 MB + Horizonte Completo (Zero Pop-in)"
+        Res = "1920x1080"; Upscaler = "dittosr"; Mode = "performance"; Sharp = "off"; Rcas = "0.32"; FG = "off"; FGType = "mvfg"
+        Obj = "0.75"; Grass = "0.5"; SmallCull = "1"; TexUp = "32"; Traffic = "0.25"; Crowd = "0.25"; Lod = "0.30"
+        DirShadow = "0.28"; ReflDist = "0.35"; ReflStart = "15"; ReflEnd = "40"
+        LodHd = "0.75"; LodOrphan = "0.65"; LodLod = "0.55"; EnvHd = "0.50"; EnvLod = "0.55"
+        Prop = "0.55"; GrassM = "0.30"; Veh = "0.85"; BatchLod = "0.55"; Tree = "0.55"
     }
     "bruto" = @{
-        Name = "GAMER BUNKER 30 BRUTO (Sem FG) - Menor Latencia & Zero Halo"
-        Desc = "1280x720 + FSR 3.1.6 Balanced + FG Off + Motor 0.5.0 + Zero Manchas + Super Culling/HLOD"
-        Res = "1280x720"; Mode = "balanced"; Sharp = "0.25"; Rcas = "0.32"; FG = "off"
-        Obj = "0.25"; Grass = "0.25"; SmallCull = "4"; TexUp = "5"; Traffic = "0.15"; Crowd = "0.15"; Lod = "0.14"
-        DirShadow = "0.16"; ReflDist = "0.35"; ReflStart = "15"; ReflEnd = "40"
-        LodHd = "0.60"; LodOrphan = "0.40"; LodLod = "0.12"; EnvHd = "0.28"; EnvOrphan = "0.22"; EnvLod = "0.10"
-        TerHd = "0.40"; TerOrphan = "0.25"; TerLod = "0.14"
-        Prop = "0.28"; GrassM = "0.12"; Veh = "0.60"; BatchLod = "0.08"; BatchSlod = "0.02"
-        S1 = "0.04"; S2 = "0.02"; S3 = "0.02"; S4 = "0.01"; Tree = "0.40"
+        Name = "GAMER BUNKER 30+ BRUTO (Sem FG) - Maximo FPS Nativo"
+        Desc = "1664x936 + DittoSR Performance Nitido (0.72) + DirectStorage 128 MB + Horizonte Completo"
+        Res = "1664x936"; Upscaler = "dittosr"; Mode = "performance"; Sharp = "off"; Rcas = "0.32"; FG = "off"; FGType = "mvfg"
+        Obj = "0.5"; Grass = "0.25"; SmallCull = "1"; TexUp = "32"; Traffic = "0.20"; Crowd = "0.20"; Lod = "0.26"
+        DirShadow = "0.22"; ReflDist = "0.35"; ReflStart = "15"; ReflEnd = "40"
+        LodHd = "0.70"; LodOrphan = "0.55"; LodLod = "0.48"; EnvHd = "0.45"; EnvLod = "0.48"
+        Prop = "0.45"; GrassM = "0.25"; Veh = "0.75"; BatchLod = "0.48"; Tree = "0.48"
     }
     "realismo" = @{
-        Name = "GAMER BUNKER REALISMO (936p) - Visual Top"
-        Desc = "1664x936 + FSR 3.1.6 Balanced + FG 2x + Motor 0.5.0 + Zero Manchas + Maximo Detalhe"
-        Res = "1664x936"; Mode = "balanced"; Sharp = "0.25"; Rcas = "0.30"; FG = "2x"
-        Obj = "0.5"; Grass = "0.25"; SmallCull = "2"; TexUp = "5"; Traffic = "0.25"; Crowd = "0.25"; Lod = "0.18"
-        DirShadow = "0.26"; ReflDist = "0.35"; ReflStart = "15"; ReflEnd = "40"
-        LodHd = "0.70"; LodOrphan = "0.55"; LodLod = "0.20"; EnvHd = "0.42"; EnvOrphan = "0.35"; EnvLod = "0.16"
-        TerHd = "0.55"; TerOrphan = "0.40"; TerLod = "0.20"
-        Prop = "0.40"; GrassM = "0.30"; Veh = "0.70"; BatchLod = "0.14"; BatchSlod = "0.04"
-        S1 = "0.08"; S2 = "0.05"; S3 = "0.04"; S4 = "0.02"; Tree = "0.55"
+        Name = "GAMER BUNKER REALISMO (1080p Balanced) - Visual Top"
+        Desc = "1920x1080 + DittoSR Balanced Nitido (1120x624) + DirectStorage 128 MB + Horizonte Completo"
+        Res = "1920x1080"; Upscaler = "dittosr"; Mode = "balanced"; Sharp = "off"; Rcas = "0.30"; FG = "off"; FGType = "mvfg"
+        Obj = "0.75"; Grass = "0.5"; SmallCull = "1"; TexUp = "32"; Traffic = "0.30"; Crowd = "0.30"; Lod = "0.30"
+        DirShadow = "0.32"; ReflDist = "0.35"; ReflStart = "15"; ReflEnd = "40"
+        LodHd = "0.80"; LodOrphan = "0.70"; LodLod = "0.60"; EnvHd = "0.55"; EnvLod = "0.60"
+        Prop = "0.60"; GrassM = "0.35"; Veh = "0.90"; BatchLod = "0.60"; Tree = "0.60"
     }
 }
 
@@ -64,40 +58,46 @@ function Apply-Profile($key) {
         $txt = Get-Content $SettingsFile -Raw
         $reps = @{
             "resolution" = $p.Res
+            "frame_rate" = "60"
+            "upscaler" = $p.Upscaler
             "upscaler_mode" = $p.Mode
             "upscaler_sharpening" = $p.Sharp
             "frame_generation" = $p.FG
+            "frame_generator" = $p.FGType
             "object_detail_distance" = $p.Obj
             "grass_lod" = $p.Grass
             "small_cull_threshold" = $p.SmallCull
             "texture_upgrades_a_frame" = $p.TexUp
             "texture_detail" = "2 levels down"
-            "tree_quality" = "medium"
-            "shadow_alpha_shadow_quality" = "medium"
-            "texture_distance_buildings" = "0.5"
-            "texture_distance_objects" = "0.5"
-            "texture_distance_high_mat" = "0.5"
-            "texture_distance_medium_mat" = "0.5"
-            "texture_distance_low_mat" = "0.5"
-            "texture_distance_hd_models" = "0.75"
-            "texture_distance_lone_hd" = "0.5"
-            "global_illumination_quality" = "default"
-            "lighting_quality" = "default"
-            "reflection_quality" = "default"
-            "mirror_quality" = "default"
-            "bvh_quality" = "default"
+            "texture_streaming_quality" = "medium"
+            "texture_quality" = "medium"
+            "people_texture_limit" = "high"
+            "people_props_texture_limit" = "high"
+            "vehicle_texture_limit" = "high"
+            "weapon_texture_limit" = "high"
+            "tree_quality" = "low"
+            "shadow_alpha_shadow_quality" = "low"
+            "global_illumination_quality" = "low"
+            "lighting_quality" = "medium"
+            "reflection_quality" = "low"
+            "mirror_quality" = "medium"
+            "bvh_quality" = "low"
             "ssro_sample_count" = "default"
-            "alpha_transmission" = "default"
-            "subsurface_scatter_quality" = "default"
-            "deepsurface_quality" = "default"
-            "pom_quality" = "default"
-            "timecycle_quality" = "default"
-            "graphics_quality_preset" = "default"
+            "alpha_transmission" = "low"
+            "subsurface_scatter_quality" = "medium"
+            "deepsurface_quality" = "medium"
+            "pom_quality" = "medium"
+            "decal_quality" = "medium"
+            "particle_quality" = "medium"
+            "hair_gpu_memory_budget" = "low"
+            "timecycle_quality" = "low"
+            "graphics_quality_preset" = "0"
             "water_quality" = "medium"
             "water_simulation_quality" = "medium"
             "water_surface_wave_sim_quality" = "medium"
             "water_reflection_res_x" = "512"
             "water_reflection_res_y" = "256"
+            "texture_distance_distant" = "1"
         }
         foreach ($k in $reps.Keys) {
             if ($txt -match "(?m)^\s*$k\s*=") {
@@ -121,29 +121,12 @@ function Apply-Profile($key) {
         "lod_mult_hd $($p.LodHd)"
         "lod_mult_orphanhd $($p.LodOrphan)"
         "lod_mult_lod $($p.LodLod)"
-        "lod_mult_slod1 $($p.S1)"
-        "lod_mult_slod2 $($p.S2)"
-        "lod_mult_slod3 $($p.S3)"
-        "lod_mult_slod4 $($p.S4)"
         "lod_mult_environment_hd $($p.EnvHd)"
-        "lod_mult_environment_orphanhd $($p.EnvOrphan)"
         "lod_mult_environment_lod $($p.EnvLod)"
-        "lod_mult_environment_slod1 $($p.S1)"
-        "lod_mult_environment_slod2 $($p.S2)"
-        "lod_mult_environment_slod3 $($p.S3)"
-        "lod_mult_environment_slod4 $($p.S4)"
-        "lod_mult_terrain_hd $($p.TerHd)"
-        "lod_mult_terrain_orphanhd $($p.TerOrphan)"
-        "lod_mult_terrain_lod $($p.TerLod)"
-        "lod_mult_terrain_slod1 $($p.S1)"
-        "lod_mult_terrain_slod2 $($p.S2)"
-        "lod_mult_terrain_slod3 $($p.S3)"
-        "lod_mult_terrain_slod4 $($p.S4)"
         "lod_mult_prop $($p.Prop)"
         "lod_mult_grass $($p.GrassM)"
         "lod_mult_vehicle $($p.Veh)"
         "lod_mult_batch_lod $($p.BatchLod)"
-        "lod_mult_batch_slod $($p.BatchSlod)"
         "tree_imposter_dist_scale $($p.Tree)"
         "hair_quality 1"
     )
@@ -151,7 +134,7 @@ function Apply-Profile($key) {
 }
 
 $form = New-Object System.Windows.Forms.Form
-$form.Text = "Gamer Bunker BR v2.5 - GTA VI (Motor 0.5.0 Windows 10/11 + Anti-Crash & Zero Verde/Roxo)"
+$form.Text = "Gamer Bunker BR v4.6 - GTA VI (Motor Proprio v4.6 Windows 10/11 + Streaming Turbo + Zero Artefatos)"
 $form.Size = New-Object System.Drawing.Size(720, 565)
 $form.StartPosition = "CenterScreen"
 $form.BackColor = [System.Drawing.Color]::FromArgb(14, 18, 30)
@@ -160,14 +143,14 @@ $form.FormBorderStyle = "FixedSingle"
 $form.MaximizeBox = $false
 
 $lblTitle = New-Object System.Windows.Forms.Label
-$lblTitle.Text = "GAMER BUNKER BR v2.5"
+$lblTitle.Text = "GAMER BUNKER BR v4.6"
 $lblTitle.Font = New-Object System.Drawing.Font("Segoe UI", 20, [System.Drawing.FontStyle]::Bold)
 $lblTitle.Location = New-Object System.Drawing.Point(20, 14)
 $lblTitle.AutoSize = $true
 $form.Controls.Add($lblTitle)
 
 $lblSub = New-Object System.Windows.Forms.Label
-$lblSub.Text = "LITE LAUNCHER WINDOWS 10/11  |  MOTOR 0.5.0 + NOITE CORRIGIDA + RX 580/590"
+$lblSub.Text = "MOTOR PROPRIO v4.6 (RUST/HLSL)  |  SERIES S + STREAMING 4x + ZERO ARTEFATOS"
 $lblSub.Font = New-Object System.Drawing.Font("Segoe UI", 8.5, [System.Drawing.FontStyle]::Bold)
 $lblSub.ForeColor = [System.Drawing.Color]::FromArgb(0, 229, 255)
 $lblSub.Location = New-Object System.Drawing.Point(22, 54)
@@ -289,7 +272,7 @@ try {
 $tdrStatus = if ($tdrVal -ge 8) { "Anti-Crash GPU (TdrDelay ${tdrVal}s): ATIVO" } else { "Anti-Crash GPU (TdrDelay ${tdrVal}s padrao): clique em 'Corrigir Anti-Crash' abaixo!" }
 
 $lblInfo = New-Object System.Windows.Forms.Label
-$lblInfo.Text = "v2.5 Motor 0.5.0 (Noite + TV + Luz Interna + +12% FPS + Zero Crash Memoria/Colisoes): MESH_IB=64 +`nAMBIENT_ALONE/ROUGH + --stream-budget 2800 + KEPT_MIPS=128 + Perto Nitido + Celular do Jason.`n$tdrStatus"
+$lblInfo.Text = "v4.6 Motor Proprio (Anti-NaN IEEE + Anti-Artefato Noturno + DirectStorage 128 MB 4x + Horizonte Completo):`n--console series-s + --stream-budget 3200 + KEPT_MIPS=256 + DittoSR 0.72 + Celular do Jason.`n$tdrStatus"
 $lblInfo.ForeColor = if ($tdrVal -ge 8) { [System.Drawing.Color]::FromArgb(140, 240, 185) } else { [System.Drawing.Color]::FromArgb(255, 213, 79) }
 $lblInfo.Location = New-Object System.Drawing.Point(22, 282)
 $lblInfo.Size = New-Object System.Drawing.Size(665, 65)
@@ -347,12 +330,12 @@ $btnAbout.FlatStyle = "Flat"
 $btnAbout.Location = New-Object System.Drawing.Point(618, 400)
 $btnAbout.Size = New-Object System.Drawing.Size(69, 38)
 $btnAbout.Add_Click({
-    [System.Windows.Forms.MessageBox]::Show("Gamer Bunker BR v2.5 (Versao modificada, GPL-3.0)`nCanal Oficial: https://www.youtube.com/@GAMER-BUNKER-BR`n`nBase de motor: Acontese AMD Legacy 0.5.0 (Equipe Acontese)`nCodigo-fonte original: https://git.gtahub.st/baianoleek2/acontese-amd-legacy`nDiscord da base: https://discord.gg/nJYdTDy462`nDetalhes completos em PROVENANCE.md e LICENSE.", "Sobre - Gamer Bunker BR v2.5")
+    [System.Windows.Forms.MessageBox]::Show("Gamer Bunker BR v4.6 (Motor proprio compilado em Rust/HLSL, GPL-3.0)`nCanal Oficial: https://www.youtube.com/@GAMER-BUNKER-BR`n`nBase de motor: Acontese AMD Legacy 0.5.0 (Equipe Acontese) / LarpCity`nCodigo-fonte original: https://git.gtahub.st/baianoleek2/acontese-amd-legacy`nDiscord da base: https://discord.gg/nJYdTDy462`nPatch completo e licencas em patches/, PROVENANCE.md e LICENSE.", "Sobre - Gamer Bunker BR v4.6")
 })
 $form.Controls.Add($btnAbout)
 
 $btnPlay = New-Object System.Windows.Forms.Button
-$btnPlay.Text = "JOGAR GTA VI  -  GAMER BUNKER BR v2.5"
+$btnPlay.Text = "JOGAR GTA VI  -  GAMER BUNKER BR v4.6"
 $btnPlay.Font = New-Object System.Drawing.Font("Segoe UI", 13, [System.Drawing.FontStyle]::Bold)
 $btnPlay.BackColor = [System.Drawing.Color]::FromArgb(255, 46, 136)
 $btnPlay.ForeColor = [System.Drawing.Color]::White
@@ -406,12 +389,15 @@ $btnPlay.Add_Click({
     [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_CHROMA_SCRUB", $null, "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_OPAQUE_STATS", "1", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_GCN_FLOAT", "0", "Process")
-    [System.Environment]::SetEnvironmentVariable("LARP_FRAME_CAP", "30", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_FRAME_CAP", "60", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_EVEN_PACING", "1", "Process")
-    [System.Environment]::SetEnvironmentVariable("LARP_KEPT_MIPS_MB", "128", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_KEPT_MIPS_MB", "256", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_DSTORAGE_STAGING_MB", "128", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_DSTORAGE_WORKERS", "6", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_MIP_BIAS", "auto", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_COPYBACK_RATE", "1", "Process")
-    [System.Environment]::SetEnvironmentVariable("LARP_PIPELINE_COLD_THREADS", "2", "Process")
-    [System.Environment]::SetEnvironmentVariable("LARP_PRELOAD_THREADS", "6", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_PIPELINE_COLD_THREADS", "4", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_PRELOAD_THREADS", "8", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_COPY_MEMO", $null, "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_TEXTURE_AT_CACHE", $null, "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_FSR_RCAS", $p.Rcas, "Process")
@@ -430,7 +416,7 @@ $btnPlay.Add_Click({
     }
     $playLog = Join-Path $logs "play.log"
     try {
-        $proc = Start-Process -FilePath $larpExe -ArgumentList "run `"$exe`" --stream-budget 2800 --execute -- -skipToIIS" -WorkingDirectory $EngineDir -PassThru
+        $proc = Start-Process -FilePath $larpExe -ArgumentList "run `"$exe`" --console series-s --stream-budget 3200 --execute -- -skipToIIS" -WorkingDirectory $EngineDir -PassThru
         Start-Sleep -Seconds 3
         if ($proc.HasExited) {
             $tail = ""
