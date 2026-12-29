@@ -20,7 +20,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-APP_VERSION = "v5.3"
+APP_VERSION = "v5.2"
 GITHUB_RELEASE_API = "https://api.github.com/repos/sambox433/gamer-bunker-br-gta6-port/releases/latest"
 
 ENGINE_ROOT = Path("/home/sambox/.local/share/AconteseAMDLegacy/app")
@@ -33,7 +33,7 @@ TC_PATH = CFG_DIR / "tc_o2a.txt"
 VISUAL_PATH = CFG_DIR / "visual_1c.txt"
 LOG_PATH = CFG_DIR / "logs" / "play.log"
 SAVES_PATH = CFG_DIR / "data" / "7952987A" / "saves"
-GAME_DIR = Path("__GAME_DIR__")
+GAME_DIR = Path("/home/sambox/Games/GTA 6 - Grand Theft Auto VI/Game")
 DRIVER_MARK = Path("/home/sambox/.local/share/AconteseAMDLegacy/driver/em_uso.txt")
 BACKEND_BIN = ENGINE_ROOT / "AconteseAMDLegacy-linux"
 SPLASH_IMG = GAME_DIR / "xbs_splash.png"
@@ -732,7 +732,7 @@ hair_quality 1
         "LARP_AMBIENT_AHEAD",
     }
     overrides = {
-        "LARP_CAPTION_NAME": "Gamer Bunker BR v5.3 — Grand Theft Auto VI",
+        "LARP_CAPTION_NAME": "Gamer Bunker BR v5.2 — Grand Theft Auto VI",
         "LARP_TRAFFIC_DENSITY": p["traffic"],
         "LARP_CROWD_DENSITY": p["crowd"],
         "LARP_MIP_BIAS": "auto",
@@ -766,7 +766,7 @@ hair_quality 1
         "LARP_PANEL_SCALE": panel_scale,
         "LARP_PANEL_OPACITY": "50",
         "LARP_PANEL_COLOR": "gamerbunker",
-        "GBBR_VERSION": "v5.3",
+        "GBBR_VERSION": "v5.2",
         "LARP_PANEL_SMALL_DETAIL": "on",
     }
     seen = set()
@@ -957,7 +957,7 @@ def launch_game(state, close_callback=None, force_reset=False):
                 stderr=subprocess.DEVNULL,
                 start_new_session=True,
             )
-        log_fp.write("Gamer Bunker Engine v5.3 (F10 Janela Central + Mod Menu F4 + Radio Spotify/Musica + Auto-Update)\n")
+        log_fp.write("Gamer Bunker Engine v5.2 (F10 Janela Central + Mod Menu F4 + Radio Spotify/Musica + Auto-Update)\n")
         log_fp.flush()
 
         subprocess.Popen(

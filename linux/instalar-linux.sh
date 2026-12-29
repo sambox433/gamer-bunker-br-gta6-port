@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -e
 echo "====================================================="
-echo "   GAMER BUNKER BR v5.3 - Instalador Linux (GTA VI)"
+echo "   GAMER BUNKER BR v5.2 - Instalador Linux (GTA VI)"
 echo "   Motor v5.0 (Base 1.20 + Patches) + Mod Menu F4 + Auto-Update"
 echo "   YouTube: https://www.youtube.com/@GAMER-BUNKER-BR"
 echo "   LivePix: https://livepix.gg/gamerbunkerbr"
@@ -17,7 +17,7 @@ if [ ! -d "$GAME_PATH" ]; then
   exit 1
 fi
 
-echo "[1/4] Copiando Motor v5.3 (larp.exe), Mod Menu F4 + Spotify e Celular do Jason..."
+echo "[1/4] Copiando Motor v5.2 (larp.exe), Mod Menu F4 + Spotify e Celular do Jason..."
 mkdir -p "$APP_BASE/AconteseAMDLegacy" "$MOTOR_DIR" "$LAUNCHER_DIR" "$HOME/.local/share/applications"
 cp -a "$SCRIPT_DIR/engine_pack/"* "$APP_BASE/"
 cp -a "$SCRIPT_DIR/launcher/"* "$LAUNCHER_DIR/"
@@ -37,7 +37,7 @@ cat > "$HOME/.local/share/applications/gamer-bunker-br.desktop" <<EOF
 [Desktop Entry]
 Type=Application
 Name=Gamer Bunker BR
-Comment=Gamer Bunker BR v5.3 — Radio Spotify F4 + F10 Janela Central + Auto-Update GTA VI (@GAMER-BUNKER-BR)
+Comment=Gamer Bunker BR v5.2 — Radio Spotify F4 + F10 Janela Central + Auto-Update GTA VI (@GAMER-BUNKER-BR)
 Exec=/usr/bin/python3 $LAUNCHER_DIR/bunker_br_launcher.py
 Path=$LAUNCHER_DIR
 Icon=$LAUNCHER_DIR/bunker-br-icon.svg
@@ -61,7 +61,7 @@ EOF
 cp "$HOME/.local/share/applications/celular-do-jason.desktop" "$DESKTOP_DIR/Celular do Jason (QR).desktop"
 chmod +x "$HOME/.local/share/applications/celular-do-jason.desktop" "$DESKTOP_DIR/Celular do Jason (QR).desktop"
 
-echo "[4/4] Aplicando perfil inicial Gamer Bunker BR v5.3..."
+echo "[4/4] Aplicando perfil inicial Gamer Bunker BR v5.2..."
 /usr/bin/python3 "$LAUNCHER_DIR/bunker_br_launcher.py" --apply || true
 echo ""
 echo "Instalacao concluida! Abra 'Gamer Bunker BR' e 'Celular do Jason (QR)' na Area de Trabalho."

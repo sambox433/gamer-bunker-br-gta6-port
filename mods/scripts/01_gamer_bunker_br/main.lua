@@ -556,27 +556,27 @@ local p_policia = vh.page("Policia & Nivel de Procurado")
 local p_spotify = vh.page("Radio Spotify / Musica")
 local p_uno = vh.page("Fiat Uno c/ Escada")
 local p_garagem = vh.page("Garagem Organizada (325)")
-local p_ped = vh.page("Personagem Fixo (SEM LOOP!)")
+local p_ped = vh.page("Personagem Fixo")
 local p_roupas = vh.page("Roupas & Visual")
 local p_tools = vh.page("Ferramentas do Veiculo")
 
-root:info("MENU DOS MODS  •  F4 abre/volta  •  Zero perda de FPS")
-root:action("LIMPAR POLICIA AGORA (Estrelas + Heat Total)", function()
+root:info("MODS  •  F4 abre/volta  •  Zero perda FPS")
+root:action("LIMPAR POLICIA (Estrelas + Heat)", function()
   limpar_procurado_total(false)
 end)
-root:link("Radio Spotify / Musica (Tocar no Jogo)", p_spotify)
-root:link("Policia & Nivel de Procurado (0 a 5 Estrelas)", p_policia)
-root:link("Personagem Fixo — TODOS 2.714 (SEM LOOP!)", p_ped)
+root:link("Radio Spotify / Musica", p_spotify)
+root:link("Policia & Nivel de Procurado", p_policia)
+root:link("Personagem Fixo (2.714 Sem Loop)", p_ped)
 root:link("Fiat Uno de Firma c/ Escada", p_uno)
-root:link("Garagem Organizada (Carros, Onibus, Motos...)", p_garagem)
+root:link("Garagem Organizada (325)", p_garagem)
 root:link("Roupas & Visual do Personagem", p_roupas)
-root:link("Ferramentas do Veiculo Atual", p_tools)
-root:action("Cheats Extras (Deus, Armas, Policia, Clima, Teleporte...)", function()
+root:link("Ferramentas do Veiculo", p_tools)
+root:action("Cheats Extras (Deus, Armas, Clima...)", function()
   vh.back()
 end)
 
 -- Submenu: Radio Spotify / Musica
-p_spotify:info("Funciona c/ Spotify App, Spotify Web e YouTube Music!")
+p_spotify:info("Spotify App, Web e YT Music")
 p_spotify:action("Tocar / Pausar Spotify", function()
   enviar_cmd_spotify("playpause", "Spotify: Tocar / Pausar")
 end)
@@ -600,28 +600,28 @@ p_spotify:action("Ver Musica Tocando Agora", function()
     vh.notify("Abra o Spotify (App ou open.spotify.com) no PC para ouvir!")
   end
 end)
-p_spotify:toggle("Auto-Silenciar Radio do Carro ao Usar Spotify", spotify_auto_mute, function(on)
+p_spotify:toggle("Auto-Mutar Radio do Carro", spotify_auto_mute, function(on)
   spotify_auto_mute = on
   vh.notify(on and "Radio do carro sera silenciada ao usar Spotify!" or "Auto-silenciar radio do carro desativado.")
 end)
-p_spotify:action("Silenciar Radio Original do Carro Agora", function()
+p_spotify:action("Silenciar Radio do Carro Agora", function()
   silenciar_radio_carro(true)
   vh.notify("Radio original do carro silenciada!")
 end)
-p_spotify:action("Restaurar Radio Original do Carro", function()
+p_spotify:action("Restaurar Radio do Carro", function()
   silenciar_radio_carro(false)
   vh.notify("Radio original do carro restaurada!")
 end)
-p_spotify:action("Abrir Spotify Web no Navegador", function()
+p_spotify:action("Abrir Spotify Web", function()
   enviar_cmd_spotify("open_web", "Abrindo open.spotify.com no navegador...")
 end)
 
 -- Submenu: Policia & Nivel de Procurado
-p_policia:info("Limpa estrelas normais, estrelas vermelhas (Heat) e busca!")
-p_policia:action("LIMPAR POLICIA TOTAL (Zerar Tudo Agora)", function()
+p_policia:info("Limpa estrelas, Heat vermelho e busca!")
+p_policia:action("LIMPAR POLICIA TOTAL (Zerar Tudo)", function()
   limpar_procurado_total(false)
 end)
-p_policia:toggle("Nunca Procurado (Policia Ignora Voce)", nunca_procurado, function(on)
+p_policia:toggle("Nunca Procurado", nunca_procurado, function(on)
   nunca_procurado = on
   local me = vh.native("PLAYER::PLAYER_PED_ID")
   if on then
@@ -690,9 +690,9 @@ for _, cat in ipairs(CATEGORIAS) do
 end
 
 -- Submenu: Personagem Fixo (TODOS OS 2.714 DO JOGO — SEM LOOP DE 60s!)
-p_ped:info("Autosave pausado automaticamente -> NUNCA volta sozinho!")
-p_ped:info("Para salvar o jogo manualmente, clique em VOLTAR AO ORIGINAL.")
-p_ped:action("VOLTAR AO ORIGINAL (Reativa Autosave p/ Salvar)", voltar_personagem_original)
+p_ped:info("Autosave pausado (nao volta sozinho!)")
+p_ped:info("Volte ao original para salvar o jogo")
+p_ped:action("VOLTAR AO ORIGINAL (Salvar)", voltar_personagem_original)
 p_ped:action("Virar MANDY (Fixa - Sem Loop)", function()
   virar_personagem_fixo(vh.find_model("cs_mandy"), "Mandy")
 end)
@@ -702,10 +702,10 @@ end)
 p_ped:action("Virar LUIS (Fixa - Sem Loop)", function()
   virar_personagem_fixo(vh.find_model("cs_luis"), "Luis")
 end)
-p_ped:action("Virar MALEEK RIVERS (Fixa - Sem Loop)", function()
+p_ped:action("Virar MALEEK RIVERS (Fixo)", function()
   virar_personagem_fixo(vh.find_model("cs_maleek_rivers"), "Maleek Rivers")
 end)
-p_ped:action("Buscar QUALQUER Personagem ou Animal por Nome...", function()
+p_ped:action("Buscar Personagem/Animal por Nome...", function()
   vh.ask_text("Digite parte do nome (ex: mandy, bear, cat, dog, whale, police)", "mandy", function(txt)
     local k = vh.find_model(txt)
     local chosen = txt
@@ -727,14 +727,14 @@ end)
 
 -- Categorias automaticas de TODOS os 2.714 peds do GTA VI (SEM LOOP!)
 local PED_CATS = {
-  { titulo = "Historia & Principais (Mandy, Lucia, Jason...)", itens = {} },
-  { titulo = "Animais (Urso, Gato, Cao, Cavalo, Baleia...)",   itens = {} },
-  { titulo = "Especiais, Gangues & Eventos",                   itens = {} },
-  { titulo = "Policia, Seguranca, Bombeiros & Militar",        itens = {} },
-  { titulo = "Praia, Festa, Musica & Esporte",                 itens = {} },
-  { titulo = "Civis Femininos",                                itens = {} },
-  { titulo = "Civis Masculinos",                               itens = {} },
-  { titulo = "Outros & Add-ons",                               itens = {} },
+  { titulo = "Historia & Principais",     itens = {} },
+  { titulo = "Animais (Urso, Gato, Cao)", itens = {} },
+  { titulo = "Especiais & Gangues",       itens = {} },
+  { titulo = "Policia & Militar",         itens = {} },
+  { titulo = "Praia, Festa & Esporte",    itens = {} },
+  { titulo = "Civis Femininos",           itens = {} },
+  { titulo = "Civis Masculinos",          itens = {} },
+  { titulo = "Outros & Add-ons",          itens = {} },
 }
 
 local ok_p, all_peds = pcall(vh.peds)
@@ -790,7 +790,7 @@ p_anim:action("Voar p/ Frente (Passaros/Aves)", animal_voar)
 p_ped:link("Habilidades de Animal (Pular / Voar)", p_anim)
 
 -- Submenu: Roupas & Visual
-p_roupas:info("Para trocar roupas completas do Jason/Lucia: va ao Guarda-Roupa da casa ou loja!")
+p_roupas:info("Roupas completas: use o Guarda-Roupa!")
 p_roupas:action("Copiar Roupa do NPC mais Proximo", copiar_roupa_npc_proximo)
 p_roupas:action("Salvar Pecas de Roupa Atuais", salvar_pecas_atuais)
 p_roupas:action("Reaplicar Pecas de Roupa Salvas", aplicar_pecas_salvas)
