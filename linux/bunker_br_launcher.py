@@ -45,8 +45,8 @@ PROFILES = {
         "resolution": "1664x936",
         "upscaler": "fsr",
         "upscaler_mode": "performance",
-        "upscaler_sharpening": "0.5",
-        "rcas": "0.48",
+        "upscaler_sharpening": "0.25",
+        "rcas": "0.30",
         "frame_generation": "2x",
         "frame_generator": "fsr",
         "exposure": 0.35,
@@ -59,8 +59,8 @@ PROFILES = {
         "tex_dist_close": True,
         "tc": {
             "dir_shadow_distance_multiplier": "0.18",
-            "reflection_probe_view_distance": "0.10",
-            "reflection_range": ("6", "14"),
+            "reflection_probe_view_distance": "0.35",
+            "reflection_range": ("15", "40"),
             "lod_mult_hd": "0.65",
             "lod_mult_orphanhd": "0.45",
             "lod_mult_lod": "0.14",
@@ -86,8 +86,8 @@ PROFILES = {
         "resolution": "1280x720",
         "upscaler": "fsr",
         "upscaler_mode": "balanced",
-        "upscaler_sharpening": "0.5",
-        "rcas": "0.52",
+        "upscaler_sharpening": "0.25",
+        "rcas": "0.32",
         "frame_generation": "off",
         "frame_generator": "fsr",
         "exposure": 0.36,
@@ -100,8 +100,8 @@ PROFILES = {
         "tex_dist_close": True,
         "tc": {
             "dir_shadow_distance_multiplier": "0.16",
-            "reflection_probe_view_distance": "0.08",
-            "reflection_range": ("4", "12"),
+            "reflection_probe_view_distance": "0.35",
+            "reflection_range": ("15", "40"),
             "lod_mult_hd": "0.60",
             "lod_mult_orphanhd": "0.40",
             "lod_mult_lod": "0.12",
@@ -127,8 +127,8 @@ PROFILES = {
         "resolution": "1664x936",
         "upscaler": "fsr",
         "upscaler_mode": "balanced",
-        "upscaler_sharpening": "0.5",
-        "rcas": "0.48",
+        "upscaler_sharpening": "0.25",
+        "rcas": "0.30",
         "frame_generation": "2x",
         "frame_generator": "fsr",
         "exposure": 0.35,
@@ -141,8 +141,8 @@ PROFILES = {
         "tex_dist_close": False,
         "tc": {
             "dir_shadow_distance_multiplier": "0.26",
-            "reflection_probe_view_distance": "0.16",
-            "reflection_range": ("8", "20"),
+            "reflection_probe_view_distance": "0.35",
+            "reflection_range": ("15", "40"),
             "lod_mult_hd": "0.70",
             "lod_mult_orphanhd": "0.55",
             "lod_mult_lod": "0.20",
@@ -511,31 +511,31 @@ disable_watchdog = false
 preload_threads = "8"
 sim_vram_mb = 0
 leave_out = ""
-extra.alpha_transmission = "medium"
-extra.bvh_quality = "low"
+extra.alpha_transmission = "default"
+extra.bvh_quality = "default"
 extra.decal_quality = "high"
 extra.decoration_texture_shift = "0"
-extra.deepsurface_quality = "medium"
+extra.deepsurface_quality = "default"
 extra.directional_screen_space_shadow_quality = "0"
 extra.directional_shadow_quality = "low"
 extra.fur_display_quality = "low"
-extra.global_illumination_quality = "low"
-extra.graphics_quality_preset = "0"
+extra.global_illumination_quality = "default"
+extra.graphics_quality_preset = "default"
 extra.grass_lod = "{p['grass_lod']}"
 extra.hair_gpu_memory_budget = "high"
 extra.hair_simulation_quality = "low"
 extra.imposter_quality = "low"
 extra.lens_flares_screen_res_div_exponent = "2"
-extra.lighting_quality = "low"
+extra.lighting_quality = "default"
 extra.local_shadow_quality = "low"
 extra.map_msaa = "off"
-extra.mirror_quality = "low"
+extra.mirror_quality = "default"
 extra.object_detail_distance = "{p['object_detail']}"
-extra.particle_quality = "low"
+extra.particle_quality = "default"
 extra.people_props_texture_limit = "high"
 extra.people_texture_limit = "high"
-extra.pom_quality = "low"
-extra.reflection_quality = "low"
+extra.pom_quality = "default"
+extra.reflection_quality = "default"
 extra.rt_directional_shadows = "low"
 extra.rt_dynamic_shadows = "off"
 extra.rt_local_shadows = "low"
@@ -547,8 +547,8 @@ extra.shadow_long_shadows = "off"
 extra.shadow_particle_shadows = "off"
 extra.shadow_soft_shadows = "low"
 extra.small_cull_threshold = "{p['small_cull']}"
-extra.ssro_sample_count = "1"
-extra.subsurface_scatter_quality = "medium"
+extra.ssro_sample_count = "default"
+extra.subsurface_scatter_quality = "default"
 extra.tessellation = "low"
 extra.texture_distance_distant = "0.5"
 extra.texture_distance_far_1 = "1"
@@ -558,7 +558,7 @@ extra.texture_distance_far_4 = "8"
 {extra_tex_toml}extra.texture_quality = "medium"
 extra.texture_streaming_quality = "low"
 extra.texture_upgrades_a_frame = "{p.get('tex_upgrades', '5')}"
-extra.timecycle_quality = "low"
+extra.timecycle_quality = "default"
 extra.tree_quality = "medium"
 extra.tree_tessellation_enabled = "off"
 extra.vehicle_hd_count = "0"
@@ -567,12 +567,12 @@ extra.volumetrics_lighting_quality = "low"
 extra.volumetrics_quality = "low"
 extra.volumetrics_raymarch_resolution_unclamped = "off"
 extra.water_lighting_quality = "low"
-extra.water_quality = "low"
-extra.water_reflection_res_x = "256"
-extra.water_reflection_res_y = "128"
+extra.water_quality = "medium"
+extra.water_reflection_res_x = "512"
+extra.water_reflection_res_y = "256"
 extra.water_reflection_ssr = "off"
-extra.water_simulation_quality = "low"
-extra.water_surface_wave_sim_quality = "low"
+extra.water_simulation_quality = "medium"
+extra.water_surface_wave_sim_quality = "medium"
 extra.water_tessellation_quality = "low"
 extra.weapon_texture_limit = "high"
 extra.world_height_shadow_quality = "0"
@@ -604,51 +604,51 @@ hud_scale = default
 nvapi_cvv = off
 first_person = off
 [untested]
-global_illumination_quality = low
-lighting_quality = low
+global_illumination_quality = default
+lighting_quality = default
 directional_shadow_quality = low
 local_shadow_quality = low
 shadow_soft_shadows = low
-reflection_quality = low
-mirror_quality = low
+reflection_quality = default
+mirror_quality = default
 rt_directional_shadows = low
 rt_local_shadows = low
 rt_lod_light_shadows = off
 rt_dynamic_shadows = off
-bvh_quality = low
+bvh_quality = default
 directional_screen_space_shadow_quality = 0
 shadow_alpha_shadow_quality = medium
 shadow_alpha_tinted_shadows = off
 shadow_grass_shadows = low
 shadow_long_shadows = off
 shadow_particle_shadows = off
-ssro_sample_count = 1
+ssro_sample_count = default
 volumetrics_quality = low
 volumetrics_lighting_quality = low
 volumetrics_raymarch_resolution_unclamped = off
-water_quality = low
+water_quality = medium
 water_lighting_quality = low
-water_reflection_res_x = 256
-water_reflection_res_y = 128
+water_reflection_res_x = 512
+water_reflection_res_y = 256
 water_reflection_ssr = off
-water_simulation_quality = low
-water_surface_wave_sim_quality = low
+water_simulation_quality = medium
+water_surface_wave_sim_quality = medium
 water_tessellation_quality = low
-graphics_quality_preset = 0
-particle_quality = low
-subsurface_scatter_quality = medium
-alpha_transmission = medium
+graphics_quality_preset = default
+particle_quality = default
+subsurface_scatter_quality = default
+alpha_transmission = default
 tessellation = low
 tree_quality = medium
 tree_tessellation_enabled = off
-deepsurface_quality = medium
-pom_quality = low
+deepsurface_quality = default
+pom_quality = default
 decal_quality = high
 fur_display_quality = low
 hair_simulation_quality = low
 hair_gpu_memory_budget = high
 vehicle_hd_count = 0
-timecycle_quality = low
+timecycle_quality = default
 map_msaa = off
 texture_quality = medium
 texture_streaming_quality = low
@@ -698,8 +698,6 @@ reflection_occlusion_enabled 0
 reflection_probe_view_distance {tc['reflection_probe_view_distance']}
 reflection_lod_range_start {r_start}
 reflection_lod_range_end {r_end}
-reflection_slod_range_start {r_start}
-reflection_slod_range_end {r_end}
 lod_mult_hd {tc['lod_mult_hd']}
 lod_mult_orphanhd {tc['lod_mult_orphanhd']}
 lod_mult_lod {tc.get('lod_mult_lod', '0.14')}
@@ -753,6 +751,7 @@ hair_quality 1
         "LARP_MESH_ARG_DEDUP",
         "LARP_TEXTURE_AT_CACHE",
         "LARP_COPY_MEMO",
+        "LARP_AMBIENT_CHROMA_SCRUB",
     }
     overrides = {
         "LARP_CAPTION_NAME": "Gamer Bunker BR — Grand Theft Auto VI",
@@ -760,13 +759,14 @@ hair_quality 1
         "LARP_CROWD_DENSITY": p["crowd"],
         "LARP_MIP_BIAS": "auto",
         "LARP_FSR_RCAS": p["rcas"],
-        "LARP_AMBIENT": "0.85",
+        "LARP_AMBIENT": "0.8",
         "LARP_AMBIENT_ONCE": "1",
-        "LARP_AMBIENT_MOST": "1.20",
+        "LARP_AMBIENT_MOST": "1.2",
+        "LARP_AMBIENT_ROOM": "1.2",
         "LARP_AMBIENT_ALONE": "1.15",
         "LARP_AMBIENT_ROUGH": "1",
-        "LARP_AMBIENT_CHROMA_SCRUB": "1",
         "LARP_OPAQUE_STATS": "1",
+        "LARP_GCN_FLOAT": "0",
         "LARP_RT_SKIP_DEAD": "6",
         "LARP_FOG_NEUTRAL": "0",
         "LARP_PHASE_RATE": "24:0;25:0;26:0;44:0;40:0",
@@ -805,6 +805,10 @@ hair_quality 1
     ENV_PATH.write_text("\n".join(new_lines) + "\n", encoding="utf-8")
 
 
+def _to_wine_path(p):
+    return "Z:" + str(p).replace("/", "\\")
+
+
 def launch_game(state, close_callback=None, force_reset=False):
     needs_apply = (
         force_reset
@@ -825,21 +829,125 @@ def launch_game(state, close_callback=None, force_reset=False):
     except Exception:
         pass
 
+    umu_root = ENGINE_ROOT.parent
+    umu_run = umu_root / "umu" / "zipapp" / "umu-run"
+    motor_larp = umu_root / "motor" / "larp.exe"
+    if not motor_larp.exists():
+        motor_larp = CFG_DIR / "engine" / "amd" / "larp.exe"
+    game_exe = GAME_DIR / "game_scarlett_master.exe"
+
     env = os.environ.copy()
     env.pop("AMD_VULKAN_ICD", None)
     env.setdefault("DISPLAY", ":0.0")
     env["STAGING_SHARED_MEMORY"] = "1"
     env["RADV_TEX_ANISO"] = "16"
 
-    subprocess.Popen(
-        [str(BACKEND_BIN), "--play"],
-        cwd=str(ENGINE_ROOT),
-        env=env,
-        stdin=subprocess.DEVNULL,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-        start_new_session=True,
-    )
+    if umu_run.exists() and motor_larp.exists() and game_exe.exists():
+        logs_dir = CFG_DIR / "logs"
+        logs_dir.mkdir(parents=True, exist_ok=True)
+        cache_dir = CFG_DIR / "cache"
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        w_cfg = _to_wine_path(CFG_DIR)
+        w_logs = _to_wine_path(logs_dir)
+
+        # Base Proton / umu / RADV 26.3.3 ajustado (100% controle Gamer Bunker BR, sem sobrescritas escondidas!)
+        env.update({
+            "GAMEID": "umu-default",
+            "UMU_FOLDERS_PATH": str(umu_root),
+            "UMU_RUNTIME_UPDATE": "0",
+            "PROTONPATH": str(umu_root / "proton"),
+            "WINEPREFIX": str(umu_root / "prefixo"),
+            "PROTON_FSR4_UPGRADE": "0",
+            "PROTON_USE_XALIA": "0",
+            "MESA_SHADER_CACHE_DIR": str(umu_root / "mesa"),
+            "MESA_SHADER_CACHE_MAX_SIZE": "8G",
+            "radv_device_coherent_memory": "true",
+            "radv_disable_aniso_single_level": "true",
+            "radv_disable_trunc_coord": "true",
+            "radv_enable_float16_gfx8": "true",
+            "radv_enable_transfer_queue": "true",
+            "VKD3D_SHADER_CACHE_PATH": _to_wine_path(cache_dir),
+            "LARP_GAME_DIR": _to_wine_path(GAME_DIR),
+            "LARP_DATA_DIR": _to_wine_path(CFG_DIR / "data"),
+            "LARP_CACHE_DIR": _to_wine_path(cache_dir),
+            "LARP_FSR_PATH": _to_wine_path(CFG_DIR / "engine" / "amd" / "fsr"),
+            "LARP_DITTOSR_PATH": _to_wine_path(CFG_DIR / "engine" / "amd" / "dittosr"),
+            "LARP_TELEMETRY_JSONL": _to_wine_path(logs_dir / "telemetry.jsonl"),
+            "LARP_TELEMETRY_INTERVAL_MS": "500",
+            "LARP_F16_NATIVE": "1",
+            "LARP_LEGACY_NATIVE": "1",
+            "LARP_GCN_FLOAT": "0",
+            "LARP_OPAQUE_STATS": "1",
+            "LARP_AMBIENT_ROOM": "1.2",
+            "LARP_ASYNC_COMPUTE": "1",
+            "LARP_ASYNC_LOOSE": "14",
+            "LARP_ASYNC_PASS": "35",
+            "LARP_FOG_EARLY": "1",
+            "LARP_SUBRENDER_ASYNC": "1",
+            "LARP_SUBRENDER_EARLY": "24",
+            "LARP_FG_BACKEND": "streamline",
+            "LARP_FG_HUDLESS": "1",
+            "LARP_SKIP_INTRO": "1",
+            "LARP_SKIP_BINK": "0",
+            "LARP_NO_MODS": "1",
+            "LARP_TRAINER": "0",
+        })
+        icd = umu_root / "driver" / "icd.json"
+        if icd.exists():
+            env["VK_DRIVER_FILES"] = str(icd)
+            env["VK_ICD_FILENAMES"] = str(icd)
+            env["RADV_NOITE_CTL"] = str(umu_root / "driver" / "ajustes.txt")
+            env["RADV_NOITE_ESTANTE"] = "256"
+            env["RADV_NOITE_ID"] = "aco1"
+            env["RADV_NOITE_ONDAS"] = "52"
+            env["RADV_NOITE_REMAT"] = "1"
+
+        # Le rx580_env.txt POR ULTIMO: nossas configs SEMPRE prevalecem!
+        if ENV_PATH.exists():
+            for raw in ENV_PATH.read_text(encoding="utf-8", errors="ignore").splitlines():
+                line = raw.strip()
+                if line and not line.startswith("#") and "=" in line:
+                    k, v = line.split("=", 1)
+                    k = k.strip()
+                    v = v.strip().replace("{launcher}", w_cfg).replace("{logs}", w_logs)
+                    env[k] = v
+
+        # Garante no_descriptor_heap no VKD3D_CONFIG (obrigatorio na Polaris RX 580/590)
+        vkcfg = env.get("VKD3D_CONFIG", "no_staggered_submit")
+        if "no_descriptor_heap" not in vkcfg:
+            vkcfg = f"{vkcfg},no_descriptor_heap" if vkcfg else "no_descriptor_heap"
+        env["VKD3D_CONFIG"] = vkcfg
+
+        log_fp = open(LOG_PATH, "w", encoding="utf-8")
+        log_fp.write("Gamer Bunker BR v2.5 (Direct umu + Motor 0.5.0 + RADV 26.3.3, LARP_GCN_FLOAT=0)\n")
+        log_fp.flush()
+
+        subprocess.Popen(
+            [
+                "python3", "-I", str(umu_run),
+                _to_wine_path(motor_larp),
+                "run", _to_wine_path(game_exe),
+                "--stream-budget", "2800",
+                "--execute", "--", "-skipToIIS",
+            ],
+            cwd=str(CFG_DIR),
+            env=env,
+            stdin=subprocess.DEVNULL,
+            stdout=log_fp,
+            stderr=subprocess.STDOUT,
+            start_new_session=True,
+        )
+    else:
+        env["LARP_GCN_FLOAT"] = "0"
+        subprocess.Popen(
+            [str(BACKEND_BIN), "--play"],
+            cwd=str(ENGINE_ROOT),
+            env=env,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
     if state.get("close_on_play", True) and close_callback:
         close_callback()
 

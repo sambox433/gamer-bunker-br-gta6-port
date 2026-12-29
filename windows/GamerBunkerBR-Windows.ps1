@@ -25,10 +25,10 @@ if (Test-Path $CfgFile) {
 $Profiles = @{
     "pro" = @{
         Name = "GAMER BUNKER PRO (45-55 FPS) - Recomendado"
-        Desc = "1664x936 + FSR 3.1.6 Performance + FG 2x + Motor 0.5.0 + Super Culling/HLOD + Perto Nitido"
-        Res = "1664x936"; Mode = "performance"; Sharp = "0.5"; Rcas = "0.48"; FG = "2x"
+        Desc = "1664x936 + FSR 3.1.6 Performance + FG 2x + Motor 0.5.0 + Zero Manchas + Super Culling/HLOD"
+        Res = "1664x936"; Mode = "performance"; Sharp = "0.25"; Rcas = "0.30"; FG = "2x"
         Obj = "0.25"; Grass = "0.25"; SmallCull = "4"; TexUp = "5"; Traffic = "0.20"; Crowd = "0.20"; Lod = "0.18"
-        DirShadow = "0.18"; ReflDist = "0.10"; ReflStart = "6"; ReflEnd = "14"
+        DirShadow = "0.18"; ReflDist = "0.35"; ReflStart = "15"; ReflEnd = "40"
         LodHd = "0.65"; LodOrphan = "0.45"; LodLod = "0.14"; EnvHd = "0.30"; EnvOrphan = "0.25"; EnvLod = "0.12"
         TerHd = "0.45"; TerOrphan = "0.30"; TerLod = "0.16"
         Prop = "0.30"; GrassM = "0.15"; Veh = "0.65"; BatchLod = "0.10"; BatchSlod = "0.02"
@@ -36,10 +36,10 @@ $Profiles = @{
     }
     "bruto" = @{
         Name = "GAMER BUNKER 30 BRUTO (Sem FG) - Menor Latencia & Zero Halo"
-        Desc = "1280x720 + FSR 3.1.6 Balanced + FG Off + Motor 0.5.0 + Super Culling/HLOD + Perto Nitido"
-        Res = "1280x720"; Mode = "balanced"; Sharp = "0.5"; Rcas = "0.52"; FG = "off"
+        Desc = "1280x720 + FSR 3.1.6 Balanced + FG Off + Motor 0.5.0 + Zero Manchas + Super Culling/HLOD"
+        Res = "1280x720"; Mode = "balanced"; Sharp = "0.25"; Rcas = "0.32"; FG = "off"
         Obj = "0.25"; Grass = "0.25"; SmallCull = "4"; TexUp = "5"; Traffic = "0.15"; Crowd = "0.15"; Lod = "0.14"
-        DirShadow = "0.16"; ReflDist = "0.08"; ReflStart = "4"; ReflEnd = "12"
+        DirShadow = "0.16"; ReflDist = "0.35"; ReflStart = "15"; ReflEnd = "40"
         LodHd = "0.60"; LodOrphan = "0.40"; LodLod = "0.12"; EnvHd = "0.28"; EnvOrphan = "0.22"; EnvLod = "0.10"
         TerHd = "0.40"; TerOrphan = "0.25"; TerLod = "0.14"
         Prop = "0.28"; GrassM = "0.12"; Veh = "0.60"; BatchLod = "0.08"; BatchSlod = "0.02"
@@ -47,10 +47,10 @@ $Profiles = @{
     }
     "realismo" = @{
         Name = "GAMER BUNKER REALISMO (936p) - Visual Top"
-        Desc = "1664x936 + FSR 3.1.6 Balanced + FG 2x + Motor 0.5.0 + Cabelo/Vegetacao limpos + Maximo detalhe"
-        Res = "1664x936"; Mode = "balanced"; Sharp = "0.5"; Rcas = "0.48"; FG = "2x"
+        Desc = "1664x936 + FSR 3.1.6 Balanced + FG 2x + Motor 0.5.0 + Zero Manchas + Maximo Detalhe"
+        Res = "1664x936"; Mode = "balanced"; Sharp = "0.25"; Rcas = "0.30"; FG = "2x"
         Obj = "0.5"; Grass = "0.25"; SmallCull = "2"; TexUp = "5"; Traffic = "0.25"; Crowd = "0.25"; Lod = "0.18"
-        DirShadow = "0.26"; ReflDist = "0.16"; ReflStart = "8"; ReflEnd = "20"
+        DirShadow = "0.26"; ReflDist = "0.35"; ReflStart = "15"; ReflEnd = "40"
         LodHd = "0.70"; LodOrphan = "0.55"; LodLod = "0.20"; EnvHd = "0.42"; EnvOrphan = "0.35"; EnvLod = "0.16"
         TerHd = "0.55"; TerOrphan = "0.40"; TerLod = "0.20"
         Prop = "0.40"; GrassM = "0.30"; Veh = "0.70"; BatchLod = "0.14"; BatchSlod = "0.04"
@@ -81,7 +81,23 @@ function Apply-Profile($key) {
             "texture_distance_low_mat" = "0.5"
             "texture_distance_hd_models" = "0.75"
             "texture_distance_lone_hd" = "0.5"
-            "water_quality" = "low"
+            "global_illumination_quality" = "default"
+            "lighting_quality" = "default"
+            "reflection_quality" = "default"
+            "mirror_quality" = "default"
+            "bvh_quality" = "default"
+            "ssro_sample_count" = "default"
+            "alpha_transmission" = "default"
+            "subsurface_scatter_quality" = "default"
+            "deepsurface_quality" = "default"
+            "pom_quality" = "default"
+            "timecycle_quality" = "default"
+            "graphics_quality_preset" = "default"
+            "water_quality" = "medium"
+            "water_simulation_quality" = "medium"
+            "water_surface_wave_sim_quality" = "medium"
+            "water_reflection_res_x" = "512"
+            "water_reflection_res_y" = "256"
         }
         foreach ($k in $reps.Keys) {
             if ($txt -match "(?m)^\s*$k\s*=") {
@@ -102,8 +118,6 @@ function Apply-Profile($key) {
         "reflection_probe_view_distance $($p.ReflDist)"
         "reflection_lod_range_start $($p.ReflStart)"
         "reflection_lod_range_end $($p.ReflEnd)"
-        "reflection_slod_range_start $($p.ReflStart)"
-        "reflection_slod_range_end $($p.ReflEnd)"
         "lod_mult_hd $($p.LodHd)"
         "lod_mult_orphanhd $($p.LodOrphan)"
         "lod_mult_lod $($p.LodLod)"
@@ -383,13 +397,15 @@ $btnPlay.Add_Click({
     [System.Environment]::SetEnvironmentVariable("LARP_STALL_S", $null, "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_STACKS_AT_KILL", $null, "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_PHASE_RATE", "24:0;25:0;26:0;44:0;40:0", "Process")
-    [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT", "0.85", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT", "0.8", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_ONCE", "1", "Process")
-    [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_MOST", "1.20", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_MOST", "1.2", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_ROOM", "1.2", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_ALONE", "1.15", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_ROUGH", "1", "Process")
-    [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_CHROMA_SCRUB", "1", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_CHROMA_SCRUB", $null, "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_OPAQUE_STATS", "1", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_GCN_FLOAT", "0", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_FRAME_CAP", "30", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_EVEN_PACING", "1", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_KEPT_MIPS_MB", "128", "Process")
