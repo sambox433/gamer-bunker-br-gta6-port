@@ -1,9 +1,10 @@
-# Gamer Bunker BR v5.0 — Configuracao estavel Windows 10/11 (Motor v5.0 Base 1.20 + Patches Exclusivos + Mod Menu F4)
-# Base: Acontese AMD Legacy 1.20.0 + Patches Rust Gamer Bunker BR (Vibrance, Anti-NaN IEEE, Anti-Artefato Noturno, Far-Horizon Suave).
+# Gamer Bunker BR v5.1 — Configuracao estavel Windows 10/11 (Visual Proprio Rosa Choque & Azul + Motor v5.1 + Mod Menu F4)
 
-LARP_CAPTION_NAME=Gamer Bunker BR v5.0 — Grand Theft Auto VI
+LARP_CAPTION_NAME=Gamer Bunker BR v5.1 — Grand Theft Auto VI
 LARP_NO_MODS=0
 LARP_GBBR_COLOR=1
+LARP_PANEL_COLOR=gamerbunker
+GBBR_VERSION=v5.1
 
 # Forma dos shaders e malha (padrao estavel no Windows AMD Adrenalin)
 LARP_LEGACY_FORM=4

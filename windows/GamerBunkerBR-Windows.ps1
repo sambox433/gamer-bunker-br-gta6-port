@@ -8,7 +8,7 @@ $SettingsFile = Join-Path $Root "data\7952987A\settings.ini"
 $TcFile = Join-Path $Root "tc_o2a.txt"
 $CfgFile = Join-Path $Root "gamer_bunker_win.json"
 $QrFile = Join-Path $Root "youtube-qr.png"
-$AppVersion = "v5.0"
+$AppVersion = "v5.1"
 $GitHubApiUrl = "https://api.github.com/repos/sambox433/gamer-bunker-br-gta6-port/releases/latest"
 $YouTubeUrl = "https://www.youtube.com/@GAMER-BUNKER-BR"
 
@@ -136,7 +136,7 @@ function Apply-Profile($key) {
 }
 
 $form = New-Object System.Windows.Forms.Form
-$form.Text = "Gamer Bunker BR v5.0 - GTA VI (Motor v5.0 Anti-Freeze + Chuva + Mod Menu F4 + Auto-Update)"
+$form.Text = "Gamer Bunker BR v5.1 - GTA VI (Visual Proprio Rosa Choque & Azul + Auto-Update + Mod Menu F4)"
 $form.Size = New-Object System.Drawing.Size(720, 565)
 $form.StartPosition = "CenterScreen"
 $form.BackColor = [System.Drawing.Color]::FromArgb(14, 18, 30)
@@ -145,14 +145,14 @@ $form.FormBorderStyle = "FixedSingle"
 $form.MaximizeBox = $false
 
 $lblTitle = New-Object System.Windows.Forms.Label
-$lblTitle.Text = "GAMER BUNKER BR v5.0"
+$lblTitle.Text = "GAMER BUNKER BR v5.1"
 $lblTitle.Font = New-Object System.Drawing.Font("Segoe UI", 20, [System.Drawing.FontStyle]::Bold)
 $lblTitle.Location = New-Object System.Drawing.Point(20, 14)
 $lblTitle.AutoSize = $true
 $form.Controls.Add($lblTitle)
 
 $lblSub = New-Object System.Windows.Forms.Label
-$lblSub.Text = "MOTOR v5.0 (BASE 1.20 + ANTI-FREEZE + CHUVA + CORES 0ms)  |  MOD MENU F4 + AUTO-UPDATE"
+$lblSub.Text = "VISUAL PROPRIO ROSA CHOQUE & AZUL  |  MOTOR v5.1 (ANTI-FREEZE + CHUVA)  |  MOD MENU F4"
 $lblSub.Font = New-Object System.Drawing.Font("Segoe UI", 8.5, [System.Drawing.FontStyle]::Bold)
 $lblSub.ForeColor = [System.Drawing.Color]::FromArgb(0, 229, 255)
 $lblSub.Location = New-Object System.Drawing.Point(22, 54)
@@ -274,7 +274,7 @@ try {
 $tdrStatus = if ($tdrVal -ge 8) { "Anti-Crash GPU (TdrDelay ${tdrVal}s): ATIVO" } else { "Anti-Crash GPU (TdrDelay ${tdrVal}s padrao): clique em 'Corrigir Anti-Crash' abaixo!" }
 
 $lblInfo = New-Object System.Windows.Forms.Label
-$lblInfo.Text = "v5.0: Motor base 1.20 (Anti-Freeze 30s + Chuva + Menos Rastro) + Patches Gamer Bunker (Zero Artefatos + Cores 0ms)!`nAperte F4 no jogo: 2.714 Skins Sem Loop + Limpar Policia Total (Heat) + Fiat Uno + 325 Veiculos (F7 livre!).`n$tdrStatus"
+$lblInfo.Text = "v5.1: Visual proprio Gamer Bunker BR (Rosa Choque & Azul) em F9/F10/Shaders + Auto-Update 1-Clique!`nAperte F4 no jogo: 2.714 Skins Sem Loop + Limpar Policia Total (Heat) + Fiat Uno + 325 Veiculos (F7 livre!).`n$tdrStatus"
 $lblInfo.ForeColor = if ($tdrVal -ge 8) { [System.Drawing.Color]::FromArgb(140, 240, 185) } else { [System.Drawing.Color]::FromArgb(255, 213, 79) }
 $lblInfo.Location = New-Object System.Drawing.Point(22, 282)
 $lblInfo.Size = New-Object System.Drawing.Size(665, 65)
@@ -415,12 +415,12 @@ $btnAbout.FlatStyle = "Flat"
 $btnAbout.Location = New-Object System.Drawing.Point(618, 400)
 $btnAbout.Size = New-Object System.Drawing.Size(69, 38)
 $btnAbout.Add_Click({
-    [System.Windows.Forms.MessageBox]::Show("Gamer Bunker BR v5.0 (Motor proprio compilado em Rust/HLSL, GPL-3.0)`nCanal Oficial: https://www.youtube.com/@GAMER-BUNKER-BR`nMod Menu F4: MOD GAMER BUNKER BR (base ViceHook/ViceMenu v0.37.0, MIT)`n`nBase de motor: Acontese AMD Legacy 1.20.0 (Equipe Acontese) / LarpCity`nCodigo-fonte original: https://git.gtahub.st/baianoleek2/acontese-amd-legacy`nDiscord da base: https://discord.gg/nJYdTDy462`nPatch completo e licencas em patches/, PROVENANCE.md e LICENSE.", "Sobre - Gamer Bunker BR v5.0")
+    [System.Windows.Forms.MessageBox]::Show("Gamer Bunker BR v5.1 (Motor proprio compilado em Rust/HLSL, GPL-3.0)`nCanal Oficial: https://www.youtube.com/@GAMER-BUNKER-BR`nMod Menu F4: MOD GAMER BUNKER BR (base ViceHook/ViceMenu v0.37.0, MIT)`n`nBase de motor: Acontese AMD Legacy 1.20.0 (Equipe Acontese) / LarpCity`nCodigo-fonte original: https://git.gtahub.st/baianoleek2/acontese-amd-legacy`nDiscord da base: https://discord.gg/nJYdTDy462`nPatch completo e licencas em patches/, PROVENANCE.md e LICENSE.", "Sobre - Gamer Bunker BR v5.1")
 })
 $form.Controls.Add($btnAbout)
 
 $btnPlay = New-Object System.Windows.Forms.Button
-$btnPlay.Text = "JOGAR GTA VI  -  GAMER BUNKER BR v5.0"
+$btnPlay.Text = "JOGAR GTA VI  -  GAMER BUNKER BR v5.1"
 $btnPlay.Font = New-Object System.Drawing.Font("Segoe UI", 13, [System.Drawing.FontStyle]::Bold)
 $btnPlay.BackColor = [System.Drawing.Color]::FromArgb(255, 46, 136)
 $btnPlay.ForeColor = [System.Drawing.Color]::White
@@ -467,6 +467,8 @@ $btnPlay.Add_Click({
     [System.Environment]::SetEnvironmentVariable("LARP_PHASE_RATE", $p.PhaseRate, "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_NO_MODS", "0", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_GBBR_COLOR", "1", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_PANEL_COLOR", "gamerbunker", "Process")
+    [System.Environment]::SetEnvironmentVariable("GBBR_VERSION", "v5.1", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT", "0.8", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_ONCE", "1", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_MOST", "1.2", "Process")
