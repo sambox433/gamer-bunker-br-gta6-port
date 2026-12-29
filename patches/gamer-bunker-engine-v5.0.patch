@@ -36,7 +36,7 @@ index 7a6fa7d..f8a97be 100644
          }
      }
 diff --git a/engine/crates/larp-gpu/src/ambient.rs b/engine/crates/larp-gpu/src/ambient.rs
-index 1ed4d5c..44d29f7 100644
+index 2f0ccf8..8fcf0e9 100644
 --- a/engine/crates/larp-gpu/src/ambient.rs
 +++ b/engine/crates/larp-gpu/src/ambient.rs
 @@ -148,14 +148,17 @@ pub(crate) fn rough_on() -> bool {
@@ -67,7 +67,7 @@ index 1ed4d5c..44d29f7 100644
      q = float2(t < 0.0 ? -q.x : q.x, b < 0.0 ? -q.y : q.y);
      return float2(q.x + q.y, q.x - q.y) * 0.5 + 0.5;
  }
-+// Gamer Bunker Engine v3.0.1: night-safe probe garbage scrubber (runs at source in gather_dome,
++// Gamer Bunker Engine v5.0: night-safe probe garbage scrubber (runs at source in gather_dome,
 +// gather_near, and pre-history raise so corrupted 32x32 green/red/magenta probe chunks never
 +// poison the dome, probe cache, or temporal history buffer at low nocturnal HDR radiance).
 +float3 clean_probe(float3 c, float min_val) {
@@ -115,22 +115,22 @@ index 1ed4d5c..44d29f7 100644
          sees[i * SEEN + 64u + m] = pack(c);
      }
      float2 texel = float2(probe.x & 0x1fffu, (probe.x >> 13) & 0x1fffu) + 0.5;
-@@ -1528,6 +1549,9 @@ void raise(uint3 at : SV_DispatchThreadID) {
+@@ -1549,6 +1570,9 @@ void raise(uint3 at : SV_DispatchThreadID) {
+             back *= min(1.0, max(top, 1e-6) / max(dot(max(back, 0.0), LUMA), 1e-6));
          }
-         back *= pow(max(open_at(p), 1e-3), air);
          back = (isnan(back) || isinf(back)) ? 0.0 : max(back, 0.0) * ROUGH;
 +        // Sanitize corrupted green/red/magenta probes BEFORE temporal history so night chunks never latch!
 +        float night_floor = max(dot(max(cells[CELLS].rgb, 0.0), LUMA) * 0.08, 0.0004);
 +        back = clean_probe(back, night_floor);
          [branch]
-         if ((chroma_scrub & 32u) == 0u && follow != 9.0) back = with_history(p, back, at_one, c.z * abs(dome[EYE].w) / near);
-         if (follow == 9.0 && (uint(p.x) & 7u) == 4u && (uint(p.y) & 7u) == 4u) {
-@@ -1549,6 +1573,22 @@ void raise(uint3 at : SV_DispatchThreadID) {
+         if ((chroma_scrub & 32u) == 0u && follow != 9.0) back = with_history(p, back, open_at(p), at_one, c.z * abs(dome[EYE].w) / near, face, (abs(dx.z) + abs(dy.z)) / c.z, frac(noise * 11.0 + follow * 0.618034));
+         else back *= pow(max(open_at(p), 1e-3), air);
+@@ -1571,6 +1595,22 @@ void raise(uint3 at : SV_DispatchThreadID) {
          history[((chroma_scrub >> 4) & 1u) * (HEAD + width * height) + HEAD + uint(p.y) * width + uint(p.x)] = 0u;
-         if (p.x == 0 && p.y == 0) with_history(p, 0.0, 1.0, 0.0);
+         if (p.x == 0 && p.y == 0) with_history(p, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0);
      }
 +    back = (isnan(back) || isinf(back)) ? 0.0 : clamp(back, 0.0, 65000.0);
-+    // Gamer Bunker Engine v3.0.1: night-aware post-history guard (catches low-luma night spikes too).
++    // Gamer Bunker Engine v5.0: night-aware post-history guard (catches low-luma night spikes too).
 +    {
 +        float nf = max(dot(max(cells[CELLS].rgb, 0.0), LUMA) * 0.08, 0.0004);
 +        float mx = max(back.r, max(back.g, back.b));
@@ -148,7 +148,7 @@ index 1ed4d5c..44d29f7 100644
      uint packed = pack(back);
      if ((kind & 4u) != 0u) {
          rough_light[p] = packed;
-@@ -1661,7 +1701,12 @@ void room_light(uint3 at : SV_DispatchThreadID) {
+@@ -1683,7 +1723,12 @@ void room_light(uint3 at : SV_DispatchThreadID) {
      found = any(isnan(found)) || any(isinf(found)) ? 0.0 : max(found, 0.0);
      float3 was = reflected[at.xy];
      bool bad = any(isnan(was)) || any(isinf(was));
@@ -282,7 +282,7 @@ index 0000000..fc34da3
 +    })
 +}
 diff --git a/engine/crates/larp-gpu/src/lib.rs b/engine/crates/larp-gpu/src/lib.rs
-index b236299..a6ad109 100644
+index 7788eab..059f6ec 100644
 --- a/engine/crates/larp-gpu/src/lib.rs
 +++ b/engine/crates/larp-gpu/src/lib.rs
 @@ -16,6 +16,7 @@

@@ -451,8 +451,62 @@ local CATEGORIAS = {
   { nome = "Avioes & Helicopteros", modelos = { "216cstreamer", "buzzard", "dodo", "duster", "duster2", "dzy", "dzy200", "dzy80", "jet", "jet2", "mallard", "mammatus", "maverick", "nimbus", "seasparrow", "shamal", "supervolito", "swift", "volatus" } },
 }
 
+-- ===== POLICIA & PROCURADO TOTAL (LIMPA ESTRELAS + HEAT + ROSTO/ROUPA/CARRO!) =====
+local nunca_procurado = false
+
+local function limpar_procurado_total(silencioso)
+  local me = vh.native("PLAYER::PLAYER_PED_ID")
+  if not me then return end
+  -- 1) Limpa estrelas normais (no personagem atual e no original se estiver de skin)
+  pcall(vh.native, "PLAYER::CLEAR_PLAYER_WANTED_LEVEL", me)
+  if own_ped and ped_exists(own_ped) then
+    pcall(vh.native, "PLAYER::CLEAR_PLAYER_WANTED_LEVEL", own_ped)
+  end
+  -- 2) Cancela chamados/relatorios policiais ativos
+  pcall(vh.native, 0x898F4E904B06F050) -- CANCEL_ALL_POLICE_REPORTS
+  -- 3) Limpa o HEAT do GTA VI (estrelas vermelhas de busca + rosto/roupa/carro conhecidos!)
+  pcall(vh.game_field_set, me, "police.heat_tier", 0)
+  pcall(vh.game_field_set, me, "police.known_look.appearance", 0)
+  pcall(vh.game_field_set, me, "police.known_look.clothing", 0)
+  pcall(vh.game_field_set, me, "police.known_look.vehicle", 0)
+  if own_ped and ped_exists(own_ped) then
+    pcall(vh.game_field_set, own_ped, "police.heat_tier", 0)
+  end
+  if not silencioso then
+    vh.notify("Policia 100% ZERADA! (Estrelas + Heat + Reconhecimento limpos!)")
+  end
+end
+
+local function definir_procurado(nivel)
+  local me = vh.native("PLAYER::PLAYER_PED_ID")
+  if not me then return end
+  if nivel <= 0 then
+    limpar_procurado_total(false)
+    return
+  end
+  nunca_procurado = false
+  pcall(vh.native, "PLAYER::SET_MAX_WANTED_LEVEL", 5)
+  pcall(vh.native, "PLAYER::SET_POLICE_IGNORE_PLAYER", me, false)
+  pcall(vh.native, "PLAYER::_SET_DISABLE_PLAYER_WANTED_LEVEL", me, false)
+  pcall(vh.native, "PLAYER::CLEAR_PLAYER_WANTED_LEVEL", me)
+  pcall(vh.native, "PLAYER::VI_RAISE_PLAYER_WANTED_LEVEL", me, nivel)
+  vh.notify("Nivel de procurado definido para " .. tostring(nivel) .. " estrela(s)!")
+end
+
+vh.every(2000, function()
+  if nunca_procurado then
+    local me = vh.native("PLAYER::PLAYER_PED_ID")
+    if me then
+      pcall(vh.native, "PLAYER::SET_MAX_WANTED_LEVEL", 0)
+      pcall(vh.native, "PLAYER::SET_POLICE_IGNORE_PLAYER", me, true)
+      limpar_procurado_total(true)
+    end
+  end
+end)
+
 -- ===== MONTAGEM DO MENU MOD GAMER BUNKER BR =====
 local root = vh.page("MOD GAMER BUNKER BR")
+local p_policia = vh.page("Policia & Nivel de Procurado")
 local p_uno = vh.page("Fiat Uno c/ Escada")
 local p_garagem = vh.page("Garagem Organizada (325)")
 local p_ped = vh.page("Personagem Fixo (SEM LOOP!)")
@@ -460,6 +514,10 @@ local p_roupas = vh.page("Roupas & Visual")
 local p_tools = vh.page("Ferramentas do Veiculo")
 
 root:info("MENU DOS MODS  •  F4 abre/volta  •  Zero perda de FPS")
+root:action("LIMPAR POLICIA AGORA (Estrelas + Heat Total)", function()
+  limpar_procurado_total(false)
+end)
+root:link("Policia & Nivel de Procurado (0 a 5 Estrelas)", p_policia)
 root:link("Personagem Fixo — TODOS 2.714 (SEM LOOP!)", p_ped)
 root:link("Fiat Uno de Firma c/ Escada", p_uno)
 root:link("Garagem Organizada (Carros, Onibus, Motos...)", p_garagem)
@@ -467,6 +525,41 @@ root:link("Roupas & Visual do Personagem", p_roupas)
 root:link("Ferramentas do Veiculo Atual", p_tools)
 root:action("Cheats Extras (Deus, Armas, Policia, Clima, Teleporte...)", function()
   vh.back()
+end)
+
+-- Submenu: Policia & Nivel de Procurado
+p_policia:info("Limpa estrelas normais, estrelas vermelhas (Heat) e busca!")
+p_policia:action("LIMPAR POLICIA TOTAL (Zerar Tudo Agora)", function()
+  limpar_procurado_total(false)
+end)
+p_policia:toggle("Nunca Procurado (Policia Ignora Voce)", nunca_procurado, function(on)
+  nunca_procurado = on
+  local me = vh.native("PLAYER::PLAYER_PED_ID")
+  if on then
+    pcall(vh.native, "PLAYER::SET_MAX_WANTED_LEVEL", 0)
+    if me then pcall(vh.native, "PLAYER::SET_POLICE_IGNORE_PLAYER", me, true) end
+    limpar_procurado_total(true)
+    vh.notify("Nunca Procurado ATIVADO! Policia nao vai mais te perseguir.")
+  else
+    pcall(vh.native, "PLAYER::SET_MAX_WANTED_LEVEL", 5)
+    if me then
+      pcall(vh.native, "PLAYER::SET_POLICE_IGNORE_PLAYER", me, false)
+      pcall(vh.native, "PLAYER::_SET_DISABLE_PLAYER_WANTED_LEVEL", me, false)
+    end
+    vh.notify("Nunca Procurado desativado (policia normal).")
+  end
+end)
+p_policia:action("Colocar 1 Estrela", function() definir_procurado(1) end)
+p_policia:action("Colocar 2 Estrelas", function() definir_procurado(2) end)
+p_policia:action("Colocar 3 Estrelas", function() definir_procurado(3) end)
+p_policia:action("Colocar 4 Estrelas", function() definir_procurado(4) end)
+p_policia:action("Colocar 5 Estrelas (MAXIMO)", function() definir_procurado(5) end)
+p_policia:action("Ver Status Atual (Estrelas + Heat)", function()
+  local me = vh.native("PLAYER::PLAYER_PED_ID")
+  if not me then return end
+  local ok_w, stars = pcall(vh.native, "PLAYER::GET_PLAYER_WANTED_LEVEL", me)
+  local ok_h, heat = pcall(vh.game_field, me, "police.heat_tier")
+  vh.notify("Estrelas: " .. tostring(ok_w and stars or 0) .. " | Heat (Busca): " .. tostring(ok_h and heat or 0))
 end)
 
 -- Submenu: Fiat Uno c/ Escada

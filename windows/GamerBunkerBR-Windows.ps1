@@ -8,6 +8,8 @@ $SettingsFile = Join-Path $Root "data\7952987A\settings.ini"
 $TcFile = Join-Path $Root "tc_o2a.txt"
 $CfgFile = Join-Path $Root "gamer_bunker_win.json"
 $QrFile = Join-Path $Root "youtube-qr.png"
+$AppVersion = "v5.0"
+$GitHubApiUrl = "https://api.github.com/repos/sambox433/gamer-bunker-br-gta6-port/releases/latest"
 $YouTubeUrl = "https://www.youtube.com/@GAMER-BUNKER-BR"
 
 $GamePath = ""
@@ -134,7 +136,7 @@ function Apply-Profile($key) {
 }
 
 $form = New-Object System.Windows.Forms.Form
-$form.Text = "Gamer Bunker BR v4.7 - GTA VI (Motor Proprio v4.7 + Mod Menu F4 + 2.714 Personagens Sem Loop)"
+$form.Text = "Gamer Bunker BR v5.0 - GTA VI (Motor v5.0 Anti-Freeze + Chuva + Mod Menu F4 + Auto-Update)"
 $form.Size = New-Object System.Drawing.Size(720, 565)
 $form.StartPosition = "CenterScreen"
 $form.BackColor = [System.Drawing.Color]::FromArgb(14, 18, 30)
@@ -143,14 +145,14 @@ $form.FormBorderStyle = "FixedSingle"
 $form.MaximizeBox = $false
 
 $lblTitle = New-Object System.Windows.Forms.Label
-$lblTitle.Text = "GAMER BUNKER BR v4.7"
+$lblTitle.Text = "GAMER BUNKER BR v5.0"
 $lblTitle.Font = New-Object System.Drawing.Font("Segoe UI", 20, [System.Drawing.FontStyle]::Bold)
 $lblTitle.Location = New-Object System.Drawing.Point(20, 14)
 $lblTitle.AutoSize = $true
 $form.Controls.Add($lblTitle)
 
 $lblSub = New-Object System.Windows.Forms.Label
-$lblSub.Text = "MOTOR PROPRIO v4.7 (CORES + 2 CASCATAS)  |  MOD MENU F4 (2.714 SKINS SEM LOOP + UNO)"
+$lblSub.Text = "MOTOR v5.0 (BASE 1.20 + ANTI-FREEZE + CHUVA + CORES 0ms)  |  MOD MENU F4 + AUTO-UPDATE"
 $lblSub.Font = New-Object System.Drawing.Font("Segoe UI", 8.5, [System.Drawing.FontStyle]::Bold)
 $lblSub.ForeColor = [System.Drawing.Color]::FromArgb(0, 229, 255)
 $lblSub.Location = New-Object System.Drawing.Point(22, 54)
@@ -272,7 +274,7 @@ try {
 $tdrStatus = if ($tdrVal -ge 8) { "Anti-Crash GPU (TdrDelay ${tdrVal}s): ATIVO" } else { "Anti-Crash GPU (TdrDelay ${tdrVal}s padrao): clique em 'Corrigir Anti-Crash' abaixo!" }
 
 $lblInfo = New-Object System.Windows.Forms.Label
-$lblInfo.Text = "v4.7: Aperte F4 no jogo p/ MOD GAMER BUNKER BR (2.714 Personagens/Animais Sem Loop + Fiat Uno + Garagem 325)!`nF7 livre p/ camera  |  Vibrance 0ms + 2 Cascatas Solares + DirectStorage 128 MB + Celular do Jason.`n$tdrStatus"
+$lblInfo.Text = "v5.0: Motor base 1.20 (Anti-Freeze 30s + Chuva + Menos Rastro) + Patches Gamer Bunker (Zero Artefatos + Cores 0ms)!`nAperte F4 no jogo: 2.714 Skins Sem Loop + Limpar Policia Total (Heat) + Fiat Uno + 325 Veiculos (F7 livre!).`n$tdrStatus"
 $lblInfo.ForeColor = if ($tdrVal -ge 8) { [System.Drawing.Color]::FromArgb(140, 240, 185) } else { [System.Drawing.Color]::FromArgb(255, 213, 79) }
 $lblInfo.Location = New-Object System.Drawing.Point(22, 282)
 $lblInfo.Size = New-Object System.Drawing.Size(665, 65)
@@ -297,27 +299,110 @@ $btnFix.Add_Click({
 $form.Controls.Add($btnFix)
 
 $btnPhone = New-Object System.Windows.Forms.Button
-$btnPhone.Text = "Abrir Celular do Jason (QR Code no Wi-Fi)"
-$btnPhone.Font = New-Object System.Drawing.Font("Segoe UI", 10, [System.Drawing.FontStyle]::Bold)
+$btnPhone.Text = "Celular do Jason (QR Wi-Fi)"
+$btnPhone.Font = New-Object System.Drawing.Font("Segoe UI", 9.5, [System.Drawing.FontStyle]::Bold)
 $btnPhone.BackColor = [System.Drawing.Color]::FromArgb(0, 151, 178)
 $btnPhone.ForeColor = [System.Drawing.Color]::White
 $btnPhone.FlatStyle = "Flat"
 $btnPhone.Location = New-Object System.Drawing.Point(22, 400)
-$btnPhone.Size = New-Object System.Drawing.Size(415, 38)
+$btnPhone.Size = New-Object System.Drawing.Size(235, 38)
 $btnPhone.Add_Click({
     $bat = Join-Path $Root "Celular-do-Jason-Windows.bat"
     if (Test-Path $bat) { Start-Process -FilePath $bat -WorkingDirectory $Root }
 })
 $form.Controls.Add($btnPhone)
 
+$btnUpdate = New-Object System.Windows.Forms.Button
+$btnUpdate.Text = "Verificar Atualizacao"
+$btnUpdate.Font = New-Object System.Drawing.Font("Segoe UI", 9.5, [System.Drawing.FontStyle]::Bold)
+$btnUpdate.BackColor = [System.Drawing.Color]::FromArgb(46, 125, 50)
+$btnUpdate.ForeColor = [System.Drawing.Color]::White
+$btnUpdate.FlatStyle = "Flat"
+$btnUpdate.Location = New-Object System.Drawing.Point(265, 400)
+$btnUpdate.Size = New-Object System.Drawing.Size(185, 38)
+$btnUpdate.Add_Click({
+    try {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        $hdr = @{ "User-Agent" = "GamerBunkerBR-Updater"; "Accept" = "application/vnd.github+json" }
+        $rel = Invoke-RestMethod -Uri $GitHubApiUrl -Headers $hdr -TimeoutSec 15
+        $remoteTag = [string]$rel.tag_name
+        $curNums = ([regex]::Matches($AppVersion, '\d+') | ForEach-Object { [int]$_.Value })
+        $remNums = ([regex]::Matches($remoteTag, '\d+') | ForEach-Object { [int]$_.Value })
+        $isNewer = $false
+        $maxLen = [Math]::Max($curNums.Count, $remNums.Count)
+        for ($i = 0; $i -lt $maxLen; $i++) {
+            $a = if ($i -lt $curNums.Count) { $curNums[$i] } else { 0 }
+            $b = if ($i -lt $remNums.Count) { $remNums[$i] } else { 0 }
+            if ($b -gt $a) { $isNewer = $true; break }
+            if ($b -lt $a) { break }
+        }
+        if (-not $isNewer) {
+            [System.Windows.Forms.MessageBox]::Show("Voce ja esta na versao mais recente ($AppVersion)!", "Gamer Bunker BR - Atualizacao")
+            return
+        }
+        $asset = $rel.assets | Where-Object { $_.name -like "*Windows*.zip" } | Select-Object -First 1
+        if (-not $asset) {
+            [System.Windows.Forms.MessageBox]::Show("Nova versao $remoteTag encontrada, mas o ZIP Windows ainda nao esta publicado.", "Gamer Bunker BR")
+            return
+        }
+        $ans = [System.Windows.Forms.MessageBox]::Show("Nova versao disponivel: $remoteTag (atual: $AppVersion)!`n`nDeseja baixar e atualizar automaticamente agora?`n(Seus saves, configuracoes e cache serao 100% preservados!)", "Atualizar Gamer Bunker BR", [System.Windows.Forms.MessageBoxButtons]::YesNo)
+        if ($ans -ne [System.Windows.Forms.DialogResult]::Yes) { return }
+
+        $btnUpdate.Text = "Baixando $remoteTag..."
+        $btnUpdate.Enabled = $false
+        $form.Refresh()
+
+        $tmpDir = Join-Path $env:TEMP ("gbbr_upd_" + [Guid]::NewGuid().ToString("N").Substring(0,8))
+        New-Item -ItemType Directory -Force -Path $tmpDir | Out-Null
+        $zipPath = Join-Path $tmpDir $asset.name
+        Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $zipPath -Headers @{ "User-Agent" = "GamerBunkerBR-Updater" } -UseBasicParsing
+
+        $btnUpdate.Text = "Aplicando arquivos..."
+        $form.Refresh()
+        $extDir = Join-Path $tmpDir "ext"
+        Expand-Archive -Path $zipPath -DestinationPath $extDir -Force
+        $pkgRoot = Get-ChildItem -Path $extDir -Directory | Select-Object -First 1
+        if (-not $pkgRoot) { throw "Pacote ZIP invalido." }
+
+        # Atualiza motor, mods, scripts e docs preservando data\ (saves/settings), cache\ e gamer_bunker_win.json!
+        $copyFiles = @("GamerBunkerBR-Windows.ps1", "GamerBunkerBR-Windows.bat", "GamerBunkerBR-Phone-Windows.ps1", "rx580_env.txt", "visual_1c.txt", "PROVENANCE.md", "LEIA-ME.md")
+        foreach ($cf in $copyFiles) {
+            $sf = Join-Path $pkgRoot.FullName $cf
+            if (Test-Path $sf) { Copy-Item -Path $sf -Destination (Join-Path $Root $cf) -Force }
+        }
+        $srcLarp = Join-Path $pkgRoot.FullName "engine\amd\larp.exe"
+        if (Test-Path $srcLarp) { Copy-Item -Path $srcLarp -Destination (Join-Path $EngineDir "larp.exe") -Force }
+        $srcMods = Join-Path $pkgRoot.FullName "engine\amd\mods"
+        if (Test-Path $srcMods) {
+            $dstMods = Join-Path $EngineDir "mods"
+            New-Item -ItemType Directory -Force -Path $dstMods | Out-Null
+            Copy-Item -Path (Join-Path $srcMods "*") -Destination $dstMods -Recurse -Force
+        }
+        $srcPatches = Join-Path $pkgRoot.FullName "patches"
+        if (Test-Path $srcPatches) {
+            $dstPatches = Join-Path $Root "patches"
+            New-Item -ItemType Directory -Force -Path $dstPatches | Out-Null
+            Copy-Item -Path (Join-Path $srcPatches "*") -Destination $dstPatches -Recurse -Force
+        }
+        Remove-Item -Path $tmpDir -Recurse -Force -ErrorAction SilentlyContinue
+        $btnUpdate.Text = "Atualizado ($remoteTag)!"
+        [System.Windows.Forms.MessageBox]::Show("Atualizado para $remoteTag com sucesso!`nSeus saves e configuracoes foram mantidos. Feche e abra o Gamer Bunker BR novamente.", "Gamer Bunker BR - Sucesso")
+    } catch {
+        $btnUpdate.Text = "Verificar Atualizacao"
+        $btnUpdate.Enabled = $true
+        [System.Windows.Forms.MessageBox]::Show("Falha ao atualizar: $($_.Exception.Message)", "Gamer Bunker BR - Aviso")
+    }
+})
+$form.Controls.Add($btnUpdate)
+
 $btnPix = New-Object System.Windows.Forms.Button
-$btnPix.Text = "Apoiar GPU (LivePix)"
+$btnPix.Text = "Apoiar (LivePix)"
 $btnPix.Font = New-Object System.Drawing.Font("Segoe UI", 9.5, [System.Drawing.FontStyle]::Bold)
 $btnPix.BackColor = [System.Drawing.Color]::FromArgb(230, 145, 0)
 $btnPix.ForeColor = [System.Drawing.Color]::Black
 $btnPix.FlatStyle = "Flat"
-$btnPix.Location = New-Object System.Drawing.Point(447, 400)
-$btnPix.Size = New-Object System.Drawing.Size(165, 38)
+$btnPix.Location = New-Object System.Drawing.Point(458, 400)
+$btnPix.Size = New-Object System.Drawing.Size(152, 38)
 $btnPix.Add_Click({ Start-Process "https://livepix.gg/gamerbunkerbr" })
 $form.Controls.Add($btnPix)
 
@@ -330,12 +415,12 @@ $btnAbout.FlatStyle = "Flat"
 $btnAbout.Location = New-Object System.Drawing.Point(618, 400)
 $btnAbout.Size = New-Object System.Drawing.Size(69, 38)
 $btnAbout.Add_Click({
-    [System.Windows.Forms.MessageBox]::Show("Gamer Bunker BR v4.7 (Motor proprio compilado em Rust/HLSL, GPL-3.0)`nCanal Oficial: https://www.youtube.com/@GAMER-BUNKER-BR`nMod Menu F4: MOD GAMER BUNKER BR (base ViceHook/ViceMenu v0.37.0, MIT)`n`nBase de motor: Acontese AMD Legacy 0.5.0 (Equipe Acontese) / LarpCity`nCodigo-fonte original: https://git.gtahub.st/baianoleek2/acontese-amd-legacy`nDiscord da base: https://discord.gg/nJYdTDy462`nPatch completo e licencas em patches/, PROVENANCE.md e LICENSE.", "Sobre - Gamer Bunker BR v4.7")
+    [System.Windows.Forms.MessageBox]::Show("Gamer Bunker BR v5.0 (Motor proprio compilado em Rust/HLSL, GPL-3.0)`nCanal Oficial: https://www.youtube.com/@GAMER-BUNKER-BR`nMod Menu F4: MOD GAMER BUNKER BR (base ViceHook/ViceMenu v0.37.0, MIT)`n`nBase de motor: Acontese AMD Legacy 1.20.0 (Equipe Acontese) / LarpCity`nCodigo-fonte original: https://git.gtahub.st/baianoleek2/acontese-amd-legacy`nDiscord da base: https://discord.gg/nJYdTDy462`nPatch completo e licencas em patches/, PROVENANCE.md e LICENSE.", "Sobre - Gamer Bunker BR v5.0")
 })
 $form.Controls.Add($btnAbout)
 
 $btnPlay = New-Object System.Windows.Forms.Button
-$btnPlay.Text = "JOGAR GTA VI  -  GAMER BUNKER BR v4.7"
+$btnPlay.Text = "JOGAR GTA VI  -  GAMER BUNKER BR v5.0"
 $btnPlay.Font = New-Object System.Drawing.Font("Segoe UI", 13, [System.Drawing.FontStyle]::Bold)
 $btnPlay.BackColor = [System.Drawing.Color]::FromArgb(255, 46, 136)
 $btnPlay.ForeColor = [System.Drawing.Color]::White

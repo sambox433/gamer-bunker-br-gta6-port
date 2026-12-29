@@ -9,12 +9,19 @@ import ctypes
 import json
 import os
 import re
+import shutil
 import socket
 import subprocess
 import sys
+import tarfile
+import tempfile
 import threading
 import time
+import urllib.request
 from pathlib import Path
+
+APP_VERSION = "v5.0"
+GITHUB_RELEASE_API = "https://api.github.com/repos/sambox433/gamer-bunker-br-gta6-port/releases/latest"
 
 ENGINE_ROOT = Path("/home/sambox/.local/share/AconteseAMDLegacy/app")
 CFG_DIR = ENGINE_ROOT / "AconteseAMDLegacy"
@@ -725,7 +732,7 @@ hair_quality 1
         "LARP_AMBIENT_AHEAD",
     }
     overrides = {
-        "LARP_CAPTION_NAME": "Gamer Bunker BR v4.7 — Grand Theft Auto VI",
+        "LARP_CAPTION_NAME": "Gamer Bunker BR v5.0 — Grand Theft Auto VI",
         "LARP_TRAFFIC_DENSITY": p["traffic"],
         "LARP_CROWD_DENSITY": p["crowd"],
         "LARP_MIP_BIAS": "auto",
@@ -869,7 +876,7 @@ def launch_game(state, close_callback=None, force_reset=False):
         w_logs = _to_wine_path(logs_dir)
         formas_file = _ensure_formas_file(cache_dir)
 
-        # Base Proton / umu / RADV 26.3.3 ajustado + Gamer Bunker Engine v4.7 (Series S + Early Fog + Mod Menu F4!)
+        # Base Proton / umu / RADV 26.3.3 ajustado + Gamer Bunker Engine v5.0 (Base 1.20 + Patches Exclusivos + Mod Menu F4!)
         env.update({
             "GAMEID": "umu-default",
             "UMU_FOLDERS_PATH": str(umu_root),
@@ -939,7 +946,7 @@ def launch_game(state, close_callback=None, force_reset=False):
         env["VKD3D_CONFIG"] = vkcfg
 
         log_fp = open(LOG_PATH, "w", encoding="utf-8")
-        log_fp.write("Gamer Bunker Engine v4.7 (Series S + Direct umu + RADV 26.3.3 + LARP_GBBR_COLOR=1 + Mod Menu F4)\n")
+        log_fp.write("Gamer Bunker Engine v5.0 (Base 1.20.0 + Anti-Freeze 30s + Chuva + CleanProbe + Vibrance 0ms + Mod Menu F4)\n")
         log_fp.flush()
 
         subprocess.Popen(
@@ -1238,8 +1245,8 @@ class GamerBunkerApp:
     def _build_ui(self):
         self._apply_css()
         self.win = gtk.gtk_window_new(0)
-        gtk.gtk_window_set_title(self.win, _b("Gamer Bunker BR v2.5 — Grand Theft Auto VI"))
-        gtk.gtk_window_set_default_size(self.win, 820, 490)
+        gtk.gtk_window_set_title(self.win, _b(f"Gamer Bunker BR {APP_VERSION} — Grand Theft Auto VI"))
+        gtk.gtk_window_set_default_size(self.win, 860, 495)
         gtk.gtk_window_set_position(self.win, 1)
         gtk.gtk_window_set_resizable(self.win, 0)
         if ICON_PATH.exists():
@@ -1252,13 +1259,13 @@ class GamerBunkerApp:
 
         header = gtk.gtk_box_new(0, 12)
         h_left = gtk.gtk_box_new(1, 3)
-        lbl_title = gtk.gtk_label_new(_b("GAMER BUNKER BR v2.5"))
+        lbl_title = gtk.gtk_label_new(_b(f"GAMER BUNKER BR {APP_VERSION}"))
         add_class(lbl_title, "brand-title")
         gtk.gtk_label_set_xalign(lbl_title, 0.0)
-        lbl_sub = gtk.gtk_label_new(_b("LITE ENGINE LAUNCHER  •  MOTOR 0.5.0 + NOITE CORRIGIDA + +12% FPS"))
+        lbl_sub = gtk.gtk_label_new(_b("MOTOR v5.0 (ANTI-FREEZE + CHUVA + CORES 0ms)  •  MOD MENU F4  •  AUTO-UPDATE"))
         add_class(lbl_sub, "brand-sub")
         gtk.gtk_label_set_xalign(lbl_sub, 0.0)
-        pill = gtk.gtk_label_new(_b("LITE  •  0% CPU IN-GAME  •  AF 16x"))
+        pill = gtk.gtk_label_new(_b("LITE  •  0% CPU IN-GAME  •  2.714 SKINS SEM LOOP + LIMPAR POLICIA"))
         add_class(pill, "tag-pill")
         gtk.gtk_label_set_xalign(pill, 0.0)
         gtk.gtk_box_pack_start(h_left, lbl_title, 0, 0, 0)
@@ -1373,10 +1380,15 @@ class GamerBunkerApp:
             self.connect(ub, "clicked", lambda t=target: subprocess.Popen(["xdg-open", t]))
             gtk.gtk_box_pack_start(footer, ub, 0, 0, 0)
 
-        ub_reset = gtk.gtk_button_new_with_label(_b("↺ Restaurar Padrão"))
+        ub_reset = gtk.gtk_button_new_with_label(_b("↺ Padrão"))
         add_class(ub_reset, "util-btn")
         self.connect(ub_reset, "clicked", self._on_reset_profile)
         gtk.gtk_box_pack_start(footer, ub_reset, 0, 0, 0)
+
+        self.ub_update = gtk.gtk_button_new_with_label(_b("⬇ Atualizar"))
+        add_class(self.ub_update, "util-btn")
+        self.connect(self.ub_update, "clicked", self._on_check_update)
+        gtk.gtk_box_pack_start(footer, self.ub_update, 0, 0, 0)
 
         ub_eco = gtk.gtk_button_new_with_label(_b("GPU Auto"))
         add_class(ub_eco, "util-btn")
@@ -1469,13 +1481,136 @@ class GamerBunkerApp:
         if set_gpu_mode("auto"):
             gtk.gtk_label_set_text(self.lbl_status, _b("GPU devolvida para modo Auto (economia em repouso)."))
 
+    def _set_status_async(self, text):
+        cb = IDLE_CB(lambda _: (gtk.gtk_label_set_text(self.lbl_status, _b(text)), 0)[1])
+        self._refs.append(cb)
+        glib.g_idle_add(cb, None)
+
+    def _on_check_update(self):
+        self._set_status_async(f"Verificando atualizações no GitHub (atual: {APP_VERSION})...")
+
+        def worker():
+            try:
+                def ver_tuple(v):
+                    nums = [int(x) for x in re.findall(r"\d+", str(v))]
+                    return tuple(nums) if nums else (0,)
+
+                req = urllib.request.Request(
+                    GITHUB_RELEASE_API,
+                    headers={"User-Agent": "GamerBunkerBR-Updater", "Accept": "application/vnd.github+json"},
+                )
+                with urllib.request.urlopen(req, timeout=15) as resp:
+                    rel = json.loads(resp.read().decode("utf-8"))
+                remote_tag = str(rel.get("tag_name") or "").strip()
+                if not remote_tag:
+                    self._set_status_async("Não foi possível ler a versão no GitHub.")
+                    return
+                if ver_tuple(remote_tag) <= ver_tuple(APP_VERSION):
+                    self._set_status_async(f"✅ Você já está na versão mais recente ({APP_VERSION})!")
+                    return
+
+                asset_url = None
+                asset_name = ""
+                for a in rel.get("assets", []):
+                    nm = str(a.get("name") or "")
+                    if "Linux" in nm and nm.endswith(".tar.xz"):
+                        asset_url = a.get("browser_download_url")
+                        asset_name = nm
+                        break
+                if not asset_url:
+                    self._set_status_async(f"Nova versão {remote_tag} encontrada, mas pacote Linux não está disponível ainda.")
+                    return
+
+                self._set_status_async(f"⬇ Baixando atualização {remote_tag} ({asset_name})...")
+                tmp_dir = Path(tempfile.mkdtemp(prefix="gbbr_upd_"))
+                try:
+                    arc = tmp_dir / asset_name
+                    req_dl = urllib.request.Request(asset_url, headers={"User-Agent": "GamerBunkerBR-Updater"})
+                    with urllib.request.urlopen(req_dl, timeout=180) as r_dl, arc.open("wb") as out_f:
+                        shutil.copyfileobj(r_dl, out_f, 1024 * 256)
+
+                    self._set_status_async(f"📦 Aplicando {remote_tag} (preservando seus saves e configurações)...")
+                    ext_dir = tmp_dir / "ext"
+                    ext_dir.mkdir(parents=True, exist_ok=True)
+                    with tarfile.open(arc, "r:xz") as tf:
+                        tf.extractall(ext_dir, filter="data")
+
+                    roots = [p for p in ext_dir.iterdir() if p.is_dir()]
+                    if not roots:
+                        raise RuntimeError("Pacote de atualização vazio.")
+                    pkg = roots[0]
+
+                    # 1) Atualiza motor larp.exe de forma atomica (nunca corrompe!)
+                    new_larp = pkg / "engine_pack" / "AconteseAMDLegacy" / "engine" / "amd" / "larp.exe"
+                    dst_larp = CFG_DIR / "engine" / "amd" / "larp.exe"
+                    if new_larp.exists():
+                        dst_larp.parent.mkdir(parents=True, exist_ok=True)
+                        tmp_exe = dst_larp.with_suffix(".exe.new")
+                        shutil.copy2(new_larp, tmp_exe)
+                        os.replace(tmp_exe, dst_larp)
+
+                    # 2) Atualiza pasta mods (preservando logs/saves) + garante symlink motor/mods
+                    new_mods = pkg / "engine_pack" / "AconteseAMDLegacy" / "engine" / "amd" / "mods"
+                    dst_mods = CFG_DIR / "engine" / "amd" / "mods"
+                    if new_mods.exists():
+                        for src_f in new_mods.rglob("*"):
+                            if src_f.is_file():
+                                rel_p = src_f.relative_to(new_mods)
+                                target_f = dst_mods / rel_p
+                                target_f.parent.mkdir(parents=True, exist_ok=True)
+                                tmp_f = target_f.with_name(target_f.name + ".new")
+                                shutil.copy2(src_f, tmp_f)
+                                os.replace(tmp_f, target_f)
+                        motor_mods = Path.home() / ".local" / "share" / "AconteseAMDLegacy" / "motor" / "mods"
+                        motor_mods.parent.mkdir(parents=True, exist_ok=True)
+                        if motor_mods.is_symlink() or not motor_mods.exists():
+                            try:
+                                if motor_mods.is_symlink():
+                                    motor_mods.unlink()
+                                motor_mods.symlink_to(dst_mods)
+                            except Exception:
+                                pass
+
+                    # 3) Atualiza visual_1c.txt e PROVENANCE.md (SEM tocar em settings.ini nem saves!)
+                    for fn in ("visual_1c.txt", "PROVENANCE.md"):
+                        sf = pkg / "engine_pack" / "AconteseAMDLegacy" / fn
+                        if sf.exists():
+                            shutil.copy2(sf, CFG_DIR / fn)
+
+                    # 4) Atualiza scripts do launcher preservando GAME_DIR e HOME do usuario
+                    launcher_dir = Path(__file__).resolve().parent
+                    new_launcher = pkg / "launcher" / "bunker_br_launcher.py"
+                    if new_launcher.exists():
+                        txt = new_launcher.read_text(encoding="utf-8")
+                        txt = txt.replace("__GAME_DIR__", str(GAME_DIR))
+                        txt = txt.replace("/home/sambox", str(Path.home()))
+                        tmp_py = launcher_dir / "bunker_br_launcher.py.new"
+                        tmp_py.write_text(txt, encoding="utf-8")
+                        os.chmod(tmp_py, 0o755)
+                        os.replace(tmp_py, launcher_dir / "bunker_br_launcher.py")
+                    for extra_py in ("companion_phone.py", "show_phone_qr.py"):
+                        sf = pkg / "launcher" / extra_py
+                        if sf.exists():
+                            txt = sf.read_text(encoding="utf-8").replace("/home/sambox", str(Path.home()))
+                            dst_e = launcher_dir / extra_py
+                            dst_e.write_text(txt, encoding="utf-8")
+                            os.chmod(dst_e, 0o755)
+
+                    self._set_status_async(f"🎉 Atualizado para {remote_tag} com sucesso! Feche e abra o Gamer Bunker BR.")
+                finally:
+                    shutil.rmtree(tmp_dir, ignore_errors=True)
+            except Exception as exc:
+                self._set_status_async(f"Erro ao verificar atualização: {exc}")
+
+        threading.Thread(target=worker, daemon=True).start()
+
     def _on_about(self):
         prov = CFG_DIR / "PROVENANCE.md"
         if prov.exists():
             subprocess.Popen(["xdg-open", str(prov)])
         gtk.gtk_label_set_text(
             self.lbl_status,
-            _b("Gamer Bunker BR v2.5 (GPL-3.0) • Base modificada: Acontese AMD Legacy (Equipe Acontese) — git.gtahub.st/baianoleek2/acontese-amd-legacy"),
+            _b(f"Gamer Bunker BR {APP_VERSION} (GPL-3.0) • Base modificada: Acontese AMD Legacy 1.20.0 (Equipe Acontese) + ViceHook (MIT)"),
         )
 
     def _on_play(self):
