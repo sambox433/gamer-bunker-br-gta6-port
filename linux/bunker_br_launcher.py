@@ -20,7 +20,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-APP_VERSION = "v5.2"
+APP_VERSION = "v5.3"
 GITHUB_RELEASE_API = "https://api.github.com/repos/sambox433/gamer-bunker-br-gta6-port/releases/latest"
 
 ENGINE_ROOT = Path("/home/sambox/.local/share/AconteseAMDLegacy/app")
@@ -732,7 +732,7 @@ hair_quality 1
         "LARP_AMBIENT_AHEAD",
     }
     overrides = {
-        "LARP_CAPTION_NAME": "Gamer Bunker BR v5.2 — Grand Theft Auto VI",
+        "LARP_CAPTION_NAME": "Gamer Bunker BR v5.3 — Grand Theft Auto VI",
         "LARP_TRAFFIC_DENSITY": p["traffic"],
         "LARP_CROWD_DENSITY": p["crowd"],
         "LARP_MIP_BIAS": "auto",
@@ -766,7 +766,7 @@ hair_quality 1
         "LARP_PANEL_SCALE": panel_scale,
         "LARP_PANEL_OPACITY": "50",
         "LARP_PANEL_COLOR": "gamerbunker",
-        "GBBR_VERSION": "v5.2",
+        "GBBR_VERSION": "v5.3",
         "LARP_PANEL_SMALL_DETAIL": "on",
     }
     seen = set()
@@ -948,7 +948,16 @@ def launch_game(state, close_callback=None, force_reset=False):
         env["VKD3D_CONFIG"] = vkcfg
 
         log_fp = open(LOG_PATH, "w", encoding="utf-8")
-        log_fp.write("Gamer Bunker Engine v5.2 (F10 Janela Central + Abas no Topo + Visual Rosa Choque & Azul + Mod Menu F4)\n")
+        # Inicia a ponte leve Radio Spotify/Musica em segundo plano (instancia unica, 0% CPU!)
+        sp_bridge = Path(__file__).resolve().parent / "spotify_bridge.py"
+        if sp_bridge.exists():
+            subprocess.Popen(
+                [sys.executable, str(sp_bridge)],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                start_new_session=True,
+            )
+        log_fp.write("Gamer Bunker Engine v5.3 (F10 Janela Central + Mod Menu F4 + Radio Spotify/Musica + Auto-Update)\n")
         log_fp.flush()
 
         subprocess.Popen(
@@ -1590,7 +1599,7 @@ class GamerBunkerApp:
                         tmp_py.write_text(txt, encoding="utf-8")
                         os.chmod(tmp_py, 0o755)
                         os.replace(tmp_py, launcher_dir / "bunker_br_launcher.py")
-                    for extra_py in ("companion_phone.py", "show_phone_qr.py"):
+                    for extra_py in ("companion_phone.py", "show_phone_qr.py", "spotify_bridge.py"):
                         sf = pkg / "launcher" / extra_py
                         if sf.exists():
                             txt = sf.read_text(encoding="utf-8").replace("/home/sambox", str(Path.home()))

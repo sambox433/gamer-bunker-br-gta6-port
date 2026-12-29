@@ -2,12 +2,12 @@
 
 <img src="assets/bunker-br-icon.svg" alt="Gamer Bunker BR" width="100" />
 
-# 🎮 Gamer Bunker BR v5.2 — GTA VI Lite Launcher, Mod Menu F4, Auto-Update & Celular do Jason (Windows 10/11 & Linux)
+# 🎮 Gamer Bunker BR v5.3 — GTA VI Lite Launcher, Rádio Spotify F4, Mod Menu & Celular do Jason (Windows 10/11 & Linux)
 
 **Launcher leve com Auto-Update 1-Clique + Motor Gamer Bunker BR v5.0 (Anti-Freeze 30s, Chuva, Menos Rastro, Cores Vivas 0ms, Zero Artefatos Noturnos) + Mod Menu Rosa Choque (`F4` com 2.714 Skins Sem Loop, Limpar Polícia Total & Fiat Uno) + Celular do Jason via Wi-Fi QR Code.**
 
 [![YouTube](https://img.shields.io/badge/YouTube-@GAMER--BUNKER--BR-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/@GAMER-BUNKER-BR)
-[![Download v5.2](https://img.shields.io/badge/Download-v5.2-2EA44F?style=for-the-badge)](../../releases/latest)
+[![Download v5.3](https://img.shields.io/badge/Download-v5.3-2EA44F?style=for-the-badge)](../../releases/latest)
 [![Windows 10/11](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?style=for-the-badge&logo=windows&logoColor=white)](#-windows-10-e-11)
 [![Linux](https://img.shields.io/badge/Linux-Instalador-FCC624?style=for-the-badge&logo=linux&logoColor=black)](#-linux)
 [![LivePix](https://img.shields.io/badge/Apoiar_GPU_Nova-LivePix-FFB300?style=for-the-badge&logo=pix&logoColor=black)](https://livepix.gg/gamerbunkerbr)
@@ -24,10 +24,11 @@
 
 ---
 
-## ✨ O que mudou na v5.2
-- **🎨 Novo Layout 100% Próprio Gamer Bunker BR (Rosa Choque & Azul):** menu **`F10`** totalmente redesenhado em **janela centralizada com abas horizontais no topo**, botões compactos *Reiniciar/Sair* no canto superior direito, painel de detalhes em vidro azul, emblema **`GB`** e zero semelhança visual com outros projetos!
-- **🧭 Mod Menu `F4` posicionado à esquerda (`Left`):** agora você escolhe carros, skins e mods vendo o personagem e o veículo livres bem no centro da tela!
-- **⬇️ Auto-Update 1-Clique:** quem está na `v5.0` ou `v5.1` atualiza para a `v5.2` direto pelo botão **`Verificar Atualização`** / **`⬇ Atualizar`** preservando saves, configurações e cache!
+## ✨ O que mudou na v5.3
+- **🎵 Rádio Spotify / Música integrada no `F4` e no Celular do Jason Wi-Fi (Windows & Linux):**
+  - Controle **Play/Pause**, **Próxima**, **Anterior**, **Volume +/-**, veja o **nome da música tocando agora** e ative **Auto-Silenciar a Rádio Original do Carro** no GTA VI para ouvir sua playlist do **Spotify App, Spotify Web ou YouTube Music** sem misturar as músicas e com **0% de perda de FPS**!
+- **🎨 Layout 100% Próprio Gamer Bunker BR (Rosa Choque & Azul):** menu **`F10`** em janela centralizada com abas horizontais no topo + **Mod Menu `F4` à esquerda (`Left`)** para ver personagem e carro livres no centro!
+- **⬇️ Auto-Update 1-Clique:** quem já está na `v5.0`, `v5.1` ou `v5.2` atualiza para a `v5.3` direto no launcher (**`Verificar Atualização`** / **`⬇ Atualizar`**) preservando 100% dos saves, configurações e cache!
 - **🚀 Motor Gamer Bunker BR v5.0 (Base 1.20.0 + Todos os nossos Patches Exclusivos):**
   - **Anti-Freeze 30s:** correção do travamento da lista de memória que congelava a imagem e fechava o jogo 30s depois.
   - **Chuva de volta no mapa livre** (sem perder desempenho com a névoa adiantada).
@@ -49,14 +50,14 @@
 
 ---
 
-## 📥 Download (v5.2)
+## 📥 Download (v5.3)
 
 Baixe na aba **[Releases](../../releases/latest)** *(a partir da v5.0, o próprio launcher atualiza com 1 clique!)*:
 
 | Sistema | Arquivo |
 | :--- | :--- |
-| **Windows 10 / 11 (64-bit)** | `Gamer-Bunker-BR-Windows-v5.2.zip` |
-| **Linux (Arch, CachyOS, Ubuntu, Mint, Fedora, SteamOS)** | `Gamer-Bunker-BR-Linux-v5.2.tar.xz` |
+| **Windows 10 / 11 (64-bit)** | `Gamer-Bunker-BR-Windows-v5.3.zip` |
+| **Linux (Arch, CachyOS, Ubuntu, Mint, Fedora, SteamOS)** | `Gamer-Bunker-BR-Linux-v5.3.tar.xz` |
 
 ---
 
@@ -64,7 +65,7 @@ Baixe na aba **[Releases](../../releases/latest)** *(a partir da v5.0, o própri
 
 ![Guia Windows](assets/guia-windows.svg)
 
-1. Baixe e extraia **`Gamer-Bunker-BR-Windows-v5.2.zip`** em uma pasta simples (ex.: `C:\GamerBunkerBR\`).
+1. Baixe e extraia **`Gamer-Bunker-BR-Windows-v5.3.zip`** em uma pasta simples (ex.: `C:\GamerBunkerBR\`).
 2. Dê dois cliques em **`GamerBunkerBR-Windows.bat`**. *(Na 1ª vez, clique em **`Corrigir Anti-Crash Windows`** e reinicie o PC uma vez.)*
 3. Clique em **`Procurar...`**, selecione a pasta **`Game`** do seu GTA VI (`game_scarlett_master.exe`), escolha o perfil (**`PRO`**, **`30+ BRUTO`** ou **`REALISMO`**) e clique em **`JOGAR`**.
 4. **Mod Menu no Jogo:** aperte **`F4`** para o **MOD GAMER BUNKER BR** (Limpar Polícia Total, 2.714 personagens sem loop, Fiat Uno, garagem 325 e cheats)!
@@ -76,10 +77,10 @@ Baixe na aba **[Releases](../../releases/latest)** *(a partir da v5.0, o própri
 
 ![Guia Linux](assets/guia-linux.svg)
 
-1. Baixe **`Gamer-Bunker-BR-Linux-v5.2.tar.xz`** e execute no terminal:
+1. Baixe **`Gamer-Bunker-BR-Linux-v5.3.tar.xz`** e execute no terminal:
 ```bash
-tar -xf Gamer-Bunker-BR-Linux-v5.2.tar.xz
-cd Gamer-Bunker-BR-Linux-v5.2
+tar -xf Gamer-Bunker-BR-Linux-v5.3.tar.xz
+cd Gamer-Bunker-BR-Linux-v5.3
 chmod +x instalar-linux.sh && ./instalar-linux.sh
 ```
 2. Informe o caminho da pasta **`Game`** do seu GTA VI.

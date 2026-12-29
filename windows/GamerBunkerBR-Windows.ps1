@@ -8,7 +8,7 @@ $SettingsFile = Join-Path $Root "data\7952987A\settings.ini"
 $TcFile = Join-Path $Root "tc_o2a.txt"
 $CfgFile = Join-Path $Root "gamer_bunker_win.json"
 $QrFile = Join-Path $Root "youtube-qr.png"
-$AppVersion = "v5.2"
+$AppVersion = "v5.3"
 $GitHubApiUrl = "https://api.github.com/repos/sambox433/gamer-bunker-br-gta6-port/releases/latest"
 $YouTubeUrl = "https://www.youtube.com/@GAMER-BUNKER-BR"
 
@@ -136,7 +136,7 @@ function Apply-Profile($key) {
 }
 
 $form = New-Object System.Windows.Forms.Form
-$form.Text = "Gamer Bunker BR v5.2 - GTA VI (F10 Janela Central Rosa Choque & Azul + Mod Menu F4 + Auto-Update)"
+$form.Text = "Gamer Bunker BR v5.3 - GTA VI (Radio Spotify F4 + F10 Janela Central + Auto-Update)"
 $form.Size = New-Object System.Drawing.Size(720, 565)
 $form.StartPosition = "CenterScreen"
 $form.BackColor = [System.Drawing.Color]::FromArgb(14, 18, 30)
@@ -145,14 +145,14 @@ $form.FormBorderStyle = "FixedSingle"
 $form.MaximizeBox = $false
 
 $lblTitle = New-Object System.Windows.Forms.Label
-$lblTitle.Text = "GAMER BUNKER BR v5.2"
+$lblTitle.Text = "GAMER BUNKER BR v5.3"
 $lblTitle.Font = New-Object System.Drawing.Font("Segoe UI", 20, [System.Drawing.FontStyle]::Bold)
 $lblTitle.Location = New-Object System.Drawing.Point(20, 14)
 $lblTitle.AutoSize = $true
 $form.Controls.Add($lblTitle)
 
 $lblSub = New-Object System.Windows.Forms.Label
-$lblSub.Text = "F10 JANELA CENTRAL C/ ABAS NO TOPO (ROSA & AZUL)  |  MOD MENU F4 A ESQUERDA  |  AUTO-UPDATE"
+$lblSub.Text = "RADIO SPOTIFY NO F4  |  F10 JANELA CENTRAL (ROSA & AZUL)  |  2.714 SKINS SEM LOOP"
 $lblSub.Font = New-Object System.Drawing.Font("Segoe UI", 8.5, [System.Drawing.FontStyle]::Bold)
 $lblSub.ForeColor = [System.Drawing.Color]::FromArgb(0, 229, 255)
 $lblSub.Location = New-Object System.Drawing.Point(22, 54)
@@ -274,7 +274,7 @@ try {
 $tdrStatus = if ($tdrVal -ge 8) { "Anti-Crash GPU (TdrDelay ${tdrVal}s): ATIVO" } else { "Anti-Crash GPU (TdrDelay ${tdrVal}s padrao): clique em 'Corrigir Anti-Crash' abaixo!" }
 
 $lblInfo = New-Object System.Windows.Forms.Label
-$lblInfo.Text = "v5.2: F10 redesenhado em janela centralizada com abas no topo (100% Gamer Bunker BR) + Mod Menu F4 a esquerda!`n2.714 Skins Sem Loop + Limpar Policia Total (Heat) + Fiat Uno + 325 Veiculos (F7 livre!) + Auto-Update.`n$tdrStatus"
+$lblInfo.Text = "v5.3: Novo controle Radio Spotify / Musica direto no F4 (Play/Pause/Proxima/Vol + Auto-Mutar radio do carro)!`nF10 Janela Central Rosa & Azul + 2.714 Skins Sem Loop + Limpar Policia Total + Fiat Uno + Auto-Update.`n$tdrStatus"
 $lblInfo.ForeColor = if ($tdrVal -ge 8) { [System.Drawing.Color]::FromArgb(140, 240, 185) } else { [System.Drawing.Color]::FromArgb(255, 213, 79) }
 $lblInfo.Location = New-Object System.Drawing.Point(22, 282)
 $lblInfo.Size = New-Object System.Drawing.Size(665, 65)
@@ -415,12 +415,12 @@ $btnAbout.FlatStyle = "Flat"
 $btnAbout.Location = New-Object System.Drawing.Point(618, 400)
 $btnAbout.Size = New-Object System.Drawing.Size(69, 38)
 $btnAbout.Add_Click({
-    [System.Windows.Forms.MessageBox]::Show("Gamer Bunker BR v5.2 (Motor proprio compilado em Rust/HLSL, GPL-3.0)`nCanal Oficial: https://www.youtube.com/@GAMER-BUNKER-BR`nMod Menu F4: MOD GAMER BUNKER BR (base ViceHook/ViceMenu v0.37.0, MIT)`n`nBase de motor: Acontese AMD Legacy 1.20.0 (Equipe Acontese) / LarpCity`nCodigo-fonte original: https://git.gtahub.st/baianoleek2/acontese-amd-legacy`nDiscord da base: https://discord.gg/nJYdTDy462`nPatch completo e licencas em patches/, PROVENANCE.md e LICENSE.", "Sobre - Gamer Bunker BR v5.2")
+    [System.Windows.Forms.MessageBox]::Show("Gamer Bunker BR v5.3 (Motor proprio compilado em Rust/HLSL, GPL-3.0)`nCanal Oficial: https://www.youtube.com/@GAMER-BUNKER-BR`nMod Menu F4: MOD GAMER BUNKER BR + Radio Spotify (base ViceHook/ViceMenu v0.37.0, MIT)`n`nBase de motor: Acontese AMD Legacy 1.20.0 (Equipe Acontese) / LarpCity`nCodigo-fonte original: https://git.gtahub.st/baianoleek2/acontese-amd-legacy`nDiscord da base: https://discord.gg/nJYdTDy462`nPatch completo e licencas em patches/, PROVENANCE.md e LICENSE.", "Sobre - Gamer Bunker BR v5.3")
 })
 $form.Controls.Add($btnAbout)
 
 $btnPlay = New-Object System.Windows.Forms.Button
-$btnPlay.Text = "JOGAR GTA VI  -  GAMER BUNKER BR v5.2"
+$btnPlay.Text = "JOGAR GTA VI  -  GAMER BUNKER BR v5.3"
 $btnPlay.Font = New-Object System.Drawing.Font("Segoe UI", 13, [System.Drawing.FontStyle]::Bold)
 $btnPlay.BackColor = [System.Drawing.Color]::FromArgb(255, 46, 136)
 $btnPlay.ForeColor = [System.Drawing.Color]::White
@@ -468,7 +468,37 @@ $btnPlay.Add_Click({
     [System.Environment]::SetEnvironmentVariable("LARP_NO_MODS", "0", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_GBBR_COLOR", "1", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_PANEL_COLOR", "gamerbunker", "Process")
-    [System.Environment]::SetEnvironmentVariable("GBBR_VERSION", "v5.2", "Process")
+    [System.Environment]::SetEnvironmentVariable("GBBR_VERSION", "v5.3", "Process")
+    # Inicia ponte leve de controle Spotify/Midia (0% CPU, fecha automaticamente quando larp.exe sair!)
+    $spCmdFile = Join-Path $EngineDir "mods\scripts\01_gamer_bunker_br\spotify_cmd.txt"
+    $spBridgeCode = @"
+Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class GbbrMedia { [DllImport("user32.dll")] public static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra); public static void Tap(byte vk){ keybd_event(vk,0,0,UIntPtr.Zero); keybd_event(vk,0,2,UIntPtr.Zero); } }'
+`$f = '$spCmdFile'
+`$last = ''
+if (Test-Path `$f) { `$last = (Get-Content `$f -Raw -ErrorAction SilentlyContinue) }
+while (`$true) {
+    Start-Sleep -Milliseconds 180
+    if (-not (Get-Process -Name larp -ErrorAction SilentlyContinue)) { break }
+    if (Test-Path `$f) {
+        `$raw = (Get-Content `$f -Raw -ErrorAction SilentlyContinue)
+        if (`$raw -and `$raw -ne `$last) {
+            `$last = `$raw
+            `$cmd = (`$raw.Trim().Split('|')[0]).ToLower()
+            switch (`$cmd) {
+                'playpause' { [GbbrMedia]::Tap(0xB3) }
+                'next'      { [GbbrMedia]::Tap(0xB0) }
+                'prev'      { [GbbrMedia]::Tap(0xB1) }
+                'vol_up'    { [GbbrMedia]::Tap(0xAF); [GbbrMedia]::Tap(0xAF) }
+                'vol_down'  { [GbbrMedia]::Tap(0xAE); [GbbrMedia]::Tap(0xAE) }
+                'open_web'  { Start-Process 'https://open.spotify.com' }
+            }
+        }
+    }
+}
+"@
+    try {
+        Start-Process powershell -WindowStyle Hidden -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", $spBridgeCode) | Out-Null
+    } catch {}
     [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT", "0.8", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_ONCE", "1", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_MOST", "1.2", "Process")

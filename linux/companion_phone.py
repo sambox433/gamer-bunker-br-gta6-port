@@ -60,10 +60,10 @@ def fetch_goal_async():
         return dict(GOAL_CACHE)
 
 PORT = int(os.environ.get("BUNKER_PHONE_PORT", "8087"))
-BASE_DIR = Path.home() / ".local/share/BunkerBRLauncher")
+BASE_DIR = Path("/home/sambox/.local/share/BunkerBRLauncher")
 PHOTOS_DIR = BASE_DIR / "photos"
 QR_IMG_PATH = BASE_DIR / "companion-qr.png"
-CFG_DIR = Path.home() / ".local/share/AconteseAMDLegacy/app/AconteseAMDLegacy")
+CFG_DIR = Path("/home/sambox/.local/share/AconteseAMDLegacy/app/AconteseAMDLegacy")
 SKIP_FILE = CFG_DIR / "skip.txt"
 VISUAL_FILE = CFG_DIR / "visual_1c.txt"
 STATE_FILE = BASE_DIR / "state.json"
@@ -323,7 +323,7 @@ def capture_phone_mirror(mode="right", dx=0, dy=0):
 
     env = os.environ.copy()
     env.setdefault("DISPLAY", ":0")
-    env.setdefault("XAUTHORITY", str(Path.home() / ".Xauthority"))
+    env.setdefault("XAUTHORITY", "/home/sambox/.Xauthority")
     cmd = [
         "ffmpeg", "-loglevel", "error", "-f", "x11grab",
         "-video_size", f"{cw}x{ch}",
@@ -365,7 +365,7 @@ def send_game_key(key_name):
         return False, "GTA VI nao esta aberto no momento"
     env = os.environ.copy()
     env.setdefault("DISPLAY", ":0")
-    env.setdefault("XAUTHORITY", str(Path.home() / ".Xauthority"))
+    env.setdefault("XAUTHORITY", "/home/sambox/.Xauthority")
     try:
         # Só ativa a janela se o GTA VI NÃO for já a janela ativa (evita piscada do X11/Vulkan!)
         cur = subprocess.run(
@@ -394,7 +394,7 @@ def take_snapmatic():
     out_path = PHOTOS_DIR / fname
     env = os.environ.copy()
     env.setdefault("DISPLAY", ":0")
-    env.setdefault("XAUTHORITY", str(Path.home() / ".Xauthority"))
+    env.setdefault("XAUTHORITY", "/home/sambox/.Xauthority")
 
     wid, _ = find_gta_window()
     if wid:
@@ -684,6 +684,17 @@ HTML_UI = r"""<!DOCTYPE html>
       <button class="app-btn" onclick="openTab('tweak')"><span class="app-ico">🎛️</span><span class="app-name">Otimizador</span></button>
       <button class="app-btn" onclick="openTab('msgs')"><span class="app-ico">💬</span><span class="app-name">Mensagens</span></button>
       <button class="app-btn" onclick="window.open('https://www.youtube.com/@GAMER-BUNKER-BR','_blank')"><span class="app-ico">📺</span><span class="app-name">YouTube BR</span></button>
+    </div>
+
+    <div class="card">
+      <h2>🎵 Rádio Spotify / Música</h2>
+      <div id="spNow" style="font-size:13px;color:#00e5ff;font-weight:700;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Conecte o Spotify no PC...</div>
+      <div class="action-row" style="grid-template-columns:repeat(5,1fr);gap:6px">
+        <button class="btn dark" style="margin:0;padding:10px 4px;font-size:14px" onclick="spCmd('prev')">⏮</button>
+        <button class="btn" style="margin:0;padding:10px 4px;font-size:14px;grid-column:span 2" onclick="spCmd('playpause')">▶ / ⏸</button>
+        <button class="btn dark" style="margin:0;padding:10px 4px;font-size:14px" onclick="spCmd('next')">⏭</button>
+        <button class="btn cyan" style="margin:0;padding:10px 4px;font-size:12px" onclick="spCmd('open_web')">🌐</button>
+      </div>
     </div>
 
     <div class="card">
@@ -1004,8 +1015,26 @@ async function setTree(dist) {
   refresh();
 }
 
+async function spCmd(cmd) {
+  const r = await api('/api/spotify', { cmd });
+  if (r && r.label) document.getElementById('spNow').textContent = '♫ ' + r.label;
+  if (r && r.msg) toast(r.msg);
+}
+
+async function refreshSpotify() {
+  try {
+    const r = await api('/api/spotify');
+    if (r && r.label) {
+      const ico = r.status === 'Playing' ? '▶ ' : (r.status === 'Paused' ? '⏸ ' : '🎵 ');
+      document.getElementById('spNow').textContent = ico + r.label;
+    }
+  } catch (e) {}
+}
+
 refresh();
+refreshSpotify();
 setInterval(refresh, 1500);
+setInterval(refreshSpotify, 3000);
 </script>
 </body>
 </html>
@@ -1036,6 +1065,13 @@ class CompanionHandler(http.server.BaseHTTPRequestHandler):
             self.wfile.write(raw)
         elif parsed.path == "/api/status":
             self._send_json(get_telemetry())
+        elif parsed.path == "/api/spotify":
+            try:
+                import spotify_bridge
+                st, lbl = spotify_bridge.get_now_playing()
+                self._send_json({"ok": True, "status": st, "label": lbl})
+            except Exception as e:
+                self._send_json({"ok": False, "status": "OFF", "label": str(e)})
         elif parsed.path == "/api/photos":
             self._send_json({"photos": list_photos()})
         elif parsed.path == "/api/phone_mirror":
@@ -1083,6 +1119,15 @@ class CompanionHandler(http.server.BaseHTTPRequestHandler):
         elif self.path == "/api/snap":
             ok, msg = take_snapmatic()
             self._send_json({"ok": ok, "msg": msg})
+        elif self.path == "/api/spotify":
+            try:
+                import spotify_bridge
+                cmd = str(data.get("cmd", "playpause"))
+                ok, raw = spotify_bridge.execute_media_cmd(cmd)
+                st, lbl = (raw.split("|", 1) + [""])[:2] if "|" in raw else ("OK", raw)
+                self._send_json({"ok": ok, "status": st, "label": lbl, "msg": lbl})
+            except Exception as e:
+                self._send_json({"ok": False, "msg": str(e)})
         elif self.path == "/api/ingame_msg":
             sender = str(data.get("sender", "GTA VI")).strip()[:40] or "GTA VI"
             text = str(data.get("text", "")).strip()[:280]
@@ -1117,7 +1162,7 @@ class ThreadedHTTPServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
 def seed_gallery():
     PHOTOS_DIR.mkdir(parents=True, exist_ok=True)
     if not any(PHOTOS_DIR.iterdir()):
-        src = Path.home() / "Downloads/Gamer-Bunker-BR-Release/github-repo/assets")
+        src = Path("/home/sambox/Downloads/Gamer-Bunker-BR-Release/github-repo/assets")
         for fn in ("screenshot-1.png", "screenshot-2.png"):
             p = src / fn
             if p.exists():

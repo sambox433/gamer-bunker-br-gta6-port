@@ -504,9 +504,56 @@ vh.every(2000, function()
   end
 end)
 
+-- ===== RADIO SPOTIFY / MUSICA (CONTROLE DIRETO NO F4 + AUTO-MUTE DA RADIO DO CARRO!) =====
+local spotify_auto_mute = true
+local spotify_seq = 0
+
+local function silenciar_radio_carro(mudo)
+  local me = vh.native("PLAYER::PLAYER_PED_ID")
+  if not me then return end
+  local ok_v, car = pcall(vh.native, "PED::GET_VEHICLE_PED_IS_USING", me, false)
+  if ok_v and car then
+    -- VI_SET_ENTITY_RADIO_VOLUME (0x3ABE57D595F9AD3F, "efb" -> "b")
+    pcall(vh.native, 0x3ABE57D595F9AD3F, car, mudo and 0.0 or 1.0, true)
+  end
+  pcall(vh.native, 0x3ABE57D595F9AD3F, me, mudo and 0.0 or 1.0, true)
+end
+
+local function ler_musica_spotify()
+  local ok, raw = pcall(vh.read_file, "spotify_now.txt")
+  if not ok or not raw or raw == "" then
+    return nil, nil
+  end
+  raw = string.gsub(raw, "[\r\n]+", "")
+  local st, label = string.match(raw, "^([^|]+)|(.+)$")
+  return st, label
+end
+
+local function enviar_cmd_spotify(cmd, aviso)
+  spotify_seq = spotify_seq + 1
+  local ok_w = pcall(vh.write_file, "spotify_cmd.txt", cmd .. "|" .. tostring(spotify_seq) .. "|" .. tostring(vh.ticks()))
+  if not ok_w then
+    vh.notify("Nao foi possivel enviar comando Spotify.")
+    return
+  end
+  if spotify_auto_mute and (cmd == "playpause" or cmd == "next" or cmd == "prev") then
+    silenciar_radio_carro(true)
+  end
+  if aviso then vh.notify(aviso) end
+  if cmd == "playpause" or cmd == "next" or cmd == "prev" then
+    vh.after(450, function()
+      local st, label = ler_musica_spotify()
+      if label and st and st ~= "OFF" then
+        vh.notify("Spotify (" .. st .. "): " .. label)
+      end
+    end)
+  end
+end
+
 -- ===== MONTAGEM DO MENU MOD GAMER BUNKER BR =====
 local root = vh.page("MOD GAMER BUNKER BR")
 local p_policia = vh.page("Policia & Nivel de Procurado")
+local p_spotify = vh.page("Radio Spotify / Musica")
 local p_uno = vh.page("Fiat Uno c/ Escada")
 local p_garagem = vh.page("Garagem Organizada (325)")
 local p_ped = vh.page("Personagem Fixo (SEM LOOP!)")
@@ -517,6 +564,7 @@ root:info("MENU DOS MODS  •  F4 abre/volta  •  Zero perda de FPS")
 root:action("LIMPAR POLICIA AGORA (Estrelas + Heat Total)", function()
   limpar_procurado_total(false)
 end)
+root:link("Radio Spotify / Musica (Tocar no Jogo)", p_spotify)
 root:link("Policia & Nivel de Procurado (0 a 5 Estrelas)", p_policia)
 root:link("Personagem Fixo — TODOS 2.714 (SEM LOOP!)", p_ped)
 root:link("Fiat Uno de Firma c/ Escada", p_uno)
@@ -525,6 +573,47 @@ root:link("Roupas & Visual do Personagem", p_roupas)
 root:link("Ferramentas do Veiculo Atual", p_tools)
 root:action("Cheats Extras (Deus, Armas, Policia, Clima, Teleporte...)", function()
   vh.back()
+end)
+
+-- Submenu: Radio Spotify / Musica
+p_spotify:info("Funciona c/ Spotify App, Spotify Web e YouTube Music!")
+p_spotify:action("Tocar / Pausar Spotify", function()
+  enviar_cmd_spotify("playpause", "Spotify: Tocar / Pausar")
+end)
+p_spotify:action("Proxima Musica (>>)", function()
+  enviar_cmd_spotify("next", "Spotify: Proxima musica >>")
+end)
+p_spotify:action("Musica Anterior (<<)", function()
+  enviar_cmd_spotify("prev", "Spotify: Musica anterior <<")
+end)
+p_spotify:action("Volume Spotify +10%", function()
+  enviar_cmd_spotify("vol_up", "Spotify: Volume +10%")
+end)
+p_spotify:action("Volume Spotify -10%", function()
+  enviar_cmd_spotify("vol_down", "Spotify: Volume -10%")
+end)
+p_spotify:action("Ver Musica Tocando Agora", function()
+  local st, label = ler_musica_spotify()
+  if label and st ~= "OFF" then
+    vh.notify("Tocando (" .. tostring(st) .. "): " .. label)
+  else
+    vh.notify("Abra o Spotify (App ou open.spotify.com) no PC para ouvir!")
+  end
+end)
+p_spotify:toggle("Auto-Silenciar Radio do Carro ao Usar Spotify", spotify_auto_mute, function(on)
+  spotify_auto_mute = on
+  vh.notify(on and "Radio do carro sera silenciada ao usar Spotify!" or "Auto-silenciar radio do carro desativado.")
+end)
+p_spotify:action("Silenciar Radio Original do Carro Agora", function()
+  silenciar_radio_carro(true)
+  vh.notify("Radio original do carro silenciada!")
+end)
+p_spotify:action("Restaurar Radio Original do Carro", function()
+  silenciar_radio_carro(false)
+  vh.notify("Radio original do carro restaurada!")
+end)
+p_spotify:action("Abrir Spotify Web no Navegador", function()
+  enviar_cmd_spotify("open_web", "Abrindo open.spotify.com no navegador...")
 end)
 
 -- Submenu: Policia & Nivel de Procurado
