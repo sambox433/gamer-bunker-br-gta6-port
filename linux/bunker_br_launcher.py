@@ -49,16 +49,17 @@ PROFILES = {
         "rcas": "0.32",
         "frame_generation": "off",
         "frame_generator": "mvfg",
-        "exposure": 0.40,
+        "exposure": 0.50,
         "small_cull": "1",
         "object_detail": "0.75",
         "grass_lod": "0.5",
         "traffic": "0.25",
         "crowd": "0.25",
-        "tex_upgrades": "32",
+        "tex_upgrades": "40",
         "tex_dist_close": False,
         "tc": {
-            "dir_shadow_distance_multiplier": "0.28",
+            "dir_shadow_num_cascades": "2",
+            "dir_shadow_distance_multiplier": "0.55",
             "reflection_probe_view_distance": "0.35",
             "reflection_range": ("15", "40"),
             "lod_mult_hd": "0.75",
@@ -84,16 +85,17 @@ PROFILES = {
         "rcas": "0.32",
         "frame_generation": "off",
         "frame_generator": "mvfg",
-        "exposure": 0.40,
+        "exposure": 0.50,
         "small_cull": "1",
         "object_detail": "0.5",
         "grass_lod": "0.25",
         "traffic": "0.20",
         "crowd": "0.20",
-        "tex_upgrades": "32",
+        "tex_upgrades": "40",
         "tex_dist_close": False,
         "tc": {
-            "dir_shadow_distance_multiplier": "0.22",
+            "dir_shadow_num_cascades": "1",
+            "dir_shadow_distance_multiplier": "0.24",
             "reflection_probe_view_distance": "0.35",
             "reflection_range": ("15", "40"),
             "lod_mult_hd": "0.70",
@@ -119,16 +121,17 @@ PROFILES = {
         "rcas": "0.30",
         "frame_generation": "off",
         "frame_generator": "mvfg",
-        "exposure": 0.40,
+        "exposure": 0.50,
         "small_cull": "1",
         "object_detail": "0.75",
         "grass_lod": "0.5",
         "traffic": "0.30",
         "crowd": "0.30",
-        "tex_upgrades": "32",
+        "tex_upgrades": "40",
         "tex_dist_close": False,
         "tc": {
-            "dir_shadow_distance_multiplier": "0.32",
+            "dir_shadow_num_cascades": "2",
+            "dir_shadow_distance_multiplier": "0.65",
             "reflection_probe_view_distance": "0.35",
             "reflection_range": ("15", "40"),
             "lod_mult_hd": "0.80",
@@ -645,7 +648,7 @@ imposter_quality = low
 small_cull_threshold = {p['small_cull']}
 world_height_shadow_quality = 0
 lens_flares_screen_res_div_exponent = 2
-texture_upgrades_a_frame = {p.get('tex_upgrades', '24')}
+texture_upgrades_a_frame = {p.get('tex_upgrades', '40')}
 texture_distance_distant = 1
 texture_distance_far_1 = 1
 texture_distance_far_2 = 2
@@ -669,9 +672,10 @@ style = new
     MENU_STYLE_PATH.write_text(menu_text, encoding="utf-8")
 
     tc = p["tc"]
+    cascades = tc.get("dir_shadow_num_cascades", "2")
     r_start, r_end = tc.get("reflection_range", ("15", "40"))
     # Sem cortes em SLOD1..4 / terrain / batch_slod: o horizonte da cidade fica 100% carregado ao dirigir rapido!
-    tc_text = f"""dir_shadow_num_cascades 1
+    tc_text = f"""dir_shadow_num_cascades {cascades}
 dir_shadow_distance_multiplier {tc['dir_shadow_distance_multiplier']}
 dir_shadow_use_low_resolution 1
 light_shadow_highest_drawable_lod 2
@@ -695,13 +699,13 @@ hair_quality 1
     TC_PATH.write_text(tc_text, encoding="utf-8")
 
     VISUAL_PATH.write_text(
-        "cascadeshadows.maxCascades 1\n"
-        "screenshadownear.numsamplesmin 4\n"
-        "screenshadownear.numsamplesmax 4\n"
-        "screenshadowfar.numsamplesmin 4\n"
-        "screenshadowfar.numsamplesmax 4\n"
-        "worldheightshadow.numsamplesmax 2\n"
-        "imposter.trees.verticalsplit.maxdistance 44\n"
+        f"cascadeshadows.maxCascades {cascades}\n"
+        "screenshadownear.numsamplesmin 8\n"
+        "screenshadownear.numsamplesmax 8\n"
+        "screenshadowfar.numsamplesmin 8\n"
+        "screenshadowfar.numsamplesmax 8\n"
+        "worldheightshadow.numsamplesmax 4\n"
+        "imposter.trees.verticalsplit.maxdistance 56\n"
         "misc.fog.precision 0.25\n"
         "misc.fog.precision_low 0.15\n",
         encoding="utf-8",
@@ -721,7 +725,7 @@ hair_quality 1
         "LARP_AMBIENT_AHEAD",
     }
     overrides = {
-        "LARP_CAPTION_NAME": "Gamer Bunker BR v4.6 — Grand Theft Auto VI",
+        "LARP_CAPTION_NAME": "Gamer Bunker BR v4.7 — Grand Theft Auto VI",
         "LARP_TRAFFIC_DENSITY": p["traffic"],
         "LARP_CROWD_DENSITY": p["crowd"],
         "LARP_MIP_BIAS": "auto",
@@ -736,7 +740,7 @@ hair_quality 1
         "LARP_GCN_FLOAT": "1",
         "LARP_RT_SKIP_DEAD": "6",
         "LARP_FOG_NEUTRAL": "0",
-        "LARP_PHASE_RATE": "24:0;25:0;26:0;44:0;40:0",
+        "LARP_PHASE_RATE": "24:0;25:0;26:0;44:0;40:0" if cascades == "1" else "24:2;25:0;26:0;44:0;40:0",
         "LARP_ASYNC_PASS": "35",
         "LARP_WAIT_SPIN_US": "0",
         "LARP_KEPT_MIPS_MB": "256",
@@ -865,7 +869,7 @@ def launch_game(state, close_callback=None, force_reset=False):
         w_logs = _to_wine_path(logs_dir)
         formas_file = _ensure_formas_file(cache_dir)
 
-        # Base Proton / umu / RADV 26.3.3 ajustado + Gamer Bunker Engine v4.6 (Series S + Early Fog proprio!)
+        # Base Proton / umu / RADV 26.3.3 ajustado + Gamer Bunker Engine v4.7 (Series S + Early Fog + Mod Menu F4!)
         env.update({
             "GAMEID": "umu-default",
             "UMU_FOLDERS_PATH": str(umu_root),
@@ -905,7 +909,7 @@ def launch_game(state, close_callback=None, force_reset=False):
             "LARP_FG_HUDLESS": "1",
             "LARP_SKIP_INTRO": "1",
             "LARP_SKIP_BINK": "0",
-            "LARP_NO_MODS": "1",
+            "LARP_NO_MODS": "0",
             "LARP_TRAINER": "0",
         })
         icd = umu_root / "driver" / "icd.json"
@@ -935,7 +939,7 @@ def launch_game(state, close_callback=None, force_reset=False):
         env["VKD3D_CONFIG"] = vkcfg
 
         log_fp = open(LOG_PATH, "w", encoding="utf-8")
-        log_fp.write("Gamer Bunker Engine v4.6 (Series S + Direct umu + RADV 26.3.3 + LARP_GCN_FLOAT=1 + Anti-Firefly)\n")
+        log_fp.write("Gamer Bunker Engine v4.7 (Series S + Direct umu + RADV 26.3.3 + LARP_GBBR_COLOR=1 + Mod Menu F4)\n")
         log_fp.flush()
 
         subprocess.Popen(
@@ -1234,7 +1238,7 @@ class GamerBunkerApp:
     def _build_ui(self):
         self._apply_css()
         self.win = gtk.gtk_window_new(0)
-        gtk.gtk_window_set_title(self.win, _b("Gamer Bunker BR v4.6 — Grand Theft Auto VI"))
+        gtk.gtk_window_set_title(self.win, _b("Gamer Bunker BR v2.5 — Grand Theft Auto VI"))
         gtk.gtk_window_set_default_size(self.win, 820, 490)
         gtk.gtk_window_set_position(self.win, 1)
         gtk.gtk_window_set_resizable(self.win, 0)
@@ -1248,7 +1252,7 @@ class GamerBunkerApp:
 
         header = gtk.gtk_box_new(0, 12)
         h_left = gtk.gtk_box_new(1, 3)
-        lbl_title = gtk.gtk_label_new(_b("GAMER BUNKER BR v4.6"))
+        lbl_title = gtk.gtk_label_new(_b("GAMER BUNKER BR v2.5"))
         add_class(lbl_title, "brand-title")
         gtk.gtk_label_set_xalign(lbl_title, 0.0)
         lbl_sub = gtk.gtk_label_new(_b("LITE ENGINE LAUNCHER  •  MOTOR 0.5.0 + NOITE CORRIGIDA + +12% FPS"))
@@ -1471,7 +1475,7 @@ class GamerBunkerApp:
             subprocess.Popen(["xdg-open", str(prov)])
         gtk.gtk_label_set_text(
             self.lbl_status,
-            _b("Gamer Bunker BR v4.6 (GPL-3.0) • Base modificada: Acontese AMD Legacy (Equipe Acontese) — git.gtahub.st/baianoleek2/acontese-amd-legacy"),
+            _b("Gamer Bunker BR v2.5 (GPL-3.0) • Base modificada: Acontese AMD Legacy (Equipe Acontese) — git.gtahub.st/baianoleek2/acontese-amd-legacy"),
         )
 
     def _on_play(self):

@@ -294,10 +294,17 @@ index b236299..a6ad109 100644
  pub mod waitmap;
  #[cfg(feature = "aftermath")]
 diff --git a/engine/crates/larp-gpu/src/sharpen.rs b/engine/crates/larp-gpu/src/sharpen.rs
-index 20fbd53..f2021cb 100644
+index 20fbd53..a5e468a 100644
 --- a/engine/crates/larp-gpu/src/sharpen.rs
 +++ b/engine/crates/larp-gpu/src/sharpen.rs
-@@ -185,9 +185,15 @@ cbuffer Params : register(b0) {
+@@ -179,15 +179,21 @@ cbuffer Params : register(b0) {
+     uint g_width;
+     uint g_height;
+     float g_strength;
+-    uint g_pad;
++    uint g_color;
+ };
+ 
  Texture2D<float4> g_src : register(t0);
  RWTexture2D<float4> g_dst : register(u0);
  
@@ -352,11 +359,25 @@ index 20fbd53..f2021cb 100644
      float3 b = bt.rgb, d = dt.rgb, e = et.rgb, f = ft.rgb, h = ht.rgb;
      float max_lin = max(max(max(bt.w, dt.w), max(ft.w, ht.w)), et.w);
      float s = saturate(g_strength);
-@@ -298,7 +334,10 @@ void main(uint3 tid : SV_DispatchThreadID) {
+@@ -298,7 +334,24 @@ void main(uint3 tid : SV_DispatchThreadID) {
      float3 outRGB = (lobe * (b + d + f + h) + e) * rcp(4.0 * lobe + 1.0);
  #endif
  
 -    g_dst[pos] = float4(from_work(outRGB, max_lin), g_src.Load(int3(pos, 0)).a);
++    // Gamer Bunker Engine: zero-cost adaptive vibrance + subtle filmic micro-contrast in
++    // perceptual Reinhard work space [0, 1) (preserves HDR highlights, night visibility & HUD).
++    if (g_color != 0u) {
++        outRGB = max(outRGB, 0.0);
++        float lum_w = dot(outRGB, float3(0.2126, 0.7152, 0.0722));
++        float sat_w = max3(outRGB) - min(outRGB.r, min(outRGB.g, outRGB.b));
++        float vib = 0.14 * (1.0 - saturate(sat_w * 2.0)) * smoothstep(0.03, 0.16, lum_w);
++        outRGB = max(lerp(float3(lum_w, lum_w, lum_w), outRGB, 1.0 + vib), 0.0);
++        float c_lum = max(dot(outRGB, float3(0.2126, 0.7152, 0.0722)), 1e-5);
++        float s_curve = c_lum * c_lum * (3.0 - 2.0 * c_lum);
++        float target_lum = lerp(c_lum, s_curve, 0.10);
++        outRGB = clamp(outRGB * (target_lum / c_lum), 0.0, 0.9995);
++    }
++
 +    float3 final_rgb = sanitize(from_work(outRGB, max_lin));
 +    float raw_a = raw_center.a;
 +    float final_a = (isnan(raw_a) || isinf(raw_a)) ? 1.0 : raw_a;
@@ -364,6 +385,29 @@ index 20fbd53..f2021cb 100644
  }
  "#;
  
+@@ -581,11 +634,21 @@ pub(crate) fn record_from(
+     // SAFETY: a live resource.
+     let desc = unsafe { output.GetDesc() };
+     let (width, height) = (desc.Width as u32, desc.Height);
++    let color_on: u32 = {
++        static ON: OnceLock<u32> = OnceLock::new();
++        *ON.get_or_init(|| {
++            let off = std::env::var("LARP_GBBR_COLOR")
++                .ok()
++                .map(|v| v.trim().to_ascii_lowercase())
++                .is_some_and(|v| v == "0" || v == "off" || v == "false");
++            u32::from(!off)
++        })
++    };
+     let params = Params {
+         width,
+         height,
+         strength,
+-        _pad: 0,
++        _pad: color_on,
+     };
+     let slot = pass.next.fetch_add(1, Relaxed) % (VIEWS / 2) * 2;
+     let cpu = |at: u32| D3D12_CPU_DESCRIPTOR_HANDLE {
 diff --git a/engine/crates/larp-gpu/src/sunkept.rs b/engine/crates/larp-gpu/src/sunkept.rs
 index c90a589..f9bb9b1 100644
 --- a/engine/crates/larp-gpu/src/sunkept.rs

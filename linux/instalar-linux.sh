@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -e
 echo "====================================================="
-echo "   GAMER BUNKER BR v4.6 - Instalador Linux (GTA VI)"
-echo "   Motor Proprio v4.6 (Rust/HLSL) + Streaming Turbo"
+echo "   GAMER BUNKER BR v4.7 - Instalador Linux (GTA VI)"
+echo "   Motor Proprio v4.7 + Mod Menu F4 (2.714 Skins Sem Loop)"
 echo "   YouTube: https://www.youtube.com/@GAMER-BUNKER-BR"
 echo "   LivePix: https://livepix.gg/gamerbunkerbr"
 echo "====================================================="
@@ -17,11 +17,12 @@ if [ ! -d "$GAME_PATH" ]; then
   exit 1
 fi
 
-echo "[1/4] Copiando Motor Proprio v4.6 (larp.exe), configuracoes e Celular do Jason..."
+echo "[1/4] Copiando Motor Proprio v4.7 (larp.exe), Mod Menu F4 e Celular do Jason..."
 mkdir -p "$APP_BASE/AconteseAMDLegacy" "$MOTOR_DIR" "$LAUNCHER_DIR" "$HOME/.local/share/applications"
 cp -a "$SCRIPT_DIR/engine_pack/"* "$APP_BASE/"
 cp -a "$SCRIPT_DIR/launcher/"* "$LAUNCHER_DIR/"
 ln -sf "$APP_BASE/AconteseAMDLegacy/engine/amd/larp.exe" "$MOTOR_DIR/larp.exe"
+ln -sfn "$APP_BASE/AconteseAMDLegacy/engine/amd/mods" "$MOTOR_DIR/mods"
 chmod +x "$APP_BASE/AconteseAMDLegacy-linux" "$LAUNCHER_DIR/bunker_br_launcher.py" "$LAUNCHER_DIR/companion_phone.py" "$LAUNCHER_DIR/show_phone_qr.py"
 
 echo "[2/4] Configurando caminhos portateis para seu usuario ($HOME)..."
@@ -36,7 +37,7 @@ cat > "$HOME/.local/share/applications/gamer-bunker-br.desktop" <<EOF
 [Desktop Entry]
 Type=Application
 Name=Gamer Bunker BR
-Comment=Gamer Bunker BR v4.6 — Motor Proprio Rust/HLSL + Lite Launcher GTA VI (@GAMER-BUNKER-BR)
+Comment=Gamer Bunker BR v4.7 — Motor Proprio Rust/HLSL + Mod Menu F4 + Lite Launcher GTA VI (@GAMER-BUNKER-BR)
 Exec=/usr/bin/python3 $LAUNCHER_DIR/bunker_br_launcher.py
 Path=$LAUNCHER_DIR
 Icon=$LAUNCHER_DIR/bunker-br-icon.svg
@@ -60,7 +61,7 @@ EOF
 cp "$HOME/.local/share/applications/celular-do-jason.desktop" "$DESKTOP_DIR/Celular do Jason (QR).desktop"
 chmod +x "$HOME/.local/share/applications/celular-do-jason.desktop" "$DESKTOP_DIR/Celular do Jason (QR).desktop"
 
-echo "[4/4] Aplicando perfil inicial Gamer Bunker BR v4.6..."
+echo "[4/4] Aplicando perfil inicial Gamer Bunker BR v4.7..."
 /usr/bin/python3 "$LAUNCHER_DIR/bunker_br_launcher.py" --apply || true
 echo ""
 echo "Instalacao concluida! Abra 'Gamer Bunker BR' e 'Celular do Jason (QR)' na Area de Trabalho."

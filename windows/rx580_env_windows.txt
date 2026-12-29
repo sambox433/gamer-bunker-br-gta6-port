@@ -1,7 +1,9 @@
-# Gamer Bunker BR v4.6 — Configuracao estavel Windows 10/11 (Motor Proprio v4.6 Rust/HLSL + Streaming Turbo 4x)
-# Base: Acontese AMD Legacy 0.5.0 + Patches Rust Gamer Bunker BR (Anti-NaN IEEE, Anti-Artefato Noturno, Far-Horizon Suave).
+# Gamer Bunker BR v4.7 — Configuracao estavel Windows 10/11 (Motor Proprio v4.7 + Mod Menu F4 + Streaming Turbo 4x)
+# Base: Acontese AMD Legacy 0.5.0 + Patches Rust Gamer Bunker BR (Vibrance, Anti-NaN IEEE, Anti-Artefato Noturno, Far-Horizon Suave).
 
-LARP_CAPTION_NAME=Gamer Bunker BR v4.6 — Grand Theft Auto VI
+LARP_CAPTION_NAME=Gamer Bunker BR v4.7 — Grand Theft Auto VI
+LARP_NO_MODS=0
+LARP_GBBR_COLOR=1
 
 # Forma dos shaders e malha (padrao estavel no Windows AMD Adrenalin)
 LARP_LEGACY_FORM=4
@@ -38,7 +40,7 @@ LARP_CARD_TIMES=0
 LARP_RT_SKIP_DEAD=6
 LARP_RT_NEUTRAL=2
 LARP_RT_EMPTY=1
-LARP_PHASE_RATE=24:0;25:0;26:0;44:0;40:0
+LARP_PHASE_RATE=24:2;25:0;26:0;44:0;40:0
 LARP_VISUAL_SETTINGS={launcher}\visual_1c.txt
 LARP_TIMECYCLE_OVERRIDES={launcher}\tc_o2a.txt
 LARP_SKIP_FILE={launcher}\skip.txt

@@ -24,29 +24,29 @@ if (Test-Path $CfgFile) {
 
 $Profiles = @{
     "pro" = @{
-        Name = "GAMER BUNKER PRO (Nitido + Streaming Turbo) - Recomendado"
-        Desc = "1920x1080 + DittoSR Performance Nitido (0.72) + DirectStorage 128 MB + Horizonte Completo (Zero Pop-in)"
+        Name = "GAMER BUNKER PRO (Nitido + Cores + 2 Cascatas) - Recomendado"
+        Desc = "1920x1080 + DittoSR Perf (0.72) + Vibrance 0ms + 2 Cascatas Solares + Mod Menu F4"
         Res = "1920x1080"; Upscaler = "dittosr"; Mode = "performance"; Sharp = "off"; Rcas = "0.32"; FG = "off"; FGType = "mvfg"
-        Obj = "0.75"; Grass = "0.5"; SmallCull = "1"; TexUp = "32"; Traffic = "0.25"; Crowd = "0.25"; Lod = "0.30"
-        DirShadow = "0.28"; ReflDist = "0.35"; ReflStart = "15"; ReflEnd = "40"
+        Obj = "0.75"; Grass = "0.5"; SmallCull = "1"; TexUp = "40"; Traffic = "0.25"; Crowd = "0.25"; Lod = "0.30"
+        Cascades = "2"; PhaseRate = "24:2;25:0;26:0;44:0;40:0"; DirShadow = "0.55"; ReflDist = "0.35"; ReflStart = "15"; ReflEnd = "40"
         LodHd = "0.75"; LodOrphan = "0.65"; LodLod = "0.55"; EnvHd = "0.50"; EnvLod = "0.55"
         Prop = "0.55"; GrassM = "0.30"; Veh = "0.85"; BatchLod = "0.55"; Tree = "0.55"
     }
     "bruto" = @{
         Name = "GAMER BUNKER 30+ BRUTO (Sem FG) - Maximo FPS Nativo"
-        Desc = "1664x936 + DittoSR Performance Nitido (0.72) + DirectStorage 128 MB + Horizonte Completo"
+        Desc = "1664x936 + DittoSR Perf (0.72) + DirectStorage 128 MB + 1 Cascata + Mod Menu F4"
         Res = "1664x936"; Upscaler = "dittosr"; Mode = "performance"; Sharp = "off"; Rcas = "0.32"; FG = "off"; FGType = "mvfg"
-        Obj = "0.5"; Grass = "0.25"; SmallCull = "1"; TexUp = "32"; Traffic = "0.20"; Crowd = "0.20"; Lod = "0.26"
-        DirShadow = "0.22"; ReflDist = "0.35"; ReflStart = "15"; ReflEnd = "40"
+        Obj = "0.5"; Grass = "0.25"; SmallCull = "1"; TexUp = "40"; Traffic = "0.20"; Crowd = "0.20"; Lod = "0.26"
+        Cascades = "1"; PhaseRate = "24:0;25:0;26:0;44:0;40:0"; DirShadow = "0.22"; ReflDist = "0.35"; ReflStart = "15"; ReflEnd = "40"
         LodHd = "0.70"; LodOrphan = "0.55"; LodLod = "0.48"; EnvHd = "0.45"; EnvLod = "0.48"
         Prop = "0.45"; GrassM = "0.25"; Veh = "0.75"; BatchLod = "0.48"; Tree = "0.48"
     }
     "realismo" = @{
         Name = "GAMER BUNKER REALISMO (1080p Balanced) - Visual Top"
-        Desc = "1920x1080 + DittoSR Balanced Nitido (1120x624) + DirectStorage 128 MB + Horizonte Completo"
+        Desc = "1920x1080 + DittoSR Balanced + Vibrance 0ms + 2 Cascatas Solares + Mod Menu F4"
         Res = "1920x1080"; Upscaler = "dittosr"; Mode = "balanced"; Sharp = "off"; Rcas = "0.30"; FG = "off"; FGType = "mvfg"
-        Obj = "0.75"; Grass = "0.5"; SmallCull = "1"; TexUp = "32"; Traffic = "0.30"; Crowd = "0.30"; Lod = "0.30"
-        DirShadow = "0.32"; ReflDist = "0.35"; ReflStart = "15"; ReflEnd = "40"
+        Obj = "0.75"; Grass = "0.5"; SmallCull = "1"; TexUp = "40"; Traffic = "0.30"; Crowd = "0.30"; Lod = "0.30"
+        Cascades = "2"; PhaseRate = "24:2;25:0;26:0;44:0;40:0"; DirShadow = "0.55"; ReflDist = "0.35"; ReflStart = "15"; ReflEnd = "40"
         LodHd = "0.80"; LodOrphan = "0.70"; LodLod = "0.60"; EnvHd = "0.55"; EnvLod = "0.60"
         Prop = "0.60"; GrassM = "0.35"; Veh = "0.90"; BatchLod = "0.60"; Tree = "0.60"
     }
@@ -109,7 +109,7 @@ function Apply-Profile($key) {
         Set-Content -Path $SettingsFile -Value $txt -Encoding UTF8
     }
     $tcLines = @(
-        "dir_shadow_num_cascades 1"
+        "dir_shadow_num_cascades $($p.Cascades)"
         "dir_shadow_distance_multiplier $($p.DirShadow)"
         "dir_shadow_use_low_resolution 1"
         "light_shadow_highest_drawable_lod 2"
@@ -134,7 +134,7 @@ function Apply-Profile($key) {
 }
 
 $form = New-Object System.Windows.Forms.Form
-$form.Text = "Gamer Bunker BR v4.6 - GTA VI (Motor Proprio v4.6 Windows 10/11 + Streaming Turbo + Zero Artefatos)"
+$form.Text = "Gamer Bunker BR v4.7 - GTA VI (Motor Proprio v4.7 + Mod Menu F4 + 2.714 Personagens Sem Loop)"
 $form.Size = New-Object System.Drawing.Size(720, 565)
 $form.StartPosition = "CenterScreen"
 $form.BackColor = [System.Drawing.Color]::FromArgb(14, 18, 30)
@@ -143,14 +143,14 @@ $form.FormBorderStyle = "FixedSingle"
 $form.MaximizeBox = $false
 
 $lblTitle = New-Object System.Windows.Forms.Label
-$lblTitle.Text = "GAMER BUNKER BR v4.6"
+$lblTitle.Text = "GAMER BUNKER BR v4.7"
 $lblTitle.Font = New-Object System.Drawing.Font("Segoe UI", 20, [System.Drawing.FontStyle]::Bold)
 $lblTitle.Location = New-Object System.Drawing.Point(20, 14)
 $lblTitle.AutoSize = $true
 $form.Controls.Add($lblTitle)
 
 $lblSub = New-Object System.Windows.Forms.Label
-$lblSub.Text = "MOTOR PROPRIO v4.6 (RUST/HLSL)  |  SERIES S + STREAMING 4x + ZERO ARTEFATOS"
+$lblSub.Text = "MOTOR PROPRIO v4.7 (CORES + 2 CASCATAS)  |  MOD MENU F4 (2.714 SKINS SEM LOOP + UNO)"
 $lblSub.Font = New-Object System.Drawing.Font("Segoe UI", 8.5, [System.Drawing.FontStyle]::Bold)
 $lblSub.ForeColor = [System.Drawing.Color]::FromArgb(0, 229, 255)
 $lblSub.Location = New-Object System.Drawing.Point(22, 54)
@@ -272,7 +272,7 @@ try {
 $tdrStatus = if ($tdrVal -ge 8) { "Anti-Crash GPU (TdrDelay ${tdrVal}s): ATIVO" } else { "Anti-Crash GPU (TdrDelay ${tdrVal}s padrao): clique em 'Corrigir Anti-Crash' abaixo!" }
 
 $lblInfo = New-Object System.Windows.Forms.Label
-$lblInfo.Text = "v4.6 Motor Proprio (Anti-NaN IEEE + Anti-Artefato Noturno + DirectStorage 128 MB 4x + Horizonte Completo):`n--console series-s + --stream-budget 3200 + KEPT_MIPS=256 + DittoSR 0.72 + Celular do Jason.`n$tdrStatus"
+$lblInfo.Text = "v4.7: Aperte F4 no jogo p/ MOD GAMER BUNKER BR (2.714 Personagens/Animais Sem Loop + Fiat Uno + Garagem 325)!`nF7 livre p/ camera  |  Vibrance 0ms + 2 Cascatas Solares + DirectStorage 128 MB + Celular do Jason.`n$tdrStatus"
 $lblInfo.ForeColor = if ($tdrVal -ge 8) { [System.Drawing.Color]::FromArgb(140, 240, 185) } else { [System.Drawing.Color]::FromArgb(255, 213, 79) }
 $lblInfo.Location = New-Object System.Drawing.Point(22, 282)
 $lblInfo.Size = New-Object System.Drawing.Size(665, 65)
@@ -330,12 +330,12 @@ $btnAbout.FlatStyle = "Flat"
 $btnAbout.Location = New-Object System.Drawing.Point(618, 400)
 $btnAbout.Size = New-Object System.Drawing.Size(69, 38)
 $btnAbout.Add_Click({
-    [System.Windows.Forms.MessageBox]::Show("Gamer Bunker BR v4.6 (Motor proprio compilado em Rust/HLSL, GPL-3.0)`nCanal Oficial: https://www.youtube.com/@GAMER-BUNKER-BR`n`nBase de motor: Acontese AMD Legacy 0.5.0 (Equipe Acontese) / LarpCity`nCodigo-fonte original: https://git.gtahub.st/baianoleek2/acontese-amd-legacy`nDiscord da base: https://discord.gg/nJYdTDy462`nPatch completo e licencas em patches/, PROVENANCE.md e LICENSE.", "Sobre - Gamer Bunker BR v4.6")
+    [System.Windows.Forms.MessageBox]::Show("Gamer Bunker BR v4.7 (Motor proprio compilado em Rust/HLSL, GPL-3.0)`nCanal Oficial: https://www.youtube.com/@GAMER-BUNKER-BR`nMod Menu F4: MOD GAMER BUNKER BR (base ViceHook/ViceMenu v0.37.0, MIT)`n`nBase de motor: Acontese AMD Legacy 0.5.0 (Equipe Acontese) / LarpCity`nCodigo-fonte original: https://git.gtahub.st/baianoleek2/acontese-amd-legacy`nDiscord da base: https://discord.gg/nJYdTDy462`nPatch completo e licencas em patches/, PROVENANCE.md e LICENSE.", "Sobre - Gamer Bunker BR v4.7")
 })
 $form.Controls.Add($btnAbout)
 
 $btnPlay = New-Object System.Windows.Forms.Button
-$btnPlay.Text = "JOGAR GTA VI  -  GAMER BUNKER BR v4.6"
+$btnPlay.Text = "JOGAR GTA VI  -  GAMER BUNKER BR v4.7"
 $btnPlay.Font = New-Object System.Drawing.Font("Segoe UI", 13, [System.Drawing.FontStyle]::Bold)
 $btnPlay.BackColor = [System.Drawing.Color]::FromArgb(255, 46, 136)
 $btnPlay.ForeColor = [System.Drawing.Color]::White
@@ -379,7 +379,9 @@ $btnPlay.Add_Click({
     [System.Environment]::SetEnvironmentVariable("LARP_ASYNC_PASS", "0", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_STALL_S", $null, "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_STACKS_AT_KILL", $null, "Process")
-    [System.Environment]::SetEnvironmentVariable("LARP_PHASE_RATE", "24:0;25:0;26:0;44:0;40:0", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_PHASE_RATE", $p.PhaseRate, "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_NO_MODS", "0", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_GBBR_COLOR", "1", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT", "0.8", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_ONCE", "1", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_MOST", "1.2", "Process")
