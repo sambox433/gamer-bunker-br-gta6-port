@@ -2,12 +2,12 @@
 
 <img src="assets/bunker-br-icon.svg" alt="Gamer Bunker BR" width="100" />
 
-# 🎮 Gamer Bunker BR v5.1 — GTA VI Lite Launcher, Mod Menu F4, Auto-Update & Celular do Jason (Windows 10/11 & Linux)
+# 🎮 Gamer Bunker BR v5.2 — GTA VI Lite Launcher, Mod Menu F4, Auto-Update & Celular do Jason (Windows 10/11 & Linux)
 
 **Launcher leve com Auto-Update 1-Clique + Motor Gamer Bunker BR v5.0 (Anti-Freeze 30s, Chuva, Menos Rastro, Cores Vivas 0ms, Zero Artefatos Noturnos) + Mod Menu Rosa Choque (`F4` com 2.714 Skins Sem Loop, Limpar Polícia Total & Fiat Uno) + Celular do Jason via Wi-Fi QR Code.**
 
 [![YouTube](https://img.shields.io/badge/YouTube-@GAMER--BUNKER--BR-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/@GAMER-BUNKER-BR)
-[![Download v5.1](https://img.shields.io/badge/Download-v5.1-2EA44F?style=for-the-badge)](../../releases/latest)
+[![Download v5.2](https://img.shields.io/badge/Download-v5.2-2EA44F?style=for-the-badge)](../../releases/latest)
 [![Windows 10/11](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?style=for-the-badge&logo=windows&logoColor=white)](#-windows-10-e-11)
 [![Linux](https://img.shields.io/badge/Linux-Instalador-FCC624?style=for-the-badge&logo=linux&logoColor=black)](#-linux)
 [![LivePix](https://img.shields.io/badge/Apoiar_GPU_Nova-LivePix-FFB300?style=for-the-badge&logo=pix&logoColor=black)](https://livepix.gg/gamerbunkerbr)
@@ -24,9 +24,10 @@
 
 ---
 
-## ✨ O que mudou na v5.1
-- **🎨 Visual 100% Próprio Gamer Bunker BR (Rosa Choque & Azul):** menus **`F9`** (FPS), **`F10`** (Configurações) e aviso de shaders redesenhados do zero — mais simples, limpos, botões arredondados funcionais e emblema **`GB`** (sem nenhum ícone ou marca externa na tela do jogo!).
-- **⬇️ Botão `Verificar Atualização` (Auto-Update 1-Clique no Windows e Linux!):** quem já está na `v5.0` atualiza pra `v5.1` com 1 clique preservando 100% dos saves, configurações e cache!
+## ✨ O que mudou na v5.2
+- **🎨 Novo Layout 100% Próprio Gamer Bunker BR (Rosa Choque & Azul):** menu **`F10`** totalmente redesenhado em **janela centralizada com abas horizontais no topo**, botões compactos *Reiniciar/Sair* no canto superior direito, painel de detalhes em vidro azul, emblema **`GB`** e zero semelhança visual com outros projetos!
+- **🧭 Mod Menu `F4` posicionado à esquerda (`Left`):** agora você escolhe carros, skins e mods vendo o personagem e o veículo livres bem no centro da tela!
+- **⬇️ Auto-Update 1-Clique:** quem está na `v5.0` ou `v5.1` atualiza para a `v5.2` direto pelo botão **`Verificar Atualização`** / **`⬇ Atualizar`** preservando saves, configurações e cache!
 - **🚀 Motor Gamer Bunker BR v5.0 (Base 1.20.0 + Todos os nossos Patches Exclusivos):**
   - **Anti-Freeze 30s:** correção do travamento da lista de memória que congelava a imagem e fechava o jogo 30s depois.
   - **Chuva de volta no mapa livre** (sem perder desempenho com a névoa adiantada).
@@ -48,14 +49,14 @@
 
 ---
 
-## 📥 Download (v5.1)
+## 📥 Download (v5.2)
 
 Baixe na aba **[Releases](../../releases/latest)** *(a partir da v5.0, o próprio launcher atualiza com 1 clique!)*:
 
 | Sistema | Arquivo |
 | :--- | :--- |
-| **Windows 10 / 11 (64-bit)** | `Gamer-Bunker-BR-Windows-v5.1.zip` |
-| **Linux (Arch, CachyOS, Ubuntu, Mint, Fedora, SteamOS)** | `Gamer-Bunker-BR-Linux-v5.1.tar.xz` |
+| **Windows 10 / 11 (64-bit)** | `Gamer-Bunker-BR-Windows-v5.2.zip` |
+| **Linux (Arch, CachyOS, Ubuntu, Mint, Fedora, SteamOS)** | `Gamer-Bunker-BR-Linux-v5.2.tar.xz` |
 
 ---
 
@@ -63,7 +64,7 @@ Baixe na aba **[Releases](../../releases/latest)** *(a partir da v5.0, o própri
 
 ![Guia Windows](assets/guia-windows.svg)
 
-1. Baixe e extraia **`Gamer-Bunker-BR-Windows-v5.1.zip`** em uma pasta simples (ex.: `C:\GamerBunkerBR\`).
+1. Baixe e extraia **`Gamer-Bunker-BR-Windows-v5.2.zip`** em uma pasta simples (ex.: `C:\GamerBunkerBR\`).
 2. Dê dois cliques em **`GamerBunkerBR-Windows.bat`**. *(Na 1ª vez, clique em **`Corrigir Anti-Crash Windows`** e reinicie o PC uma vez.)*
 3. Clique em **`Procurar...`**, selecione a pasta **`Game`** do seu GTA VI (`game_scarlett_master.exe`), escolha o perfil (**`PRO`**, **`30+ BRUTO`** ou **`REALISMO`**) e clique em **`JOGAR`**.
 4. **Mod Menu no Jogo:** aperte **`F4`** para o **MOD GAMER BUNKER BR** (Limpar Polícia Total, 2.714 personagens sem loop, Fiat Uno, garagem 325 e cheats)!
@@ -75,10 +76,10 @@ Baixe na aba **[Releases](../../releases/latest)** *(a partir da v5.0, o própri
 
 ![Guia Linux](assets/guia-linux.svg)
 
-1. Baixe **`Gamer-Bunker-BR-Linux-v5.1.tar.xz`** e execute no terminal:
+1. Baixe **`Gamer-Bunker-BR-Linux-v5.2.tar.xz`** e execute no terminal:
 ```bash
-tar -xf Gamer-Bunker-BR-Linux-v5.1.tar.xz
-cd Gamer-Bunker-BR-Linux-v5.1
+tar -xf Gamer-Bunker-BR-Linux-v5.2.tar.xz
+cd Gamer-Bunker-BR-Linux-v5.2
 chmod +x instalar-linux.sh && ./instalar-linux.sh
 ```
 2. Informe o caminho da pasta **`Game`** do seu GTA VI.
@@ -90,8 +91,8 @@ chmod +x instalar-linux.sh && ./instalar-linux.sh
 
 > ⚠️ Este repositório **não hospeda nem distribui** arquivos, chaves ou executáveis do GTA VI.
 
-**Gamer Bunker BR v5.1** é uma versão modificada (não é o pacote original do Acontese), distribuída sob **GPL-3.0-or-later**:
+**Gamer Bunker BR v5.2** é uma versão modificada (não é o pacote original do Acontese), distribuída sob **GPL-3.0-or-later**:
 - **Base do motor:** **Acontese AMD Legacy 1.20.0 (Equipe Acontese)** — [Git](https://git.gtahub.st/baianoleek2/acontese-amd-legacy) · [Discord](https://discord.gg/nJYdTDy462) · **LarpCity (`larp`)**
 - **Base do Mod Menu in-game:** **ViceHook & ViceMenu v0.37.0** (MIT) — [GitHub](https://github.com/0x000NULL/vicehook) · tema Rosa Choque, tradução `pt-BR` e script Lua `01_gamer_bunker_br` em [`mods/`](mods/)
-- **Código-fonte e patches abertos:** [`patches/gamer-bunker-engine-v5.1.patch`](patches/gamer-bunker-engine-v5.1.patch), [`mods/`](mods/), [`linux/`](linux/), [`windows/`](windows/), [`configs/`](configs/)
+- **Código-fonte e patches abertos:** [`patches/gamer-bunker-engine-v5.2.patch`](patches/gamer-bunker-engine-v5.2.patch), [`mods/`](mods/), [`linux/`](linux/), [`windows/`](windows/), [`configs/`](configs/)
 - **Licenças e procedência completas:** [`LICENSE`](LICENSE) e [`PROVENANCE.md`](PROVENANCE.md)

@@ -387,7 +387,7 @@ index 75276ca..325df11 100644
      ("plum", [120, 62, 118], [69, 36, 86]),
      ("graphite", [58, 61, 66], [30, 32, 35]),
 diff --git a/engine/crates/larp-gpu/src/overlay/tema.rs b/engine/crates/larp-gpu/src/overlay/tema.rs
-index a0ccf55..bdf7f60 100644
+index a0ccf55..6b2b892 100644
 --- a/engine/crates/larp-gpu/src/overlay/tema.rs
 +++ b/engine/crates/larp-gpu/src/overlay/tema.rs
 @@ -15,17 +15,17 @@ use windows_sys::Win32::Graphics::Gdi::*;
@@ -497,7 +497,7 @@ index a0ccf55..bdf7f60 100644
      NAME.get_or_init(|| {
 -        let version = std::env::var("ACONTESE_VERSAO").unwrap_or_default();
 -        format!("AMD Legacy {}", version.trim()).trim_end().to_owned()
-+        let version = std::env::var("GBBR_VERSION").unwrap_or_else(|_| "v5.1".to_owned());
++        let version = std::env::var("GBBR_VERSION").unwrap_or_else(|_| "v5.2".to_owned());
 +        version.trim().to_owned()
      })
  }
@@ -645,37 +645,80 @@ index 38dc64b..9feb685 100644
      },
      Start { key: "panel_small_detail", store: Store::Menu, values: ON_OFF, first: Some("LARP_PANEL_SMALL_DETAIL") },
 diff --git a/engine/crates/larp-hle/src/settings/look.rs b/engine/crates/larp-hle/src/settings/look.rs
-index 63b9507..f70374f 100644
+index 63b9507..cd232f5 100644
 --- a/engine/crates/larp-hle/src/settings/look.rs
 +++ b/engine/crates/larp-hle/src/settings/look.rs
-@@ -1228,10 +1228,10 @@ const CARD: f32 = 112.0;
- /// The ground: a dark violet, less solid to the right, and the sunset low in the corner.
+@@ -1217,40 +1217,37 @@ impl Geo {
+     }
+ }
+ 
+-// The columns: the pages, the options and the help, and what they stand between.
+-const MIDDLE: (f32, f32) = (476.0, 1356.0);
+-const RIGHT_COLUMN: (f32, f32) = (1424.0, 1856.0);
+-const TOP: f32 = 54.0;
+-const BOTTOM: f32 = 960.0;
+-const ROW: f32 = 62.0;
+-const CARD: f32 = 112.0;
+-
+-/// The ground: a dark violet, less solid to the right, and the sunset low in the corner.
++// Gamer Bunker BR centered floating window geometry (horizontal top tabs + clean body + bottom bar).
++const WIN_X0: f32 = 110.0;
++const WIN_Y0: f32 = 52.0;
++const WIN_X1: f32 = 1810.0;
++const WIN_Y1: f32 = 1028.0;
++const MIDDLE: (f32, f32) = (150.0, 1188.0);
++const RIGHT_COLUMN: (f32, f32) = (1228.0, 1770.0);
++const TOP: f32 = 216.0;
++const BOTTOM: f32 = 918.0;
++const ROW: f32 = 58.0;
++const CARD: f32 = 108.0;
++
++/// Centered dark night-blue floating window over a subtle translucent scrim (100% Gamer Bunker BR layout).
  fn ground(c: &mut Canvas, geo: Geo, see: u8) {
-     const STOPS: [(f32, [f32; 3], f32); 4] = [
+-    const STOPS: [(f32, [f32; 3], f32); 4] = [
 -        (0.0, [11.0, 6.0, 18.0], 0.97),
 -        (0.24, [15.0, 8.0, 25.0], 0.95),
 -        (0.62, [20.0, 10.0, 32.0], 0.90),
 -        (1.0, [24.0, 12.0, 38.0], 0.80),
-+        (0.0, [8.0, 13.0, 28.0], 0.97),
-+        (0.28, [11.0, 18.0, 38.0], 0.95),
-+        (0.65, [14.0, 23.0, 48.0], 0.91),
-+        (1.0, [18.0, 28.0, 56.0], 0.84),
-     ];
+-    ];
      let through = f32::from(see) / f32::from(menu::SEE_DEFAULT);
-     let columns: Vec<([f32; 3], f32)> = (0..c.w)
-@@ -1245,9 +1245,9 @@ fn ground(c: &mut Canvas, geo: Geo, see: u8) {
-         })
-         .collect();
-     c.ground(|x, _| columns[x as usize]);
+-    let columns: Vec<([f32; 3], f32)> = (0..c.w)
+-        .map(|x| {
+-            let at = x as f32 / c.w.max(2) as f32;
+-            let i = STOPS.iter().rposition(|s| s.0 <= at).unwrap_or(0).min(STOPS.len() - 2);
+-            let (a, b) = (STOPS[i], STOPS[i + 1]);
+-            let f = (at - a.0) / (b.0 - a.0);
+-            let solid = 1.0 - (1.0 - (a.2 + (b.2 - a.2) * f)) * through;
+-            (std::array::from_fn(|n| a.1[n] + (b.1[n] - a.1[n]) * f), solid.clamp(0.0, 1.0))
+-        })
+-        .collect();
+-    c.ground(|x, _| columns[x as usize]);
 -    let (centre, reach) = ((geo.x(1668.0), geo.y(1080.0)), (geo.s(620.0), geo.s(400.0)));
-+    let (centre, reach) = ((geo.x(1668.0), geo.y(1080.0)), (geo.s(640.0), geo.s(420.0)));
-     let around = (centre.0 - reach.0, centre.1 - reach.1, c.w as f32, c.h as f32);
+-    let around = (centre.0 - reach.0, centre.1 - reach.1, c.w as f32, c.h as f32);
 -    c.shape(around, Fill::between((0.0, centre.1), (0.0, centre.1 - reach.1), (CORAL, 0.20), (PINK, 0.10)), |x, y| {
-+    c.shape(around, Fill::between((0.0, centre.1), (0.0, centre.1 - reach.1), (PINK, 0.16), (ORANGE, 0.12)), |x, y| {
-         let d = (((x - centre.0) / reach.0).powi(2) + ((y - centre.1) / reach.1).powi(2)).sqrt();
-         (1.0 - d).max(0.0).powi(2)
-     });
-@@ -1349,14 +1349,13 @@ fn cards(c: &mut Canvas, geo: Geo, y: f32, list: &[Card], at: Option<usize>, dim
+-        let d = (((x - centre.0) / reach.0).powi(2) + ((y - centre.1) / reach.1).powi(2)).sqrt();
+-        (1.0 - d).max(0.0).powi(2)
+-    });
++    let scrim_a = (0.58 * (1.0 - 0.35 * (through - 1.0))).clamp(0.25, 0.80);
++    c.ground(|_, _| ([4.0, 7.0, 16.0], scrim_a));
++    let (x0, y0, x1, y1) = (geo.x(WIN_X0), geo.y(WIN_Y0), geo.x(WIN_X1), geo.y(WIN_Y1));
++    let (w, h, r) = (x1 - x0, y1 - y0, geo.s(18.0));
++    let win_a = (1.0 - 0.08 * through).clamp(0.72, 0.98);
++    // Main centered window fill + Rosa Choque -> Azul neon border
++    c.round(x0, y0, w, h, r, None, Fill::between((x0, y0), (x1, y1), ([10, 16, 36], win_a), ([14, 24, 52], win_a)));
++    c.round(x0, y0, w, h, r, Some(geo.s(2.0).max(1.5)), Fill::sunset((x0, y0), (x1, y1)));
++    // Subtle header tint strip
++    c.round(x0 + geo.s(2.0), y0 + geo.s(2.0), w - geo.s(4.0), geo.s(76.0), geo.s(16.0), None, Fill::between((x0, y0), (x1, y0), (PINK, 0.14), (ORANGE, 0.14)));
++    // Right detail card container (distinct rounded glass card inside window)
++    let (rx0, ry0, rw, rh) = (geo.x(RIGHT_COLUMN.0 - 16.0), geo.y(TOP - 8.0), geo.x(RIGHT_COLUMN.1 + 16.0) - geo.x(RIGHT_COLUMN.0 - 16.0), geo.y(BOTTOM + 8.0) - geo.y(TOP - 8.0));
++    c.round(rx0, ry0, rw, rh, geo.s(14.0), None, Fill::flat([16, 26, 56], 0.58));
++    c.round(rx0, ry0, rw, rh, geo.s(14.0), Some(geo.s(1.2).max(1.0)), Fill::flat(ORANGE, 0.24));
++    // Footer separator line inside window
++    c.rect(geo.x(WIN_X0 + 28.0), geo.y(934.0), geo.s(WIN_X1 - WIN_X0 - 56.0), geo.s(1.5).max(1.0), Fill::between((x0, 0.0), (x1, 0.0), (PINK, 0.35), (ORANGE, 0.35)));
+ }
+ 
+ /// The arrows of a key or a value: a triangle in a box `h` high around `at`.
+@@ -1349,14 +1346,13 @@ fn cards(c: &mut Canvas, geo: Geo, y: f32, list: &[Card], at: Option<usize>, dim
      for (i, card) in list.iter().enumerate() {
          let x = MIDDLE.0 + i as f32 * (w + gap);
          let (x0, y0, x1, y1) = (geo.x(x), geo.y(y), geo.x(x + w), geo.y(y + CARD));
@@ -694,12 +737,12 @@ index 63b9507..f70374f 100644
          }
          let (ink, under, last) = if chosen { (ON_SUNSET, ON_SUNSET, ON_SUNSET) } else { (TEXT, DIM, FAINT) };
          let (a, font): (f32, fn(f32) -> Font) = if chosen { (0.85, strong) } else { (1.0, body) };
-@@ -1402,55 +1401,51 @@ fn hint(c: &mut Canvas, geo: Geo, x: f32, end: f32, mid: f32, caps: &[&str], wor
+@@ -1402,56 +1398,81 @@ fn hint(c: &mut Canvas, geo: Geo, x: f32, end: f32, mid: f32, caps: &[&str], wor
      x + c.text(x, mid, word, font, DIM, 1.0) + geo.s(28.0)
  }
  
 -/// The mark, the pages and the two buttons.
-+/// Gamer Bunker BR sidebar: GB badge, clean straight divider, simple rounded Rosa Choque & Azul buttons.
++/// Top bar: GB badge + GAMER BUNKER BR title left, compact Restart/Quit top-right, and horizontal pill tabs below.
  fn side(c: &mut Canvas, geo: Geo, v: &View) {
 -    c.mark(geo.x(64.0), geo.y(54.0), geo.s(54.0));
 -    c.text(geo.x(134.0), geo.y(70.0), "ACONTESE", geo.fixed(Font { track: 1.8, ..title(36.0) }), WHITE, 1.0);
@@ -710,29 +753,15 @@ index 63b9507..f70374f 100644
 -        Fill::flat(WHITE, 0.11),
 -    );
 -    let mut y = 176.0;
-+    c.mark(geo.x(48.0), geo.y(52.0), geo.s(52.0));
-+    c.text(geo.x(114.0), geo.y(68.0), "GAMER BUNKER", geo.fixed(Font { track: 1.0, ..title(30.0) }), WHITE, 1.0);
-+    c.text(geo.x(114.0), geo.y(96.0), &format!("BR  •  {}", tema::edition()), geo.fixed(strong(14.5)), ORANGE, 1.0);
-+    let t = geo.s(1.5).max(1.0);
-+    // Clean straight vertical divider (distinct from slanted design).
-+    c.rect(geo.x(416.0), geo.y(32.0), t, geo.s(1016.0), Fill::between((0.0, 0.0), (0.0, c.h as f32), (PINK, 0.45), (ORANGE, 0.35)));
-+    let mut y = 166.0;
-     for (i, name) in v.pages.iter().enumerate() {
-         let on = i == v.page;
+-    for (i, name) in v.pages.iter().enumerate() {
+-        let on = i == v.page;
 -        let (h, font) = if on { (70.0, title(44.0)) } else { (58.0, title(33.0)) };
-+        let h = 60.0;
-         let mid = geo.y(y + h / 2.0);
-+        let (bx, bw, by, bh) = (geo.x(40.0), geo.s(348.0), geo.y(y + 4.0), geo.s(h - 8.0));
-         if v.side == Some(i) {
+-        let mid = geo.y(y + h / 2.0);
+-        if v.side == Some(i) {
 -            // The cursor is here: the same light as an option's line.
 -            let (x1, y0, y1) = (geo.x(396.0), geo.y(y + 2.0), geo.y(y + h - 2.0));
 -            c.poly(&[(0.0, y0), (x1, y0), (x1 - geo.s(26.0), y1), (0.0, y1)], Fill::between((0.0, 0.0), (x1, 0.0), (PINK, 0.42), (ORANGE, 0.10)));
-+            c.round(bx, by, bw, bh, geo.s(10.0), None, Fill::between((bx, 0.0), (bx + bw, 0.0), (PINK, 0.42), (ORANGE, 0.25)));
-+            c.round(bx, by, bw, bh, geo.s(10.0), Some(geo.s(1.5).max(1.0)), Fill::flat(WHITE, 0.75));
-+        } else if on {
-+            c.round(bx, by, bw, bh, geo.s(10.0), None, Fill::between((bx, 0.0), (bx + bw, 0.0), (PINK, 0.22), (ORANGE, 0.14)));
-+            c.round(bx, by + geo.s(8.0), geo.s(5.0), bh - geo.s(16.0), geo.s(2.5), None, Fill::sunset((0.0, by), (0.0, by + bh)));
-         }
+-        }
 -        if on {
 -            let (x0, x1, y0, y1) = (0.0, geo.x(42.0), mid - geo.s(21.0), mid + geo.s(21.0));
 -            c.poly(&[(x0, y0), (x1, y0), (x1 - geo.s(17.0), y1), (x0, y1)], Fill::sunset((x0, y0), (x1, y1)));
@@ -740,44 +769,140 @@ index 63b9507..f70374f 100644
 -        let font = shrunk(name, geo.fixed(font), geo.s(330.0));
 -        c.text(geo.x(64.0), mid, name, font, if on { WHITE } else { [154, 141, 182] }, 1.0);
 -        y += h;
-+        let font = shrunk(name, geo.fixed(if on { title(28.0) } else { body(24.0) }), geo.s(306.0));
-+        c.text(geo.x(62.0), mid, name, font, if on || v.side == Some(i) { WHITE } else { DIM }, 1.0);
-+        y += h + 4.0;
-     }
+-    }
++    // 1) Top header row (y: 52..130)
++    c.mark(geo.x(WIN_X0 + 30.0), geo.y(WIN_Y0 + 16.0), geo.s(46.0));
++    c.text(geo.x(WIN_X0 + 90.0), geo.y(WIN_Y0 + 32.0), "GAMER BUNKER BR", geo.fixed(Font { track: 1.0, ..title(28.0) }), WHITE, 1.0);
++    c.text(geo.x(WIN_X0 + 90.0), geo.y(WIN_Y0 + 57.0), &format!("CONFIGURACOES  •  {}", tema::edition()), geo.fixed(strong(13.5)), ORANGE, 1.0);
++
++    // Compact Restart & Quit buttons at top-right of the header
++    let btn_w = 186.0;
++    let btn_h = 42.0;
++    let btn_y = WIN_Y0 + 18.0;
++    let mut bx = WIN_X1 - 30.0 - 2.0 * btn_w - 14.0;
      for (i, label) in [self::t("look.restart.label"), self::t("look.quit.label")].into_iter().enumerate() {
          let picked = v.side == Some(v.pages.len() + i);
 -        let (x0, x1, y0) = (geo.x(64.0), geo.x(364.0), geo.y(866.0 + 64.0 * i as f32));
 -        let (h, cut) = (geo.s(54.0), geo.s(16.0));
-+        let (x0, w, y0, h) = (geo.x(40.0), geo.s(348.0), geo.y(866.0 + 66.0 * i as f32), geo.s(52.0));
++        let (x0, y0, w, h) = (geo.x(bx), geo.y(btn_y), geo.s(btn_w), geo.s(btn_h));
          let fill = match (picked, i) {
 -            (true, _) => Fill::sunset((x0, 0.0), (x1, 0.0)),
 -            (false, 1) => Fill::between((x0, 0.0), (x1, 0.0), (PINK, 0.34), (ORANGE, 0.10)),
 -            _ => Fill::flat(WHITE, 0.055),
 +            (true, _) => Fill::sunset((x0, 0.0), (x0 + w, 0.0)),
-+            (false, 1) => Fill::flat(PINK, 0.20),
-+            _ => Fill::flat(ORANGE, 0.14),
++            (false, 1) => Fill::flat(PINK, 0.22),
++            _ => Fill::flat(ORANGE, 0.16),
          };
 -        c.poly(&[(x0, y0), (x1, y0), (x1 - cut, y0 + h), (x0, y0 + h)], fill);
 -        let ink = if picked { ON_SUNSET } else if i == 1 { WHITE } else { DIM };
 -        let (mid, centre, line) = (y0 + h / 2.0, x0 + geo.s(29.0), geo.s(2.3).max(1.2));
 +        c.round(x0, y0, w, h, geo.s(10.0), None, fill);
-+        c.round(x0, y0, w, h, geo.s(10.0), Some(geo.s(1.5).max(1.0)), Fill::flat(if picked { WHITE } else if i == 1 { PINK } else { ORANGE }, 0.65));
-+        let ink = WHITE;
-+        let (mid, centre, line) = (y0 + h / 2.0, x0 + geo.s(28.0), geo.s(2.2).max(1.2));
++        c.round(x0, y0, w, h, geo.s(10.0), Some(geo.s(1.5).max(1.0)), Fill::flat(if picked { WHITE } else if i == 1 { PINK } else { ORANGE }, 0.72));
++        let (mid, centre, line) = (y0 + h / 2.0, x0 + geo.s(22.0), geo.s(2.0).max(1.2));
          if i == 0 {
 -            // An arrow going round, and the sign of power.
-             c.arc((centre, mid), geo.s(8.0), line, 0.14, 0.80, Fill::flat(ink, 1.0));
-             arrow(c, (centre + geo.s(5.6), mid - geo.s(7.0)), geo.s(9.0), (0.7, 0.7), ink, 1.0);
+-            c.arc((centre, mid), geo.s(8.0), line, 0.14, 0.80, Fill::flat(ink, 1.0));
+-            arrow(c, (centre + geo.s(5.6), mid - geo.s(7.0)), geo.s(9.0), (0.7, 0.7), ink, 1.0);
++            c.arc((centre, mid), geo.s(6.8), line, 0.14, 0.80, Fill::flat(WHITE, 1.0));
++            arrow(c, (centre + geo.s(4.8), mid - geo.s(6.0)), geo.s(8.0), (0.7, 0.7), WHITE, 1.0);
          } else {
-             c.arc((centre, mid + geo.s(1.0)), geo.s(8.0), line, 0.12, 0.76, Fill::flat(ink, 1.0));
-             c.rect(centre - line / 2.0, mid - geo.s(10.0), line, geo.s(10.0), Fill::flat(ink, 1.0));
+-            c.arc((centre, mid + geo.s(1.0)), geo.s(8.0), line, 0.12, 0.76, Fill::flat(ink, 1.0));
+-            c.rect(centre - line / 2.0, mid - geo.s(10.0), line, geo.s(10.0), Fill::flat(ink, 1.0));
++            c.arc((centre, mid + geo.s(1.0)), geo.s(6.8), line, 0.12, 0.76, Fill::flat(WHITE, 1.0));
++            c.rect(centre - line / 2.0, mid - geo.s(8.5), line, geo.s(8.5), Fill::flat(WHITE, 1.0));
          }
 -        c.text(x0 + geo.s(54.0), mid, label, shrunk(label, geo.fixed(strong(19.0)), geo.s(225.0)), ink, 1.0);
-+        c.text(x0 + geo.s(52.0), mid, label, shrunk(label, geo.fixed(strong(18.5)), geo.s(265.0)), ink, 1.0);
++        c.text(x0 + geo.s(40.0), mid, label, shrunk(label, geo.fixed(strong(15.5)), geo.s(btn_w - 50.0)), WHITE, 1.0);
++        bx += btn_w + 14.0;
+     }
++
++    // 2) Horizontal top tab bar (y: 138..190) — clean evenly spaced rounded pills across the top!
++    let tab_y = WIN_Y0 + 88.0;
++    let tab_h = 46.0;
++    let n = v.pages.len().max(1);
++    let gap = 10.0;
++    let total_w = (WIN_X1 - WIN_X0) - 60.0;
++    let tab_w = (total_w - gap * (n.saturating_sub(1)) as f32) / n as f32;
++    for (i, name) in v.pages.iter().enumerate() {
++        let on = i == v.page;
++        let cur = v.side == Some(i);
++        let tx = WIN_X0 + 30.0 + i as f32 * (tab_w + gap);
++        let (x0, y0, w, h) = (geo.x(tx), geo.y(tab_y), geo.s(tab_w), geo.s(tab_h));
++        let fill = if on {
++            Fill::sunset((x0, 0.0), (x0 + w, 0.0))
++        } else if cur {
++            Fill::between((x0, 0.0), (x0 + w, 0.0), (PINK, 0.36), (ORANGE, 0.28))
++        } else {
++            Fill::flat([20, 32, 64], 0.72)
++        };
++        c.round(x0, y0, w, h, geo.s(10.0), None, fill);
++        c.round(
++            x0,
++            y0,
++            w,
++            h,
++            geo.s(10.0),
++            Some(geo.s(if cur { 2.0 } else { 1.2 }).max(1.0)),
++            Fill::flat(if cur || on { WHITE } else { ORANGE }, if cur { 0.95 } else if on { 0.45 } else { 0.25 }),
++        );
++        let font = shrunk(name, geo.fixed(if on || cur { strong(19.0) } else { body(18.0) }), geo.s(tab_w - 20.0));
++        c.text_middle(x0 + w / 2.0, y0 + h / 2.0, name, font, if on || cur { WHITE } else { DIM }, 1.0);
++    }
++
++    // Thin Rosa Choque -> Azul divider right under the horizontal tabs
++    c.rect(
++        geo.x(WIN_X0 + 28.0),
++        geo.y(tab_y + tab_h + 12.0),
++        geo.s(WIN_X1 - WIN_X0 - 56.0),
++        geo.s(1.5).max(1.0),
++        Fill::sunset((geo.x(WIN_X0), 0.0), (geo.x(WIN_X1), 0.0)),
++    );
+ }
+ 
+ /// The page's lines, scrolled so that the one picked is in sight.
+@@ -1524,8 +1545,8 @@ fn page(c: &mut Canvas, geo: Geo, v: &View) {
+     if all > BOTTOM - TOP + 0.5 {
+         let shown = BOTTOM - TOP;
+         let (y, h) = (TOP + shown * (scroll / all), shown * shown / all);
+-        c.rect(geo.x(1370.0), geo.y(TOP), geo.s(3.0), geo.s(shown), Fill::flat(WHITE, 0.08));
+-        c.rect(geo.x(1370.0), geo.y(y), geo.s(3.0), geo.s(h), Fill::flat(WHITE, 0.40));
++        c.rect(geo.x(1196.0), geo.y(TOP), geo.s(3.0), geo.s(shown), Fill::flat(WHITE, 0.08));
++        c.rect(geo.x(1196.0), geo.y(y), geo.s(3.0), geo.s(h), Fill::sunset((0.0, geo.y(y)), (0.0, geo.y(y + h))));
      }
  }
  
-@@ -1657,10 +1652,8 @@ fn foot(c: &mut Canvas, geo: Geo, v: &View) {
+@@ -1541,9 +1562,9 @@ fn help(c: &mut Canvas, geo: Geo, v: &View) {
+             c.text(x0, geo.y(y), text, font, rgb, 1.0);
+         }
+     };
+-    let mut y = 223.0;
+-    let step = 40.0 * geo.text.min(1.15);
+-    let font = geo.fixed(title(38.0));
++    let mut y = TOP + 34.0;
++    let step = 36.0 * geo.text.min(1.15);
++    let font = geo.fixed(title(30.0));
+     for line in wrap(&v.help.title, font, room).iter().take(3) {
+         put(c, y, line, shrunk(line, font, room), WHITE);
+         y += step;
+@@ -1607,7 +1628,7 @@ fn help(c: &mut Canvas, geo: Geo, v: &View) {
+ 
+ /// The foot: the keys, and what the menu says over them.
+ fn foot(c: &mut Canvas, geo: Geo, v: &View) {
+-    let mid = geo.y(1028.0);
++    let mid = geo.y(982.0);
+     let word = |key: &'static str| self::t(key);
+     // The way back at the right end; the rest from the left, as far as there is room.
+     let editing = v.editing.is_some();
+@@ -1646,7 +1667,7 @@ fn foot(c: &mut Canvas, geo: Geo, v: &View) {
+     if let Some(message) = &v.message {
+         let font = geo.fixed(strong(17.5));
+         let (x, room) = (geo.x(MIDDLE.0), geo.s(RIGHT_COLUMN.1 - MIDDLE.0 - 30.0));
+-        let y = geo.y(986.0);
++        let y = geo.y(952.0);
+         c.slab(x, y - geo.s(5.0), geo.s(14.0), geo.s(10.0), geo.s(4.5), Fill::flat(CORAL, 1.0));
+         let font = shrunk(message, font, room);
+         c.text(x + geo.s(26.0), y, &fitted(message, font, room), font, TEXT, 1.0);
+@@ -1657,10 +1678,8 @@ fn foot(c: &mut Canvas, geo: Geo, v: &View) {
  fn ask(c: &mut Canvas, geo: Geo, v: &View) {
      c.rect(0.0, 0.0, c.w as f32, c.h as f32, Fill::flat(INK, 0.72));
      let (x0, x1, y0, y1) = (geo.x(560.0), geo.x(1360.0), geo.y(400.0), geo.y(680.0));

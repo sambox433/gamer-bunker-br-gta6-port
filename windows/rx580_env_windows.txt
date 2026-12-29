@@ -1,10 +1,10 @@
-# Gamer Bunker BR v5.1 — Configuracao estavel Windows 10/11 (Visual Proprio Rosa Choque & Azul + Motor v5.1 + Mod Menu F4)
+# Gamer Bunker BR v5.2 — Configuracao estavel Windows 10/11 (F10 Janela Central Rosa Choque & Azul + Mod Menu F4)
 
-LARP_CAPTION_NAME=Gamer Bunker BR v5.1 — Grand Theft Auto VI
+LARP_CAPTION_NAME=Gamer Bunker BR v5.2 — Grand Theft Auto VI
 LARP_NO_MODS=0
 LARP_GBBR_COLOR=1
 LARP_PANEL_COLOR=gamerbunker
-GBBR_VERSION=v5.1
+GBBR_VERSION=v5.2
 
 # Forma dos shaders e malha (padrao estavel no Windows AMD Adrenalin)
 LARP_LEGACY_FORM=4

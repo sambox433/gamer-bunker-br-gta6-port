@@ -20,7 +20,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-APP_VERSION = "v5.1"
+APP_VERSION = "v5.2"
 GITHUB_RELEASE_API = "https://api.github.com/repos/sambox433/gamer-bunker-br-gta6-port/releases/latest"
 
 ENGINE_ROOT = Path("/home/sambox/.local/share/AconteseAMDLegacy/app")
@@ -732,7 +732,7 @@ hair_quality 1
         "LARP_AMBIENT_AHEAD",
     }
     overrides = {
-        "LARP_CAPTION_NAME": "Gamer Bunker BR v5.1 — Grand Theft Auto VI",
+        "LARP_CAPTION_NAME": "Gamer Bunker BR v5.2 — Grand Theft Auto VI",
         "LARP_TRAFFIC_DENSITY": p["traffic"],
         "LARP_CROWD_DENSITY": p["crowd"],
         "LARP_MIP_BIAS": "auto",
@@ -766,7 +766,7 @@ hair_quality 1
         "LARP_PANEL_SCALE": panel_scale,
         "LARP_PANEL_OPACITY": "50",
         "LARP_PANEL_COLOR": "gamerbunker",
-        "GBBR_VERSION": "v5.1",
+        "GBBR_VERSION": "v5.2",
         "LARP_PANEL_SMALL_DETAIL": "on",
     }
     seen = set()
@@ -948,7 +948,7 @@ def launch_game(state, close_callback=None, force_reset=False):
         env["VKD3D_CONFIG"] = vkcfg
 
         log_fp = open(LOG_PATH, "w", encoding="utf-8")
-        log_fp.write("Gamer Bunker Engine v5.1 (Visual proprio Rosa Choque & Azul + Base 1.20.0 + CleanProbe + Vibrance 0ms + Mod Menu F4)\n")
+        log_fp.write("Gamer Bunker Engine v5.2 (F10 Janela Central + Abas no Topo + Visual Rosa Choque & Azul + Mod Menu F4)\n")
         log_fp.flush()
 
         subprocess.Popen(
