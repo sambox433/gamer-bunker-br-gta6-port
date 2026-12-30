@@ -13,7 +13,7 @@ import sys
 import time
 from pathlib import Path
 
-MOD_DIR = Path("/home/sambox/.local/share/AconteseAMDLegacy/app/AconteseAMDLegacy/engine/amd/mods/scripts/01_gamer_bunker_br")
+MOD_DIR = Path.home() / ".local" / "share" / "AconteseAMDLegacy" / "app" / "AconteseAMDLegacy" / "engine" / "amd" / "mods" / "scripts" / "01_gamer_bunker_br"
 CMD_FILE = MOD_DIR / "spotify_cmd.txt"
 NOW_FILE = MOD_DIR / "spotify_now.txt"
 LOCK_FILE = Path("/tmp/gbbr_spotify_bridge.lock")

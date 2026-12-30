@@ -60,10 +60,10 @@ def fetch_goal_async():
         return dict(GOAL_CACHE)
 
 PORT = int(os.environ.get("BUNKER_PHONE_PORT", "8087"))
-BASE_DIR = Path("/home/sambox/.local/share/BunkerBRLauncher")
+BASE_DIR = Path.home() / ".local" / "share" / "BunkerBRLauncher"
 PHOTOS_DIR = BASE_DIR / "photos"
 QR_IMG_PATH = BASE_DIR / "companion-qr.png"
-CFG_DIR = Path("/home/sambox/.local/share/AconteseAMDLegacy/app/AconteseAMDLegacy")
+CFG_DIR = Path.home() / ".local" / "share" / "AconteseAMDLegacy" / "app" / "AconteseAMDLegacy"
 SKIP_FILE = CFG_DIR / "skip.txt"
 VISUAL_FILE = CFG_DIR / "visual_1c.txt"
 STATE_FILE = BASE_DIR / "state.json"
@@ -323,7 +323,7 @@ def capture_phone_mirror(mode="right", dx=0, dy=0):
 
     env = os.environ.copy()
     env.setdefault("DISPLAY", ":0")
-    env.setdefault("XAUTHORITY", "/home/sambox/.Xauthority")
+    env.setdefault("XAUTHORITY", os.path.expanduser("~/.Xauthority"))
     cmd = [
         "ffmpeg", "-loglevel", "error", "-f", "x11grab",
         "-video_size", f"{cw}x{ch}",
@@ -365,7 +365,7 @@ def send_game_key(key_name):
         return False, "GTA VI nao esta aberto no momento"
     env = os.environ.copy()
     env.setdefault("DISPLAY", ":0")
-    env.setdefault("XAUTHORITY", "/home/sambox/.Xauthority")
+    env.setdefault("XAUTHORITY", os.path.expanduser("~/.Xauthority"))
     try:
         # Só ativa a janela se o GTA VI NÃO for já a janela ativa (evita piscada do X11/Vulkan!)
         cur = subprocess.run(
@@ -394,7 +394,7 @@ def take_snapmatic():
     out_path = PHOTOS_DIR / fname
     env = os.environ.copy()
     env.setdefault("DISPLAY", ":0")
-    env.setdefault("XAUTHORITY", "/home/sambox/.Xauthority")
+    env.setdefault("XAUTHORITY", os.path.expanduser("~/.Xauthority"))
 
     wid, _ = find_gta_window()
     if wid:
@@ -1162,8 +1162,8 @@ class ThreadedHTTPServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
 def seed_gallery():
     PHOTOS_DIR.mkdir(parents=True, exist_ok=True)
     if not any(PHOTOS_DIR.iterdir()):
-        src = Path("/home/sambox/Downloads/Gamer-Bunker-BR-Release/github-repo/assets")
-        for fn in ("screenshot-1.png", "screenshot-2.png"):
+        src = Path.home() / "Downloads" / "Gamer-Bunker-BR-Release" / "github-repo" / "assets"
+        for fn in ("v52-1-mulher-mandy.jpg", "v52-5-mod-spotify.jpg"):
             p = src / fn
             if p.exists():
                 shutil.copy2(p, PHOTOS_DIR / fn)

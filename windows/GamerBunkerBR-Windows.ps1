@@ -7,20 +7,85 @@ $EnvFile = Join-Path $Root "rx580_env.txt"
 $SettingsFile = Join-Path $Root "data\7952987A\settings.ini"
 $TcFile = Join-Path $Root "tc_o2a.txt"
 $CfgFile = Join-Path $Root "gamer_bunker_win.json"
+$GlobalCfgDir = Join-Path $env:LOCALAPPDATA "GamerBunkerBR"
+$GlobalCfgFile = Join-Path $GlobalCfgDir "config.json"
 $QrFile = Join-Path $Root "youtube-qr.png"
 $AppVersion = "v5.2"
 $GitHubApiUrl = "https://api.github.com/repos/sambox433/gamer-bunker-br-gta6-port/releases/latest"
 $YouTubeUrl = "https://www.youtube.com/@GAMER-BUNKER-BR"
 
+function Resolve-GameDir($raw) {
+    if (-not $raw) { return "" }
+    $s = ([string]$raw).Trim().Trim('"').Trim("'").TrimEnd('\', '/')
+    if (-not $s) { return "" }
+    if ((Test-Path -LiteralPath $s -PathType Leaf) -and ([System.IO.Path]::GetFileName($s) -ieq "game_scarlett_master.exe")) {
+        return (Split-Path -Parent $s)
+    }
+    if (Test-Path -LiteralPath (Join-Path $s "game_scarlett_master.exe") -PathType Leaf) {
+        return $s
+    }
+    $sub = Join-Path $s "Game"
+    if (Test-Path -LiteralPath (Join-Path $sub "game_scarlett_master.exe") -PathType Leaf) {
+        return $sub
+    }
+    if (Test-Path -LiteralPath $s -PathType Container) {
+        $kids = Get-ChildItem -LiteralPath $s -Directory -ErrorAction SilentlyContinue
+        foreach ($k in $kids) {
+            if (Test-Path -LiteralPath (Join-Path $k.FullName "game_scarlett_master.exe") -PathType Leaf) {
+                return $k.FullName
+            }
+            $kGame = Join-Path $k.FullName "Game"
+            if (Test-Path -LiteralPath (Join-Path $kGame "game_scarlett_master.exe") -PathType Leaf) {
+                return $kGame
+            }
+        }
+    }
+    return ""
+}
+
+function Save-LauncherCfg($gameDir, $profile, $appliedProfile) {
+    $obj = @{ game_dir = $gameDir; profile = $profile; applied_profile = $appliedProfile }
+    $json = $obj | ConvertTo-Json
+    try { Set-Content -Path $CfgFile -Value $json -Encoding UTF8 } catch {}
+    try {
+        New-Item -ItemType Directory -Force -Path $GlobalCfgDir | Out-Null
+        Set-Content -Path $GlobalCfgFile -Value $json -Encoding UTF8
+    } catch {}
+}
+
 $GamePath = ""
 $SavedProfile = "pro"
 $AppliedProfile = ""
-if (Test-Path $CfgFile) {
+foreach ($cf in @($CfgFile, $GlobalCfgFile)) {
+    if (Test-Path -LiteralPath $cf) {
+        try {
+            $cfg = Get-Content -LiteralPath $cf -Raw | ConvertFrom-Json
+            if (-not $GamePath -and $cfg.game_dir) {
+                $r = Resolve-GameDir $cfg.game_dir
+                if ($r) { $GamePath = $r }
+            }
+            if ($cf -eq $CfgFile -or -not (Test-Path -LiteralPath $CfgFile)) {
+                if ($cfg.profile) { $SavedProfile = $cfg.profile }
+                if ($cfg.applied_profile) { $AppliedProfile = $cfg.applied_profile }
+            }
+        } catch {}
+    }
+}
+if (-not $GamePath) {
     try {
-        $cfg = Get-Content $CfgFile -Raw | ConvertFrom-Json
-        if ($cfg.game_dir) { $GamePath = $cfg.game_dir }
-        if ($cfg.profile) { $SavedProfile = $cfg.profile }
-        if ($cfg.applied_profile) { $AppliedProfile = $cfg.applied_profile }
+        $parent = Split-Path -Parent $Root
+        $sibs = Get-ChildItem -LiteralPath $parent -Directory -Filter "Gamer-Bunker-BR-Windows-*" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending
+        foreach ($sd in $sibs) {
+            if ($sd.FullName -eq $Root) { continue }
+            $sc = Join-Path $sd.FullName "gamer_bunker_win.json"
+            if (Test-Path -LiteralPath $sc) {
+                $cfg = Get-Content -LiteralPath $sc -Raw | ConvertFrom-Json
+                if ($cfg.game_dir) {
+                    $r = Resolve-GameDir $cfg.game_dir
+                    if ($r) { $GamePath = $r; break }
+                }
+            }
+        }
     } catch {}
 }
 
@@ -210,7 +275,18 @@ $btnBrowse.ForeColor = [System.Drawing.Color]::White
 $btnBrowse.FlatStyle = "Flat"
 $btnBrowse.Add_Click({
     $fbd = New-Object System.Windows.Forms.FolderBrowserDialog
-    if ($fbd.ShowDialog() -eq "OK") { $txtPath.Text = $fbd.SelectedPath }
+    if ($txtPath.Text -and (Test-Path -LiteralPath $txtPath.Text)) {
+        $fbd.SelectedPath = $txtPath.Text
+    }
+    if ($fbd.ShowDialog() -eq "OK") {
+        $resolved = Resolve-GameDir $fbd.SelectedPath
+        if ($resolved) {
+            $txtPath.Text = $resolved
+            Save-LauncherCfg $resolved $ProfileOrder[$cmbProfile.SelectedIndex] $script:AppliedProfile
+        } else {
+            $txtPath.Text = $fbd.SelectedPath
+        }
+    }
 })
 $form.Controls.Add($btnBrowse)
 
@@ -248,7 +324,7 @@ $btnReset.Add_Click({
     $pk = $ProfileOrder[$cmbProfile.SelectedIndex]
     Apply-Profile $pk
     $script:AppliedProfile = $pk
-    @{ game_dir = $txtPath.Text.Trim(); profile = $pk; applied_profile = $pk } | ConvertTo-Json | Set-Content -Path $CfgFile -Encoding UTF8
+    Save-LauncherCfg $txtPath.Text.Trim() $pk $pk
     $lblDesc.Text = "Padrao restaurado: $($Profiles[$pk].Desc)"
     [System.Windows.Forms.MessageBox]::Show("Padrao do perfil '$($Profiles[$pk].Name)' restaurado com sucesso!", "Gamer Bunker BR")
 })
@@ -428,19 +504,21 @@ $btnPlay.FlatStyle = "Flat"
 $btnPlay.Location = New-Object System.Drawing.Point(22, 448)
 $btnPlay.Size = New-Object System.Drawing.Size(665, 56)
 $btnPlay.Add_Click({
-    $g = $txtPath.Text.Trim()
-    $exe = Join-Path $g "game_scarlett_master.exe"
-    if (-not (Test-Path $exe)) {
-        [System.Windows.Forms.MessageBox]::Show("Selecione a pasta 'Game' que contem game_scarlett_master.exe!", "Gamer Bunker BR")
+    $rawInput = $txtPath.Text.Trim()
+    $g = Resolve-GameDir $rawInput
+    if (-not $g) {
+        [System.Windows.Forms.MessageBox]::Show("Selecione a pasta 'Game' (ou a pasta mae do GTA VI) que contem game_scarlett_master.exe!`n`nPasta informada: $rawInput", "Gamer Bunker BR")
         return
     }
+    $txtPath.Text = $g
+    $exe = Join-Path $g "game_scarlett_master.exe"
     $pk = $ProfileOrder[$cmbProfile.SelectedIndex]
     $p = $Profiles[$pk]
     if ((-not (Test-Path $SettingsFile)) -or ($script:AppliedProfile -ne $pk)) {
         Apply-Profile $pk
         $script:AppliedProfile = $pk
     }
-    @{ game_dir = $g; profile = $pk; applied_profile = $script:AppliedProfile } | ConvertTo-Json | Set-Content -Path $CfgFile -Encoding UTF8
+    Save-LauncherCfg $g $pk $script:AppliedProfile
 
     $logs = Join-Path $Root "logs"
     New-Item -ItemType Directory -Force -Path $logs | Out-Null
@@ -469,36 +547,6 @@ $btnPlay.Add_Click({
     [System.Environment]::SetEnvironmentVariable("LARP_GBBR_COLOR", "1", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_PANEL_COLOR", "gamerbunker", "Process")
     [System.Environment]::SetEnvironmentVariable("GBBR_VERSION", "v5.2", "Process")
-    # Inicia ponte leve de controle Spotify/Midia (0% CPU, fecha automaticamente quando larp.exe sair!)
-    $spCmdFile = Join-Path $EngineDir "mods\scripts\01_gamer_bunker_br\spotify_cmd.txt"
-    $spBridgeCode = @"
-Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class GbbrMedia { [DllImport("user32.dll")] public static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra); public static void Tap(byte vk){ keybd_event(vk,0,0,UIntPtr.Zero); keybd_event(vk,0,2,UIntPtr.Zero); } }'
-`$f = '$spCmdFile'
-`$last = ''
-if (Test-Path `$f) { `$last = (Get-Content `$f -Raw -ErrorAction SilentlyContinue) }
-while (`$true) {
-    Start-Sleep -Milliseconds 180
-    if (-not (Get-Process -Name larp -ErrorAction SilentlyContinue)) { break }
-    if (Test-Path `$f) {
-        `$raw = (Get-Content `$f -Raw -ErrorAction SilentlyContinue)
-        if (`$raw -and `$raw -ne `$last) {
-            `$last = `$raw
-            `$cmd = (`$raw.Trim().Split('|')[0]).ToLower()
-            switch (`$cmd) {
-                'playpause' { [GbbrMedia]::Tap(0xB3) }
-                'next'      { [GbbrMedia]::Tap(0xB0) }
-                'prev'      { [GbbrMedia]::Tap(0xB1) }
-                'vol_up'    { [GbbrMedia]::Tap(0xAF); [GbbrMedia]::Tap(0xAF) }
-                'vol_down'  { [GbbrMedia]::Tap(0xAE); [GbbrMedia]::Tap(0xAE) }
-                'open_web'  { Start-Process 'https://open.spotify.com' }
-            }
-        }
-    }
-}
-"@
-    try {
-        Start-Process powershell -WindowStyle Hidden -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", $spBridgeCode) | Out-Null
-    } catch {}
     [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT", "0.8", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_ONCE", "1", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_MOST", "1.2", "Process")
@@ -543,6 +591,41 @@ while (`$true) {
             [System.Windows.Forms.MessageBox]::Show("O jogo fechou logo ao iniciar (codigo $($proc.ExitCode)).`n`nCausas comuns no Windows 10:`n1. Instale o Visual C++ Redistributable 2015-2022 (x64)`n2. Atualize o driver da placa de video (Vulkan/DX12)`n3. Clique em 'Corrigir Anti-Crash Windows'`n`nLog:`n$tail", "Gamer Bunker BR - Diagnostico")
             return
         }
+        # Inicia ponte leve de controle Spotify/Midia apos larp.exe abrir (Base64 + carencia de 15s!)
+        try {
+            $spCmdFile = Join-Path $EngineDir "mods\scripts\01_gamer_bunker_br\spotify_cmd.txt"
+            $spEsc = $spCmdFile.Replace("'", "''")
+            $spBridgeCode = @"
+Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class GbbrMedia { [DllImport("user32.dll")] public static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra); public static void Tap(byte vk){ keybd_event(vk,0,0,UIntPtr.Zero); keybd_event(vk,0,2,UIntPtr.Zero); } }'
+`$f = '$spEsc'
+`$last = ''
+if (Test-Path -LiteralPath `$f) { `$last = (Get-Content -LiteralPath `$f -Raw -ErrorAction SilentlyContinue) }
+`$startedAt = Get-Date
+while (`$true) {
+    Start-Sleep -Milliseconds 180
+    `$elapsed = ((Get-Date) - `$startedAt).TotalSeconds
+    if (`$elapsed -gt 15 -and -not (Get-Process -Name larp -ErrorAction SilentlyContinue)) { break }
+    if (Test-Path -LiteralPath `$f) {
+        `$raw = (Get-Content -LiteralPath `$f -Raw -ErrorAction SilentlyContinue)
+        if (`$raw -and `$raw -ne `$last) {
+            `$last = `$raw
+            `$cmd = (`$raw.Trim().Split('|')[0]).ToLower()
+            switch (`$cmd) {
+                'playpause' { [GbbrMedia]::Tap(0xB3) }
+                'next'      { [GbbrMedia]::Tap(0xB0) }
+                'prev'      { [GbbrMedia]::Tap(0xB1) }
+                'vol_up'    { [GbbrMedia]::Tap(0xAF); [GbbrMedia]::Tap(0xAF) }
+                'vol_down'  { [GbbrMedia]::Tap(0xAE); [GbbrMedia]::Tap(0xAE) }
+                'open_web'  { Start-Process 'https://open.spotify.com' }
+            }
+        }
+    }
+}
+"@
+            $spBytes = [System.Text.Encoding]::Unicode.GetBytes($spBridgeCode)
+            $spEnc = [Convert]::ToBase64String($spBytes)
+            Start-Process powershell -WindowStyle Hidden -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-EncodedCommand", $spEnc) | Out-Null
+        } catch {}
         $form.Close()
     } catch {
         [System.Windows.Forms.MessageBox]::Show("Falha ao iniciar larp.exe: $($_.Exception.Message)", "Gamer Bunker BR - Erro")

@@ -23,7 +23,7 @@ from pathlib import Path
 APP_VERSION = "v5.2"
 GITHUB_RELEASE_API = "https://api.github.com/repos/sambox433/gamer-bunker-br-gta6-port/releases/latest"
 
-ENGINE_ROOT = Path("/home/sambox/.local/share/AconteseAMDLegacy/app")
+ENGINE_ROOT = Path.home() / ".local" / "share" / "AconteseAMDLegacy" / "app"
 CFG_DIR = ENGINE_ROOT / "AconteseAMDLegacy"
 TOML_PATH = CFG_DIR / "AconteseAMDLegacy-linux.toml"
 SETTINGS_PATH = CFG_DIR / "data" / "7952987A" / "settings.ini"
@@ -33,14 +33,14 @@ TC_PATH = CFG_DIR / "tc_o2a.txt"
 VISUAL_PATH = CFG_DIR / "visual_1c.txt"
 LOG_PATH = CFG_DIR / "logs" / "play.log"
 SAVES_PATH = CFG_DIR / "data" / "7952987A" / "saves"
-GAME_DIR = Path("/home/sambox/Games/GTA 6 - Grand Theft Auto VI/Game")
-DRIVER_MARK = Path("/home/sambox/.local/share/AconteseAMDLegacy/driver/em_uso.txt")
+GAME_DIR = Path("__GAME_DIR__")
+DRIVER_MARK = Path.home() / ".local" / "share" / "AconteseAMDLegacy" / "driver" / "em_uso.txt"
 BACKEND_BIN = ENGINE_ROOT / "AconteseAMDLegacy-linux"
 SPLASH_IMG = GAME_DIR / "xbs_splash.png"
-ICON_PATH = Path("/home/sambox/.local/share/BunkerBRLauncher/bunker-br-icon.svg")
-QR_PATH = Path("/home/sambox/.local/share/BunkerBRLauncher/youtube-qr.png")
+ICON_PATH = Path.home() / ".local" / "share" / "BunkerBRLauncher" / "bunker-br-icon.svg"
+QR_PATH = Path.home() / ".local" / "share" / "BunkerBRLauncher" / "youtube-qr.png"
 YOUTUBE_URL = "https://www.youtube.com/@GAMER-BUNKER-BR"
-STATE_PATH = Path("/home/sambox/.local/share/BunkerBRLauncher/state.json")
+STATE_PATH = Path.home() / ".local" / "share" / "BunkerBRLauncher" / "state.json"
 LACT_SOCK = "/run/lactd.sock"
 GPU_ID = "1002:6FDF-1002:0B31-0000:01:00.0"
 
@@ -194,6 +194,77 @@ def set_gpu_mode(mode="high"):
     return False
 
 
+def _normalize_game_dir(candidate):
+    if not candidate:
+        return None
+    raw = str(candidate).strip().strip('"').strip("'").rstrip("/")
+    if not raw or raw == "__GAME_DIR__":
+        return None
+    p = Path(raw).expanduser()
+    if p.is_file() and p.name.lower() == "game_scarlett_master.exe":
+        return p.parent
+    if (p / "game_scarlett_master.exe").is_file():
+        return p
+    if (p / "Game" / "game_scarlett_master.exe").is_file():
+        return p / "Game"
+    return None
+
+
+def _read_toml_game_dir():
+    try:
+        if TOML_PATH.exists():
+            txt = TOML_PATH.read_text(encoding="utf-8", errors="ignore")
+            m = re.search(r'^\s*game_dir\s*=\s*["\']([^"\']*)["\']', txt, flags=re.M)
+            if m:
+                return m.group(1)
+    except Exception:
+        pass
+    return ""
+
+
+def _write_toml_game_dir(path_obj):
+    try:
+        if TOML_PATH.exists():
+            txt = TOML_PATH.read_text(encoding="utf-8", errors="ignore")
+            val = json.dumps(str(path_obj))
+            if re.search(r'^\s*game_dir\s*=', txt, flags=re.M):
+                txt = re.sub(r'^(\s*game_dir\s*=\s*).*$', lambda m: f"{m.group(1)}{val}", txt, count=1, flags=re.M)
+            else:
+                txt = f"game_dir = {val}\n" + txt
+            TOML_PATH.write_text(txt, encoding="utf-8")
+    except Exception:
+        pass
+
+
+def resolve_game_dir(state=None):
+    global GAME_DIR, SPLASH_IMG
+    candidates = []
+    if state and state.get("game_dir"):
+        candidates.append(state.get("game_dir"))
+    candidates.append(str(GAME_DIR))
+    candidates.append(_read_toml_game_dir())
+
+    for cand in candidates:
+        norm = _normalize_game_dir(cand)
+        if norm is not None:
+            GAME_DIR = norm
+            SPLASH_IMG = GAME_DIR / "xbs_splash.png"
+            if state is not None:
+                state["game_dir"] = str(GAME_DIR)
+            return GAME_DIR
+
+    # Fallback: keep configured GAME_DIR if not placeholder
+    if str(GAME_DIR) == "__GAME_DIR__":
+        if state and state.get("game_dir") and str(state.get("game_dir")) != "__GAME_DIR__":
+            GAME_DIR = Path(str(state["game_dir"]))
+        else:
+            t_gd = _read_toml_game_dir()
+            if t_gd and t_gd != "__GAME_DIR__":
+                GAME_DIR = Path(t_gd)
+    SPLASH_IMG = GAME_DIR / "xbs_splash.png"
+    return GAME_DIR
+
+
 def load_state():
     default = {
         "profile": "fluido",
@@ -201,6 +272,7 @@ def load_state():
         "fg_override": "auto",
         "fps_bar": "140",
         "close_on_play": True,
+        "game_dir": "",
     }
     try:
         if STATE_PATH.exists():
@@ -208,6 +280,7 @@ def load_state():
             default.update(data)
     except Exception:
         pass
+    resolve_game_dir(default)
     return default
 
 
@@ -393,6 +466,7 @@ def read_last_fps():
 
 
 def apply_profile_files(state):
+    resolve_game_dir(state)
     p = PROFILES.get(state["profile"], PROFILES["fluido"])
     fg = p["frame_generation"]
     if state.get("fg_override") in ("2x", "off"):
@@ -837,6 +911,14 @@ def _ensure_formas_file(cache_dir):
 
 
 def launch_game(state, close_callback=None, force_reset=False):
+    resolve_game_dir(state)
+    game_exe = GAME_DIR / "game_scarlett_master.exe"
+    if not game_exe.is_file():
+        return (
+            False,
+            f"Pasta do jogo não encontrada ({GAME_DIR}). Clique em 'Pasta' e selecione a pasta Game do GTA VI!",
+        )
+
     needs_apply = (
         force_reset
         or not SETTINGS_PATH.exists()
@@ -989,6 +1071,7 @@ def launch_game(state, close_callback=None, force_reset=False):
         )
     if state.get("close_on_play", True) and close_callback:
         close_callback()
+    return (True, "")
 
 
 # ---------------- GTK3 Native Binding via ctypes ----------------
@@ -1381,8 +1464,17 @@ class GamerBunkerApp:
         gtk.gtk_box_pack_start(root, tune_card, 0, 0, 0)
 
         footer = gtk.gtk_box_new(0, 8)
+        ub_pick = gtk.gtk_button_new_with_label(_b("📂 Pasta"))
+        add_class(ub_pick, "util-btn")
+        self.connect(ub_pick, "clicked", self._on_pick_game_dir)
+        gtk.gtk_box_pack_start(footer, ub_pick, 0, 0, 0)
+
+        ub_game = gtk.gtk_button_new_with_label(_b("Jogo"))
+        add_class(ub_game, "util-btn")
+        self.connect(ub_game, "clicked", lambda: subprocess.Popen(["xdg-open", str(resolve_game_dir(self.state))]))
+        gtk.gtk_box_pack_start(footer, ub_game, 0, 0, 0)
+
         for label, target in [
-            ("Jogo", str(GAME_DIR)),
             ("Saves", str(SAVES_PATH)),
             ("Log FPS", str(LOG_PATH)),
         ]:
@@ -1488,6 +1580,59 @@ class GamerBunkerApp:
         self.state["close_on_play"] = bool(gtk.gtk_toggle_button_get_active(self.chk_close))
         save_state(self.state)
 
+    def _on_pick_game_dir(self):
+        global GAME_DIR, SPLASH_IMG
+        start_dir = str(GAME_DIR) if GAME_DIR.exists() else str(Path.home())
+        picked = ""
+        try:
+            if shutil.which("zenity"):
+                res = subprocess.run(
+                    [
+                        "zenity", "--file-selection", "--directory",
+                        "--title=Selecione a pasta 'Game' do GTA VI",
+                        f"--filename={start_dir}/",
+                    ],
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.DEVNULL,
+                    text=True,
+                )
+                if res.returncode == 0:
+                    picked = res.stdout.strip()
+            elif shutil.which("kdialog"):
+                res = subprocess.run(
+                    ["kdialog", "--getexistingdirectory", start_dir, "--title", "Selecione a pasta 'Game' do GTA VI"],
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.DEVNULL,
+                    text=True,
+                )
+                if res.returncode == 0:
+                    picked = res.stdout.strip()
+            else:
+                gtk.gtk_label_set_text(
+                    self.lbl_status,
+                    _b("Instale zenity/kdialog ou rode ./instalar-linux.sh para configurar a pasta do jogo."),
+                )
+                return
+        except Exception as exc:
+            gtk.gtk_label_set_text(self.lbl_status, _b(f"Erro ao abrir seletor de pasta: {exc}"))
+            return
+
+        if not picked:
+            return
+        norm = _normalize_game_dir(picked)
+        if norm is None:
+            gtk.gtk_label_set_text(
+                self.lbl_status,
+                _b(f"❌ game_scarlett_master.exe não encontrado em: {picked}"),
+            )
+            return
+        GAME_DIR = norm
+        SPLASH_IMG = GAME_DIR / "xbs_splash.png"
+        self.state["game_dir"] = str(GAME_DIR)
+        save_state(self.state)
+        _write_toml_game_dir(GAME_DIR)
+        gtk.gtk_label_set_text(self.lbl_status, _b(f"✅ Pasta do jogo salva: {GAME_DIR}"))
+
     def _on_gpu_auto(self):
         if set_gpu_mode("auto"):
             gtk.gtk_label_set_text(self.lbl_status, _b("GPU devolvida para modo Auto (economia em repouso)."))
@@ -1589,11 +1734,18 @@ class GamerBunkerApp:
                             shutil.copy2(sf, CFG_DIR / fn)
 
                     # 4) Atualiza scripts do launcher preservando GAME_DIR e HOME do usuario
+                    resolve_game_dir(self.state)
                     launcher_dir = Path(__file__).resolve().parent
                     new_launcher = pkg / "launcher" / "bunker_br_launcher.py"
                     if new_launcher.exists():
                         txt = new_launcher.read_text(encoding="utf-8")
                         txt = txt.replace("__GAME_DIR__", str(GAME_DIR))
+                        txt = re.sub(
+                            r'^GAME_DIR\s*=\s*Path\([^\n]*\)$',
+                            f"GAME_DIR = Path({repr(str(GAME_DIR))})",
+                            txt,
+                            flags=re.M,
+                        )
                         txt = txt.replace("/home/sambox", str(Path.home()))
                         tmp_py = launcher_dir / "bunker_br_launcher.py.new"
                         tmp_py.write_text(txt, encoding="utf-8")
@@ -1629,7 +1781,16 @@ class GamerBunkerApp:
         gtk.gtk_label_set_text(self.lbl_status, _b("Gamer Bunker BR: Boost 1330 MHz ativo • Iniciando motor..."))
 
         def worker():
-            launch_game(self.state)
+            ok, msg = launch_game(self.state)
+            if not ok:
+                def _show_err(_):
+                    gtk.gtk_button_set_label(self.btn_play, _b("▶  JOGAR GTA VI  —  GAMER BUNKER BR"))
+                    gtk.gtk_label_set_text(self.lbl_status, _b(msg))
+                    return 0
+                cb = IDLE_CB(_show_err)
+                self._refs.append(cb)
+                glib.g_idle_add(cb, None)
+                return
             if self.state.get("close_on_play", True):
                 time.sleep(1.0)
                 cb = IDLE_CB(lambda _: (gtk.gtk_main_quit(), 0)[1])
@@ -1642,7 +1803,10 @@ class GamerBunkerApp:
 def main():
     if "--play" in sys.argv:
         st = load_state()
-        launch_game(st)
+        ok, msg = launch_game(st)
+        if not ok:
+            print(msg, file=sys.stderr)
+            sys.exit(1)
         return
     if "--apply" in sys.argv:
         st = load_state()
