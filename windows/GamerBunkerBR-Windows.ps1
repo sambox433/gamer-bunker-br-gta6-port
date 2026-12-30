@@ -1,3 +1,6 @@
+$ErrorActionPreference = "Stop"
+
+try {
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 
@@ -6,6 +9,9 @@ $EngineDir = Join-Path $Root "engine\amd"
 $EnvFile = Join-Path $Root "rx580_env.txt"
 $SettingsFile = Join-Path $Root "data\7952987A\settings.ini"
 $TcFile = Join-Path $Root "tc_o2a.txt"
+$VisualFile = Join-Path $Root "visual_1c.txt"
+$LogsDir = Join-Path $Root "logs"
+$CacheDir = Join-Path $Root "cache"
 $CfgFile = Join-Path $Root "gamer_bunker_win.json"
 $GlobalCfgDir = Join-Path $env:LOCALAPPDATA "GamerBunkerBR"
 $GlobalCfgFile = Join-Path $GlobalCfgDir "config.json"
@@ -43,8 +49,13 @@ function Resolve-GameDir($raw) {
     return ""
 }
 
-function Save-LauncherCfg($gameDir, $profile, $appliedProfile) {
-    $obj = @{ game_dir = $gameDir; profile = $profile; applied_profile = $appliedProfile }
+function Save-LauncherCfg($gameDir, $profile, $appliedProfile, $enableMods) {
+    $obj = @{
+        game_dir = $gameDir
+        profile = $profile
+        applied_profile = $appliedProfile
+        enable_mods = [bool]$enableMods
+    }
     $json = $obj | ConvertTo-Json
     try { Set-Content -Path $CfgFile -Value $json -Encoding UTF8 } catch {}
     try {
@@ -53,9 +64,28 @@ function Save-LauncherCfg($gameDir, $profile, $appliedProfile) {
     } catch {}
 }
 
+function Get-FileTailText($path, $lines) {
+    if (-not (Test-Path -LiteralPath $path)) { return "" }
+    try {
+        $content = Get-Content -LiteralPath $path -Tail $lines -ErrorAction SilentlyContinue
+        if ($content) { return ($content -join "`n").Trim() }
+    } catch {}
+    return ""
+}
+
+function Format-ExitCode($code) {
+    try {
+        $uCode = [BitConverter]::ToUInt32([BitConverter]::GetBytes([int]$code), 0)
+        return ("{0} (0x{1:X8})" -f [int]$code, $uCode)
+    } catch {
+        return [string]$code
+    }
+}
+
 $GamePath = ""
 $SavedProfile = "pro"
 $AppliedProfile = ""
+$EnableMods = $false
 foreach ($cf in @($CfgFile, $GlobalCfgFile)) {
     if (Test-Path -LiteralPath $cf) {
         try {
@@ -67,6 +97,7 @@ foreach ($cf in @($CfgFile, $GlobalCfgFile)) {
             if ($cf -eq $CfgFile -or -not (Test-Path -LiteralPath $CfgFile)) {
                 if ($cfg.profile) { $SavedProfile = $cfg.profile }
                 if ($cfg.applied_profile) { $AppliedProfile = $cfg.applied_profile }
+                if ($null -ne $cfg.enable_mods) { $EnableMods = [bool]$cfg.enable_mods }
             }
         } catch {}
     }
@@ -92,7 +123,7 @@ if (-not $GamePath) {
 $Profiles = @{
     "pro" = @{
         Name = "GAMER BUNKER PRO (Nitido + Cores + 2 Cascatas) - Recomendado"
-        Desc = "1920x1080 + DittoSR Perf (0.72) + Vibrance 0ms + 2 Cascatas Solares + Mod Menu F4"
+        Desc = "1920x1080 + DittoSR Perf (0.72) + Vibrance 0ms + 2 Cascatas Solares"
         Res = "1920x1080"; Upscaler = "dittosr"; Mode = "performance"; Sharp = "off"; Rcas = "0.32"; FG = "off"; FGType = "mvfg"
         Obj = "0.75"; Grass = "0.5"; SmallCull = "1"; TexUp = "40"; Traffic = "0.25"; Crowd = "0.25"; Lod = "0.30"
         Cascades = "2"; PhaseRate = "24:2;25:0;26:0;44:0;40:0"; DirShadow = "0.55"; ReflDist = "0.35"; ReflStart = "15"; ReflEnd = "40"
@@ -101,7 +132,7 @@ $Profiles = @{
     }
     "bruto" = @{
         Name = "GAMER BUNKER 30+ BRUTO (Sem FG) - Maximo FPS Nativo"
-        Desc = "1664x936 + DittoSR Perf (0.72) + DirectStorage 128 MB + 1 Cascata + Mod Menu F4"
+        Desc = "1664x936 + DittoSR Perf (0.72) + DirectStorage 128 MB + 1 Cascata"
         Res = "1664x936"; Upscaler = "dittosr"; Mode = "performance"; Sharp = "off"; Rcas = "0.32"; FG = "off"; FGType = "mvfg"
         Obj = "0.5"; Grass = "0.25"; SmallCull = "1"; TexUp = "40"; Traffic = "0.20"; Crowd = "0.20"; Lod = "0.26"
         Cascades = "1"; PhaseRate = "24:0;25:0;26:0;44:0;40:0"; DirShadow = "0.22"; ReflDist = "0.35"; ReflStart = "15"; ReflEnd = "40"
@@ -110,7 +141,7 @@ $Profiles = @{
     }
     "realismo" = @{
         Name = "GAMER BUNKER REALISMO (1080p Balanced) - Visual Top"
-        Desc = "1920x1080 + DittoSR Balanced + Vibrance 0ms + 2 Cascatas Solares + Mod Menu F4"
+        Desc = "1920x1080 + DittoSR Balanced + Vibrance 0ms + 2 Cascatas Solares"
         Res = "1920x1080"; Upscaler = "dittosr"; Mode = "balanced"; Sharp = "off"; Rcas = "0.30"; FG = "off"; FGType = "mvfg"
         Obj = "0.75"; Grass = "0.5"; SmallCull = "1"; TexUp = "40"; Traffic = "0.30"; Crowd = "0.30"; Lod = "0.30"
         Cascades = "2"; PhaseRate = "24:2;25:0;26:0;44:0;40:0"; DirShadow = "0.55"; ReflDist = "0.35"; ReflStart = "15"; ReflEnd = "40"
@@ -121,8 +152,8 @@ $Profiles = @{
 
 function Apply-Profile($key) {
     $p = $Profiles[$key]
-    if (Test-Path $SettingsFile) {
-        $txt = Get-Content $SettingsFile -Raw
+    if (Test-Path -LiteralPath $SettingsFile) {
+        $txt = Get-Content -LiteralPath $SettingsFile -Raw
         $reps = @{
             "resolution" = $p.Res
             "frame_rate" = "60"
@@ -198,11 +229,49 @@ function Apply-Profile($key) {
         "hair_quality 1"
     )
     Set-Content -Path $TcFile -Value ($tcLines -join "`r`n") -Encoding ASCII
+
+    $visualLines = @(
+        "cascadeshadows.maxCascades $($p.Cascades)"
+        "screenshadownear.numsamplesmin 8"
+        "screenshadownear.numsamplesmax 8"
+        "screenshadowfar.numsamplesmin 8"
+        "screenshadowfar.numsamplesmax 8"
+        "worldheightshadow.numsamplesmax 4"
+        "imposter.trees.verticalsplit.maxdistance 56"
+        "misc.fog.precision 0.25"
+        "misc.fog.precision_low 0.15"
+    )
+    Set-Content -Path $VisualFile -Value ($visualLines -join "`r`n") -Encoding ASCII
+}
+
+function Start-GtaProcess($larpExe, $exe, $engineDir, $logs, $useMods) {
+    New-Item -ItemType Directory -Force -Path $logs | Out-Null
+    New-Item -ItemType Directory -Force -Path $CacheDir | Out-Null
+    $playLog = Join-Path $logs "play.log"
+    $playErrLog = Join-Path $logs "play_err.log"
+    try { if (Test-Path -LiteralPath $playLog) { Remove-Item -LiteralPath $playLog -Force -ErrorAction SilentlyContinue } } catch {}
+    try { if (Test-Path -LiteralPath $playErrLog) { Remove-Item -LiteralPath $playErrLog -Force -ErrorAction SilentlyContinue } } catch {}
+
+    [System.Environment]::SetEnvironmentVariable("LARP_NO_MODS", $(if ($useMods) { "0" } else { "1" }), "Process")
+    [System.Environment]::SetEnvironmentVariable("VKD3D_SHADER_CACHE_PATH", $CacheDir, "Process")
+
+    $argsStr = "run `"$exe`" --console series-s --stream-budget 3200 --execute -- -skipToIIS"
+    $proc = Start-Process -FilePath $larpExe -ArgumentList $argsStr -WorkingDirectory $engineDir -RedirectStandardOutput $playLog -RedirectStandardError $playErrLog -NoNewWindow -PassThru
+
+    $modeTag = if ($useMods) { "c/ F4" } else { "Modo Seguro" }
+    for ($i = 1; $i -le 24; $i++) {
+        $sec = [Math]::Ceiling($i / 2.0)
+        $btnPlay.Text = "INICIANDO GTA VI ($modeTag)... aguarde (${sec}s)"
+        [System.Windows.Forms.Application]::DoEvents()
+        Start-Sleep -Milliseconds 500
+        if ($proc.HasExited) { break }
+    }
+    return $proc
 }
 
 $form = New-Object System.Windows.Forms.Form
-$form.Text = "Gamer Bunker BR v5.2 - GTA VI (Radio Spotify F4 + F10 Janela Central + Auto-Update)"
-$form.Size = New-Object System.Drawing.Size(720, 565)
+$form.Text = "Gamer Bunker BR v5.2 - GTA VI (Modo Seguro Windows + F10 Janela Central + Auto-Update)"
+$form.Size = New-Object System.Drawing.Size(720, 605)
 $form.StartPosition = "CenterScreen"
 $form.BackColor = [System.Drawing.Color]::FromArgb(14, 18, 30)
 $form.ForeColor = [System.Drawing.Color]::White
@@ -217,14 +286,14 @@ $lblTitle.AutoSize = $true
 $form.Controls.Add($lblTitle)
 
 $lblSub = New-Object System.Windows.Forms.Label
-$lblSub.Text = "RADIO SPOTIFY NO F4  |  F10 JANELA CENTRAL (ROSA & AZUL)  |  2.714 SKINS SEM LOOP"
+$lblSub.Text = "MODO SEGURO WINDOWS  |  F10 JANELA CENTRAL (ROSA & AZUL)  |  LOGS + AUTO-UPDATE"
 $lblSub.Font = New-Object System.Drawing.Font("Segoe UI", 8.5, [System.Drawing.FontStyle]::Bold)
 $lblSub.ForeColor = [System.Drawing.Color]::FromArgb(0, 229, 255)
 $lblSub.Location = New-Object System.Drawing.Point(22, 54)
 $lblSub.AutoSize = $true
 $form.Controls.Add($lblSub)
 
-if (Test-Path $QrFile) {
+if (Test-Path -LiteralPath $QrFile) {
     $pic = New-Object System.Windows.Forms.PictureBox
     $pic.Image = [System.Drawing.Image]::FromFile($QrFile)
     $pic.SizeMode = "StretchImage"
@@ -282,7 +351,7 @@ $btnBrowse.Add_Click({
         $resolved = Resolve-GameDir $fbd.SelectedPath
         if ($resolved) {
             $txtPath.Text = $resolved
-            Save-LauncherCfg $resolved $ProfileOrder[$cmbProfile.SelectedIndex] $script:AppliedProfile
+            Save-LauncherCfg $resolved $ProfileOrder[$cmbProfile.SelectedIndex] $script:AppliedProfile $chkMods.Checked
         } else {
             $txtPath.Text = $fbd.SelectedPath
         }
@@ -324,7 +393,7 @@ $btnReset.Add_Click({
     $pk = $ProfileOrder[$cmbProfile.SelectedIndex]
     Apply-Profile $pk
     $script:AppliedProfile = $pk
-    Save-LauncherCfg $txtPath.Text.Trim() $pk $pk
+    Save-LauncherCfg $txtPath.Text.Trim() $pk $pk $chkMods.Checked
     $lblDesc.Text = "Padrao restaurado: $($Profiles[$pk].Desc)"
     [System.Windows.Forms.MessageBox]::Show("Padrao do perfil '$($Profiles[$pk].Name)' restaurado com sucesso!", "Gamer Bunker BR")
 })
@@ -350,11 +419,23 @@ try {
 $tdrStatus = if ($tdrVal -ge 8) { "Anti-Crash GPU (TdrDelay ${tdrVal}s): ATIVO" } else { "Anti-Crash GPU (TdrDelay ${tdrVal}s padrao): clique em 'Corrigir Anti-Crash' abaixo!" }
 
 $lblInfo = New-Object System.Windows.Forms.Label
-$lblInfo.Text = "v5.2: Novo controle Radio Spotify / Musica direto no F4 (Play/Pause/Proxima/Vol + Auto-Mutar radio do carro)!`nF10 Janela Central Rosa & Azul + 2.714 Skins Sem Loop + Limpar Policia Total + Fiat Uno + Auto-Update.`n$tdrStatus"
+$lblInfo.Text = "v5.2 Fix Windows: Mod Menu F4 agora e OPCIONAL (evita crash d3d11.dll/dxgi.dll no Windows nativo)!`nSe o jogo fechar, o launcher agora captura logs\play.log e play_err.log e mostra o diagnostico na tela.`n$tdrStatus"
 $lblInfo.ForeColor = if ($tdrVal -ge 8) { [System.Drawing.Color]::FromArgb(140, 240, 185) } else { [System.Drawing.Color]::FromArgb(255, 213, 79) }
-$lblInfo.Location = New-Object System.Drawing.Point(22, 282)
-$lblInfo.Size = New-Object System.Drawing.Size(665, 65)
+$lblInfo.Location = New-Object System.Drawing.Point(22, 278)
+$lblInfo.Size = New-Object System.Drawing.Size(665, 62)
 $form.Controls.Add($lblInfo)
+
+$chkMods = New-Object System.Windows.Forms.CheckBox
+$chkMods.Text = "Ativar Mod Menu F4 + Spotify (Experimental no Windows - desmarque se o jogo fechar)"
+$chkMods.Checked = $EnableMods
+$chkMods.Font = New-Object System.Drawing.Font("Segoe UI", 9, [System.Drawing.FontStyle]::Bold)
+$chkMods.ForeColor = [System.Drawing.Color]::FromArgb(255, 180, 220)
+$chkMods.Location = New-Object System.Drawing.Point(22, 344)
+$chkMods.Size = New-Object System.Drawing.Size(665, 24)
+$chkMods.Add_CheckedChanged({
+    Save-LauncherCfg $txtPath.Text.Trim() $ProfileOrder[$cmbProfile.SelectedIndex] $script:AppliedProfile $chkMods.Checked
+})
+$form.Controls.Add($chkMods)
 
 $btnFix = New-Object System.Windows.Forms.Button
 $btnFix.Text = if ($tdrVal -ge 8) { "Anti-Crash Windows Ativo (TdrDelay ${tdrVal}s)" } else { "Corrigir Anti-Crash Windows (TdrDelay 10s + Firewall 8087)" }
@@ -362,11 +443,11 @@ $btnFix.Font = New-Object System.Drawing.Font("Segoe UI", 9.5, [System.Drawing.F
 $btnFix.BackColor = if ($tdrVal -ge 8) { [System.Drawing.Color]::FromArgb(26, 94, 58) } else { [System.Drawing.Color]::FromArgb(196, 98, 0) }
 $btnFix.ForeColor = [System.Drawing.Color]::White
 $btnFix.FlatStyle = "Flat"
-$btnFix.Location = New-Object System.Drawing.Point(22, 355)
-$btnFix.Size = New-Object System.Drawing.Size(665, 36)
+$btnFix.Location = New-Object System.Drawing.Point(22, 376)
+$btnFix.Size = New-Object System.Drawing.Size(665, 34)
 $btnFix.Add_Click({
     $fixBat = Join-Path $Root "Anti-Crash-Windows-Admin.bat"
-    if (Test-Path $fixBat) {
+    if (Test-Path -LiteralPath $fixBat) {
         Start-Process -FilePath $fixBat -WorkingDirectory $Root
     } else {
         Start-Process powershell -Verb RunAs -ArgumentList '-NoProfile -ExecutionPolicy Bypass -Command "New-ItemProperty -Path HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers -Name TdrDelay -PropertyType DWord -Value 10 -Force | Out-Null; New-ItemProperty -Path HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers -Name TdrDdiDelay -PropertyType DWord -Value 10 -Force | Out-Null; Write-Host ''TdrDelay = 10s aplicado! Reinicie o PC uma vez.'' -ForegroundColor Green; Pause"'
@@ -375,27 +456,27 @@ $btnFix.Add_Click({
 $form.Controls.Add($btnFix)
 
 $btnPhone = New-Object System.Windows.Forms.Button
-$btnPhone.Text = "Celular do Jason (QR Wi-Fi)"
-$btnPhone.Font = New-Object System.Drawing.Font("Segoe UI", 9.5, [System.Drawing.FontStyle]::Bold)
+$btnPhone.Text = "Celular do Jason (QR)"
+$btnPhone.Font = New-Object System.Drawing.Font("Segoe UI", 9, [System.Drawing.FontStyle]::Bold)
 $btnPhone.BackColor = [System.Drawing.Color]::FromArgb(0, 151, 178)
 $btnPhone.ForeColor = [System.Drawing.Color]::White
 $btnPhone.FlatStyle = "Flat"
-$btnPhone.Location = New-Object System.Drawing.Point(22, 400)
-$btnPhone.Size = New-Object System.Drawing.Size(235, 38)
+$btnPhone.Location = New-Object System.Drawing.Point(22, 418)
+$btnPhone.Size = New-Object System.Drawing.Size(182, 38)
 $btnPhone.Add_Click({
     $bat = Join-Path $Root "Celular-do-Jason-Windows.bat"
-    if (Test-Path $bat) { Start-Process -FilePath $bat -WorkingDirectory $Root }
+    if (Test-Path -LiteralPath $bat) { Start-Process -FilePath $bat -WorkingDirectory $Root }
 })
 $form.Controls.Add($btnPhone)
 
 $btnUpdate = New-Object System.Windows.Forms.Button
 $btnUpdate.Text = "Verificar Atualizacao"
-$btnUpdate.Font = New-Object System.Drawing.Font("Segoe UI", 9.5, [System.Drawing.FontStyle]::Bold)
+$btnUpdate.Font = New-Object System.Drawing.Font("Segoe UI", 9, [System.Drawing.FontStyle]::Bold)
 $btnUpdate.BackColor = [System.Drawing.Color]::FromArgb(46, 125, 50)
 $btnUpdate.ForeColor = [System.Drawing.Color]::White
 $btnUpdate.FlatStyle = "Flat"
-$btnUpdate.Location = New-Object System.Drawing.Point(265, 400)
-$btnUpdate.Size = New-Object System.Drawing.Size(185, 38)
+$btnUpdate.Location = New-Object System.Drawing.Point(212, 418)
+$btnUpdate.Size = New-Object System.Drawing.Size(150, 38)
 $btnUpdate.Add_Click({
     try {
         [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -444,23 +525,23 @@ $btnUpdate.Add_Click({
         $copyFiles = @("GamerBunkerBR-Windows.ps1", "GamerBunkerBR-Windows.bat", "GamerBunkerBR-Phone-Windows.ps1", "rx580_env.txt", "visual_1c.txt", "PROVENANCE.md", "LEIA-ME.md")
         foreach ($cf in $copyFiles) {
             $sf = Join-Path $pkgRoot.FullName $cf
-            if (Test-Path $sf) { Copy-Item -Path $sf -Destination (Join-Path $Root $cf) -Force }
+            if (Test-Path -LiteralPath $sf) { Copy-Item -LiteralPath $sf -Destination (Join-Path $Root $cf) -Force }
         }
         $srcLarp = Join-Path $pkgRoot.FullName "engine\amd\larp.exe"
-        if (Test-Path $srcLarp) { Copy-Item -Path $srcLarp -Destination (Join-Path $EngineDir "larp.exe") -Force }
+        if (Test-Path -LiteralPath $srcLarp) { Copy-Item -LiteralPath $srcLarp -Destination (Join-Path $EngineDir "larp.exe") -Force }
         $srcMods = Join-Path $pkgRoot.FullName "engine\amd\mods"
-        if (Test-Path $srcMods) {
+        if (Test-Path -LiteralPath $srcMods) {
             $dstMods = Join-Path $EngineDir "mods"
             New-Item -ItemType Directory -Force -Path $dstMods | Out-Null
             Copy-Item -Path (Join-Path $srcMods "*") -Destination $dstMods -Recurse -Force
         }
         $srcPatches = Join-Path $pkgRoot.FullName "patches"
-        if (Test-Path $srcPatches) {
+        if (Test-Path -LiteralPath $srcPatches) {
             $dstPatches = Join-Path $Root "patches"
             New-Item -ItemType Directory -Force -Path $dstPatches | Out-Null
             Copy-Item -Path (Join-Path $srcPatches "*") -Destination $dstPatches -Recurse -Force
         }
-        Remove-Item -Path $tmpDir -Recurse -Force -ErrorAction SilentlyContinue
+        Remove-Item -LiteralPath $tmpDir -Recurse -Force -ErrorAction SilentlyContinue
         $btnUpdate.Text = "Atualizado ($remoteTag)!"
         [System.Windows.Forms.MessageBox]::Show("Atualizado para $remoteTag com sucesso!`nSeus saves e configuracoes foram mantidos. Feche e abra o Gamer Bunker BR novamente.", "Gamer Bunker BR - Sucesso")
     } catch {
@@ -471,14 +552,28 @@ $btnUpdate.Add_Click({
 })
 $form.Controls.Add($btnUpdate)
 
+$btnLogs = New-Object System.Windows.Forms.Button
+$btnLogs.Text = "Abrir Logs"
+$btnLogs.Font = New-Object System.Drawing.Font("Segoe UI", 9, [System.Drawing.FontStyle]::Bold)
+$btnLogs.BackColor = [System.Drawing.Color]::FromArgb(62, 74, 108)
+$btnLogs.ForeColor = [System.Drawing.Color]::White
+$btnLogs.FlatStyle = "Flat"
+$btnLogs.Location = New-Object System.Drawing.Point(370, 418)
+$btnLogs.Size = New-Object System.Drawing.Size(100, 38)
+$btnLogs.Add_Click({
+    New-Item -ItemType Directory -Force -Path $LogsDir | Out-Null
+    Start-Process "explorer.exe" -ArgumentList "`"$LogsDir`""
+})
+$form.Controls.Add($btnLogs)
+
 $btnPix = New-Object System.Windows.Forms.Button
 $btnPix.Text = "Apoiar (LivePix)"
-$btnPix.Font = New-Object System.Drawing.Font("Segoe UI", 9.5, [System.Drawing.FontStyle]::Bold)
+$btnPix.Font = New-Object System.Drawing.Font("Segoe UI", 9, [System.Drawing.FontStyle]::Bold)
 $btnPix.BackColor = [System.Drawing.Color]::FromArgb(230, 145, 0)
 $btnPix.ForeColor = [System.Drawing.Color]::Black
 $btnPix.FlatStyle = "Flat"
-$btnPix.Location = New-Object System.Drawing.Point(458, 400)
-$btnPix.Size = New-Object System.Drawing.Size(152, 38)
+$btnPix.Location = New-Object System.Drawing.Point(478, 418)
+$btnPix.Size = New-Object System.Drawing.Size(134, 38)
 $btnPix.Add_Click({ Start-Process "https://livepix.gg/gamerbunkerbr" })
 $form.Controls.Add($btnPix)
 
@@ -488,10 +583,10 @@ $btnAbout.Font = New-Object System.Drawing.Font("Segoe UI", 9, [System.Drawing.F
 $btnAbout.BackColor = [System.Drawing.Color]::FromArgb(32, 42, 68)
 $btnAbout.ForeColor = [System.Drawing.Color]::White
 $btnAbout.FlatStyle = "Flat"
-$btnAbout.Location = New-Object System.Drawing.Point(618, 400)
-$btnAbout.Size = New-Object System.Drawing.Size(69, 38)
+$btnAbout.Location = New-Object System.Drawing.Point(620, 418)
+$btnAbout.Size = New-Object System.Drawing.Size(67, 38)
 $btnAbout.Add_Click({
-    [System.Windows.Forms.MessageBox]::Show("Gamer Bunker BR v5.2 (Motor proprio compilado em Rust/HLSL, GPL-3.0)`nCanal Oficial: https://www.youtube.com/@GAMER-BUNKER-BR`nMod Menu F4: MOD GAMER BUNKER BR + Radio Spotify (base ViceHook/ViceMenu v0.37.0, MIT)`n`nBase de motor: Acontese AMD Legacy 1.20.0 (Equipe Acontese) / LarpCity`nCodigo-fonte original: https://git.gtahub.st/baianoleek2/acontese-amd-legacy`nDiscord da base: https://discord.gg/nJYdTDy462`nPatch completo e licencas em patches/, PROVENANCE.md e LICENSE.", "Sobre - Gamer Bunker BR v5.2")
+    [System.Windows.Forms.MessageBox]::Show("Gamer Bunker BR v5.2 (Motor proprio compilado em Rust/HLSL, GPL-3.0)`nCanal Oficial: https://www.youtube.com/@GAMER-BUNKER-BR`nMod Menu F4 (Opcional no Windows): ViceHook/ViceMenu v0.37.0 (MIT)`n`nBase de motor: Acontese AMD Legacy 1.20.0 (Equipe Acontese) / LarpCity`nCodigo-fonte original: https://git.gtahub.st/baianoleek2/acontese-amd-legacy`nDiscord da base: https://discord.gg/nJYdTDy462`nPatch completo e licencas em patches/, PROVENANCE.md e LICENSE.", "Sobre - Gamer Bunker BR v5.2")
 })
 $form.Controls.Add($btnAbout)
 
@@ -501,8 +596,8 @@ $btnPlay.Font = New-Object System.Drawing.Font("Segoe UI", 13, [System.Drawing.F
 $btnPlay.BackColor = [System.Drawing.Color]::FromArgb(255, 46, 136)
 $btnPlay.ForeColor = [System.Drawing.Color]::White
 $btnPlay.FlatStyle = "Flat"
-$btnPlay.Location = New-Object System.Drawing.Point(22, 448)
-$btnPlay.Size = New-Object System.Drawing.Size(665, 56)
+$btnPlay.Location = New-Object System.Drawing.Point(22, 466)
+$btnPlay.Size = New-Object System.Drawing.Size(665, 58)
 $btnPlay.Add_Click({
     $rawInput = $txtPath.Text.Trim()
     $g = Resolve-GameDir $rawInput
@@ -514,24 +609,26 @@ $btnPlay.Add_Click({
     $exe = Join-Path $g "game_scarlett_master.exe"
     $pk = $ProfileOrder[$cmbProfile.SelectedIndex]
     $p = $Profiles[$pk]
-    if ((-not (Test-Path $SettingsFile)) -or ($script:AppliedProfile -ne $pk)) {
+    $useMods = [bool]$chkMods.Checked
+    if ((-not (Test-Path -LiteralPath $SettingsFile)) -or ($script:AppliedProfile -ne $pk)) {
         Apply-Profile $pk
         $script:AppliedProfile = $pk
     }
-    Save-LauncherCfg $g $pk $script:AppliedProfile
+    Save-LauncherCfg $g $pk $script:AppliedProfile $useMods
 
-    $logs = Join-Path $Root "logs"
-    New-Item -ItemType Directory -Force -Path $logs | Out-Null
-    Get-Content $EnvFile | ForEach-Object {
+    New-Item -ItemType Directory -Force -Path $LogsDir | Out-Null
+    New-Item -ItemType Directory -Force -Path $CacheDir | Out-Null
+    Get-Content -LiteralPath $EnvFile | ForEach-Object {
         $line = $_.Trim()
         if ($line -and -not $line.StartsWith("#") -and $line.Contains("=")) {
             $kv = $line.Split("=", 2)
-            $val = $kv[1].Replace("{launcher}", $Root).Replace("{logs}", $logs)
+            $val = $kv[1].Replace("{launcher}", $Root).Replace("{logs}", $LogsDir)
             [System.Environment]::SetEnvironmentVariable($kv[0].Trim(), $val, "Process")
         }
     }
-    # Motor 0.5.0 Windows (Noite + TV + Luz Interna + +12% FPS + Zero Crash de memoria/colisoes):
+    # Variaveis calibradas Gamer Bunker BR v5.2 Windows
     [System.Environment]::SetEnvironmentVariable("VKD3D_CONFIG", "no_staggered_submit", "Process")
+    [System.Environment]::SetEnvironmentVariable("VKD3D_SHADER_CACHE_PATH", $CacheDir, "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_MESH_IB", "64", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_MESH_SOFT", $null, "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_MESH_PSO_DEDUP", $null, "Process")
@@ -543,7 +640,7 @@ $btnPlay.Add_Click({
     [System.Environment]::SetEnvironmentVariable("LARP_STALL_S", $null, "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_STACKS_AT_KILL", $null, "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_PHASE_RATE", $p.PhaseRate, "Process")
-    [System.Environment]::SetEnvironmentVariable("LARP_NO_MODS", "0", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_NO_MODS", $(if ($useMods) { "0" } else { "1" }), "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_GBBR_COLOR", "1", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_PANEL_COLOR", "gamerbunker", "Process")
     [System.Environment]::SetEnvironmentVariable("GBBR_VERSION", "v5.2", "Process")
@@ -573,29 +670,58 @@ $btnPlay.Add_Click({
     [System.Environment]::SetEnvironmentVariable("LARP_LOD_SCALE", $p.Lod, "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_GAME_DIR", $g, "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_DATA_DIR", (Join-Path $Root "data"), "Process")
-    [System.Environment]::SetEnvironmentVariable("LARP_CACHE_DIR", (Join-Path $Root "cache"), "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_CACHE_DIR", $CacheDir, "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_FSR_PATH", (Join-Path $EngineDir "fsr"), "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_DITTOSR_PATH", (Join-Path $EngineDir "dittosr"), "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_LOG", "info", "Process")
+
     $larpExe = Join-Path $EngineDir "larp.exe"
-    if (-not (Test-Path $larpExe)) {
+    if (-not (Test-Path -LiteralPath $larpExe)) {
         [System.Windows.Forms.MessageBox]::Show("Arquivo engine\amd\larp.exe nao encontrado! Verifique se voce extraiu o ZIP inteiro ou se o Windows Defender/antivirus colocou em quarentena.", "Gamer Bunker BR - Erro")
         return
     }
-    $playLog = Join-Path $logs "play.log"
+
+    $btnPlay.Enabled = $false
+    $playLog = Join-Path $LogsDir "play.log"
+    $playErrLog = Join-Path $LogsDir "play_err.log"
+    $vkLog = Join-Path $LogsDir "vkd3d.log"
+    $fellBackSafe = $false
+
     try {
-        $proc = Start-Process -FilePath $larpExe -ArgumentList "run `"$exe`" --console series-s --stream-budget 3200 --execute -- -skipToIIS" -WorkingDirectory $EngineDir -PassThru
-        Start-Sleep -Seconds 3
+        $proc = Start-GtaProcess $larpExe $exe $EngineDir $LogsDir $useMods
+        if ($proc.HasExited -and $useMods) {
+            # Auto-recuperacao: se o Mod Menu F4 fechou o jogo (conflito d3d11.dll/dxgi.dll), tenta Modo Seguro!
+            $useMods = $false
+            $chkMods.Checked = $false
+            Save-LauncherCfg $g $pk $script:AppliedProfile $false
+            $fellBackSafe = $true
+            $proc = Start-GtaProcess $larpExe $exe $EngineDir $LogsDir $false
+        }
+
         if ($proc.HasExited) {
-            $tail = ""
-            if (Test-Path $playLog) { $tail = (Get-Content $playLog -Tail 12) -join "`n" }
-            [System.Windows.Forms.MessageBox]::Show("O jogo fechou logo ao iniciar (codigo $($proc.ExitCode)).`n`nCausas comuns no Windows 10:`n1. Instale o Visual C++ Redistributable 2015-2022 (x64)`n2. Atualize o driver da placa de video (Vulkan/DX12)`n3. Clique em 'Corrigir Anti-Crash Windows'`n`nLog:`n$tail", "Gamer Bunker BR - Diagnostico")
+            $codeTxt = Format-ExitCode $proc.ExitCode
+            $errTail = Get-FileTailText $playErrLog 15
+            $outTail = Get-FileTailText $playLog 15
+            $vkTail = Get-FileTailText $vkLog 15
+            $diagParts = @()
+            if ($errTail) { $diagParts += "--- play_err.log ---`n$errTail" }
+            if ($outTail) { $diagParts += "--- play.log ---`n$outTail" }
+            if ($vkTail) { $diagParts += "--- vkd3d.log ---`n$vkTail" }
+            $diagTxt = if ($diagParts.Count -gt 0) { $diagParts -join "`n`n" } else { "(Nenhum texto gravado nos logs - possivel bloqueio do antivirus ou falta do Visual C++ 2015-2022 x64)" }
+            if ($diagTxt.Length -gt 1400) { $diagTxt = $diagTxt.Substring($diagTxt.Length - 1400) }
+
+            $btnPlay.Text = "JOGAR GTA VI  -  GAMER BUNKER BR v5.2"
+            $btnPlay.Enabled = $true
+            [System.Windows.Forms.MessageBox]::Show("O jogo fechou logo ao iniciar!`nCodigo de saida: $codeTxt`n`nCausas comuns no Windows 10/11:`n1. Instale o Visual C++ Redistributable 2015-2022 (x64)`n2. Atualize o driver da placa de video (Vulkan/DX12)`n3. Desative antivirus ou adicione a pasta do launcher nas exclusoes`n4. Clique em 'Corrigir Anti-Crash Windows' e reinicie o PC`n`nLogs salvos em: $LogsDir`n`n$diagTxt", "Gamer Bunker BR v5.2 - Diagnostico de Crash")
             return
         }
-        # Inicia ponte leve de controle Spotify/Midia apos larp.exe abrir (Base64 + carencia de 15s!)
-        try {
-            $spCmdFile = Join-Path $EngineDir "mods\scripts\01_gamer_bunker_br\spotify_cmd.txt"
-            $spEsc = $spCmdFile.Replace("'", "''")
-            $spBridgeCode = @"
+
+        if ($useMods) {
+            # Inicia ponte leve de controle Spotify/Midia somente quando Mod Menu F4 estiver ativo e o jogo aberto!
+            try {
+                $spCmdFile = Join-Path $EngineDir "mods\scripts\01_gamer_bunker_br\spotify_cmd.txt"
+                $spEsc = $spCmdFile.Replace("'", "''")
+                $spBridgeCode = @"
 Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class GbbrMedia { [DllImport("user32.dll")] public static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra); public static void Tap(byte vk){ keybd_event(vk,0,0,UIntPtr.Zero); keybd_event(vk,0,2,UIntPtr.Zero); } }'
 `$f = '$spEsc'
 `$last = ''
@@ -622,15 +748,35 @@ while (`$true) {
     }
 }
 "@
-            $spBytes = [System.Text.Encoding]::Unicode.GetBytes($spBridgeCode)
-            $spEnc = [Convert]::ToBase64String($spBytes)
-            Start-Process powershell -WindowStyle Hidden -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-EncodedCommand", $spEnc) | Out-Null
-        } catch {}
+                $spBytes = [System.Text.Encoding]::Unicode.GetBytes($spBridgeCode)
+                $spEnc = [Convert]::ToBase64String($spBytes)
+                Start-Process powershell -WindowStyle Hidden -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-EncodedCommand", $spEnc) | Out-Null
+            } catch {}
+        }
+
+        if ($fellBackSafe) {
+            [System.Windows.Forms.MessageBox]::Show("O Mod Menu F4 fechou o jogo neste PC (incompatibilidade d3d11.dll/dxgi.dll), entao iniciamos automaticamente em Modo Seguro (sem F4)!`nO jogo ja esta rodando e o Modo Seguro foi salvo como padrao.", "Gamer Bunker BR - Modo Seguro Ativado")
+        }
         $form.Close()
     } catch {
+        $btnPlay.Text = "JOGAR GTA VI  -  GAMER BUNKER BR v5.2"
+        $btnPlay.Enabled = $true
         [System.Windows.Forms.MessageBox]::Show("Falha ao iniciar larp.exe: $($_.Exception.Message)", "Gamer Bunker BR - Erro")
     }
 })
 $form.Controls.Add($btnPlay)
 
 [void]$form.ShowDialog()
+} catch {
+    $errMsg = "Erro fatal no launcher Gamer Bunker BR v5.2:`r`n$($_.Exception.ToString())`r`n`r`nLinha: $($_.InvocationInfo.ScriptLineNumber)"
+    try {
+        $fallbackLogs = Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) "logs"
+        New-Item -ItemType Directory -Force -Path $fallbackLogs | Out-Null
+        Set-Content -Path (Join-Path $fallbackLogs "launcher_err.log") -Value $errMsg -Encoding ASCII
+    } catch {}
+    try {
+        Add-Type -AssemblyName System.Windows.Forms -ErrorAction SilentlyContinue
+        [System.Windows.Forms.MessageBox]::Show($errMsg, "Gamer Bunker BR v5.2 - Erro no Launcher") | Out-Null
+    } catch {}
+    exit 1
+}

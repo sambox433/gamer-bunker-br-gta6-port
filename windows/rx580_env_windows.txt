@@ -1,7 +1,7 @@
-# Gamer Bunker BR v5.2 — Configuracao estavel Windows 10/11 (Radio Spotify F4 + F10 Janela Central Rosa & Azul)
+# Gamer Bunker BR v5.2 - Configuracao estavel Windows 10/11 (Modo Seguro + F10 Janela Central Rosa & Azul)
 
-LARP_CAPTION_NAME=Gamer Bunker BR v5.2 — Grand Theft Auto VI
-LARP_NO_MODS=0
+LARP_CAPTION_NAME=Gamer Bunker BR v5.2 - Grand Theft Auto VI
+LARP_NO_MODS=1
 LARP_GBBR_COLOR=1
 LARP_PANEL_COLOR=gamerbunker
 GBBR_VERSION=v5.2
@@ -89,7 +89,7 @@ LARP_PIPELINE_WAIT_MS=20
 VKD3D_CONFIG=no_staggered_submit
 DISABLE_VULKAN_OBS_CAPTURE=1
 DISABLE_RTSS_LAYER=1
-LARP_LOG=warn
+LARP_LOG=info
 VKD3D_DEBUG=err
 VKD3D_LOG_FILE={logs}\vkd3d.log
 DXVK_LOG_PATH={logs}
