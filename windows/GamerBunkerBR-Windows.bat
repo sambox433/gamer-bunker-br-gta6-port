@@ -1,11 +1,11 @@
 @echo off
 cd /d "%~dp0"
-title Gamer Bunker BR v5.3 - Windows 10/11 Launcher
+title Gamer Bunker BR v5.4 - Windows 10/11 Launcher
 
 set "PS=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
 if not exist "%PS%" set "PS=powershell"
 
-echo Iniciando Gamer Bunker BR v5.3 (Windows 10/11)...
+echo Iniciando Gamer Bunker BR v5.4 (Windows 10/11)...
 echo Desbloqueando arquivos contra bloqueio de download do Windows...
 "%PS%" -NoProfile -ExecutionPolicy Bypass -Command "try { Get-ChildItem -LiteralPath '%~dp0' -Recurse -ErrorAction SilentlyContinue | Unblock-File -ErrorAction SilentlyContinue } catch {}" >nul 2>&1
 
@@ -22,7 +22,7 @@ goto END
 :SHOW_ERR
 echo.
 echo ==============================================================
-echo  ERRO AO ABRIR O LAUNCHER GAMER BUNKER BR v5.3 (WINDOWS 10/11)
+echo  ERRO AO ABRIR O LAUNCHER GAMER BUNKER BR v5.4 (WINDOWS 10/11)
 echo  Codigo de saida: %EXITCODE%
 echo ==============================================================
 if exist "%~dp0logs\launcher_err.log" (

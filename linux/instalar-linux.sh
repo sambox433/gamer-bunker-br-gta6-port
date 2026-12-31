@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -e
 echo "====================================================="
-echo "   GAMER BUNKER BR v5.3 - Instalador Linux (GTA VI)"
+echo "   GAMER BUNKER BR v5.4 - Instalador Linux (GTA VI)"
 echo "   Mod Menu IPTV F4 + Assassino Voz BR + Cheats + Spotify"
 echo "   YouTube: https://www.youtube.com/@GAMER-BUNKER-BR"
 echo "   LivePix: https://livepix.gg/gamerbunkerbr"
@@ -130,7 +130,7 @@ if [ ! -d "$GAME_PATH" ] || [ ! -f "$GAME_PATH/game_scarlett_master.exe" ]; then
   exit 1
 fi
 
-echo "[1/4] Copiando Motor v5.3 (larp.exe), Mod Menu IPTV F4 (Voz BR + Cheats + Spotify) e Celular do Jason..."
+echo "[1/4] Copiando Motor v5.4 (larp.exe), Mod Menu IPTV F4 (Voz BR + Cheats + Spotify) e Celular do Jason..."
 mkdir -p "$APP_BASE/AconteseAMDLegacy" "$MOTOR_DIR" "$LAUNCHER_DIR" "$HOME/.local/share/applications"
 
 # Preserva saves e settings.ini existentes em reinstalacoes/atualizacoes
@@ -210,7 +210,7 @@ cat > "$HOME/.local/share/applications/gamer-bunker-br.desktop" <<EOF
 [Desktop Entry]
 Type=Application
 Name=Gamer Bunker BR
-Comment=Gamer Bunker BR v5.3 — Mod Menu IPTV F4 (Assassino Voz BR + Cheats + Spotify) + Auto-Update GTA VI (@GAMER-BUNKER-BR)
+Comment=Gamer Bunker BR v5.4 — Mod Menu IPTV F4 (Assassino Voz BR + Cheats + Spotify) + Auto-Update GTA VI (@GAMER-BUNKER-BR)
 Exec=/usr/bin/python3 $LAUNCHER_DIR/bunker_br_launcher.py
 Path=$LAUNCHER_DIR
 Icon=$LAUNCHER_DIR/bunker-br-icon.svg
@@ -234,7 +234,7 @@ EOF
 cp "$HOME/.local/share/applications/celular-do-jason.desktop" "$DESKTOP_DIR/Celular do Jason (QR).desktop"
 chmod +x "$HOME/.local/share/applications/celular-do-jason.desktop" "$DESKTOP_DIR/Celular do Jason (QR).desktop"
 
-echo "[4/4] Aplicando perfil inicial Gamer Bunker BR v5.3..."
+echo "[4/4] Aplicando perfil inicial Gamer Bunker BR v5.4..."
 /usr/bin/python3 "$LAUNCHER_DIR/bunker_br_launcher.py" --apply || true
 echo ""
 echo "Instalacao concluida! Pasta do jogo: $GAME_PATH"

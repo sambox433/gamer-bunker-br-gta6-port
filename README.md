@@ -2,14 +2,14 @@
 
 <img src="assets/bunker-br-icon.svg" alt="Gamer Bunker BR" width="100" />
 
-# 🎮 Gamer Bunker BR v5.3 — GTA VI Lite Launcher, Mod Menu IPTV `F4` (Assassino Voz BR + Cheats + Spotify) & Celular do Jason
+# 🎮 Gamer Bunker BR v5.4 — GTA VI Lite Launcher (AMD RX 580 / RX 590), Mod Menu IPTV `F4` & Celular do Jason
 
-**Launcher leve com Auto-Detecção da pasta do jogo e Auto-Update 1-Clique + Novo Mod Menu Visual estilo IPTV na esquerda (`F4`, meio da tela 100% limpo, 9 categorias completas com Assassino de Aluguel em Voz Neural BR, Remover Polícia, Modo Deus, Clima, Horário, Gravidade, Teleporte, 261 Animais, 2.714 Skins Sem Loop, Fiat Uno + 325 Veículos e Rádio Spotify) + Celular do Jason via Wi-Fi QR Code.**
+**Versão v5.4 focada em correção de artefatos gráficos na AMD RX 580 e RX 590 (céu 100% limpo sem tarjas pretas, interiores e casa do Jason sem pontinhos verdes nem estática nos vidros, zero piscar branco na cama) + Launcher leve com Auto-Detecção da pasta `Game` + Mod Menu Visual estilo IPTV (`F4`) + Celular do Jason via Wi-Fi QR Code.**
 
 [![YouTube](https://img.shields.io/badge/YouTube-@GAMER--BUNKER--BR-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/@GAMER-BUNKER-BR)
-[![Download v5.3](https://img.shields.io/badge/Download-v5.3-2EA44F?style=for-the-badge)](../../releases/latest)
-[![Windows 10/11](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?style=for-the-badge&logo=windows&logoColor=white)](#-windows-10-e-11)
-[![Linux](https://img.shields.io/badge/Linux-Instalador-FCC624?style=for-the-badge&logo=linux&logoColor=black)](#-linux)
+[![Download v5.4](https://img.shields.io/badge/Download-v5.4-2EA44F?style=for-the-badge)](../../releases/latest)
+[![Windows 10/11](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?style=for-the-badge&logo=windows&logoColor=white)](#-como-instalar-e-rodar-no-windows-10-e-11-passo-a-passo)
+[![Linux](https://img.shields.io/badge/Linux-Instala%C3%A7%C3%A3o%201%20Comando-FCC624?style=for-the-badge&logo=linux&logoColor=black)](#-como-instalar-e-rodar-no-linux-1-comando-autom%C3%A1tico)
 [![LivePix](https://img.shields.io/badge/Apoiar_GPU_Nova-LivePix-FFB300?style=for-the-badge&logo=pix&logoColor=black)](https://livepix.gg/gamerbunkerbr)
 
 <br/>
@@ -18,33 +18,81 @@
   <img src="assets/youtube-qr.png" alt="QR Code @GAMER-BUNKER-BR" width="115" />
 </a>
 
-📺 **[youtube.com/@GAMER-BUNKER-BR](https://www.youtube.com/@GAMER-BUNKER-BR)** • 💛 **Apoiar GPU Nova:** **[livepix.gg/gamerbunkerbr](https://livepix.gg/gamerbunkerbr)**
+📺 **Canal Oficial:** **[youtube.com/@GAMER-BUNKER-BR](https://www.youtube.com/@GAMER-BUNKER-BR)** • 💛 **Apoiar GPU Nova:** **[livepix.gg/gamerbunkerbr](https://livepix.gg/gamerbunkerbr)**
 
 </div>
 
 ---
 
-## ✨ O que mudou na v5.3
-- **📺 Novo Mod Menu Visual estilo IPTV na esquerda (`F4`):**
-  - Painel neon Rosa Choque **somente na esquerda**, deixando **72% da tela do jogo 100% limpa**!
-  - Entrou em uma categoria? As categorias somem e abre a **lista rolável com sub-abas**, barra neon, tags à direita (`ZERAR TUDO`, `IMORTAL`, `PLAY`, `$15.000`, `*` favorito) e descrição no rodapé.
-  - **`F4` / `ESC` / `Backspace` / `B` sempre voltam para as Categorias antes de fechar** (e **`F7` continua 100% livre para câmera**!).
-  - **Zero perda de FPS** (`0,00 ms` quando fechado).
-- **🎯 Novo Mod: Assassino de Aluguel com Voz Neural BR (10 falas embutidas!):**
-  - 4 níveis de contrato (**Rápido \$1.500**, **Profissional + escoltas \$4.000**, **Fuga de Carro \$7.500** e **Chefão de Leonida \$15.000**) + **Kit Assassino** com **5 armas reais verificadas do GTA VI** + patente/lucro salvos!
-- **🧰 TODAS as configurações e cheats organizados por categoria:**
-  - **Polícia & Jogador:** **`REMOVER POLICIA`**, Nunca Procurado, Polícia/Todos Ignoram, 1–5 Estrelas, **Modo Deus**, Vida + Colete 100%, Stamina Infinita, Sem Ragdoll, Correr Rápido, Super Pulo (`Espaço`), Invisível e Teleporte (Waypoint / `+30m`).
-  - **Armas & Mundo:** Kit Assassino (5), **Munição Infinita**, Recarregar, **11 armas reais verificadas**, **11 climas** (Sol, Chuva, Tempestade, Furacão, Areia...), **Horário**, Velocidade do jogo (`1.0x / 0.5x / 0.25x`) e **Gravidade** (Normal / Baixa / Lua / Zero).
-  - **Carros & Fiat Uno:** Fiat Uno c/ escada + Garagem 325 + **Carro Deus, Auto-Reparo, Pneus Blindados e Carro Invisível**.
-  - **Animais (261):** nomes limpos em ordem alfabética (A–Z) e abas `Todos`, `Selvagens`, `Caes/Gatos` (corrigido!), `Aves & Mar`, `Habilidades` e `Favoritos`.
-  - **Personagens (2.714 Sem Loop):** Mandy, Linda, Luis, Maleek, roupas e busca por nome + **Rádio Spotify / Música**.
-- **📂 Auto-Detecção da Pasta do Jogo no Linux e no Windows:**
-  - O instalador Linux e o launcher Windows agora **procuram automaticamente a pasta `Game` do GTA VI** (`Games`, `Jogos`, `Downloads`, `Desktop`, discos `/mnt` / `/media` / `C:\`–`F:\`)! Se não achar, abre o seletor gráfico de pasta em 1 clique.
-- **🚀 Base de Motor v5.3 (Anti-Freeze 30s, Chuva, Menos Rastro, Cores Vivas 0ms, Zero Artefatos Noturnos)** + **Auto-Update 1-Clique** preservando saves e cache!
+## ✨ O que mudou na v5.4 (Correção de Artefatos RX 580 / RX 590)
+
+- **☁️ Céu 100% Limpo ao Olhar para Cima:** desligada a fila assíncrona de nuvens/névoa (`LARP_ASYNC_COMPUTE=0`, `LARP_ASYNC_PASS=0`, `LARP_FOG_EARLY=0`) + `LARP_FOG_NEUTRAL=5` + precisão volumétrica elevada (`misc.fog.precision 0.60`), eliminando as **tarjas/blocos pretos** no céu!
+- **🏠 Casa do Jason & Interiores Sem Manchas Verdes nem Luz Estourada:** calibrados `LARP_AMBIENT_ROOM=0.55`, `LARP_AMBIENT_WINDOW=100`, `LARP_AMBIENT_REFLECT=1.0`, `LARP_AMBIENT_ALPHA=0.75`, `LARP_AMBIENT_CHROMA_SCRUB=1` e `reflection_occlusion_enabled 1` nos **3 modos** (`PRO`, `30+ BRUTO` e `REALISMO`), com **Frame Gen ligado ou desligado** — acabou o piso/vidro com pontinhos verdes ou estática colorida e o piscar branco na cama!
+- **📺 Mod Menu Visual estilo IPTV na esquerda (`F4`):** deixa **72% da tela limpa**, com **Assassino de Aluguel em Voz Neural BR (10 falas)**, **Remover Polícia Total**, Modo Deus, Clima, Horário, Gravidade, 261 Animais, 2.714 Skins Sem Loop, Fiat Uno + 325 Veículos e Rádio Spotify (`F7` continua 100% livre para câmera).
+- **🪟 Fix definitivo `d3d11.dll/dxgi.dll` no Windows 10/11 + Auto-Detecção da Pasta `Game`** no Windows e Linux!
+
+> ⚠️ **Requisito de Processador (CPU):** é obrigatório processador com instrução **AVX2** (Intel Core 4ª geração Haswell+ ou qualquer AMD Ryzen). Não roda em CPUs antigas sem AVX2 porque o executável original do jogo exige AVX2 nativo.
 
 ---
 
-## 📸 Prints Reais da v5.3
+## 📥 Como Baixar (v5.4)
+
+1. Acesse a página oficial de lançamentos: **[Releases v5.4](../../releases/latest)** *(a partir da v5.0, o próprio launcher atualiza com 1 clique!)*.
+2. Role até o final da página na seção **Assets** e baixe o arquivo do seu sistema:
+
+| Sistema | Arquivo para baixar |
+| :--- | :--- |
+| **Windows 10 / 11 (64-bit)** | `Gamer-Bunker-BR-Windows-v5.4.zip` |
+| **Linux (Arch, CachyOS, Ubuntu, Mint, Fedora, SteamOS)** | `Gamer-Bunker-BR-Linux-v5.4.tar.xz` *(ou use o comando único automático abaixo!)* |
+
+---
+
+## 🪟 Como Instalar e Rodar no Windows 10 e 11 (Passo a Passo)
+
+![Guia de Instalação Windows v5.4](assets/guia-instalacao-windows-v54.png)
+
+> ⛔ **ERRO MAIS COMUM (NÃO FAÇA ISSO):** **Nunca** abra `GamerBunkerBR-Windows.bat` de dentro do WinRAR/7-Zip sem extrair antes! Sempre extraia a pasta inteira primeiro.
+
+1. **Baixe** o arquivo **`Gamer-Bunker-BR-Windows-v5.4.zip`** na aba **[Releases](../../releases/latest)**.
+2. Clique com o botão direito no `.zip` → **Extrair Tudo...** para uma pasta simples e curta, por exemplo:
+   `C:\GamerBunkerBR\` *(evite colocar dentro de pastas com acentos ou OneDrive)*.
+3. Entre na pasta `C:\GamerBunkerBR\Gamer-Bunker-BR-Windows-v5.4\` e dê **dois cliques em `GamerBunkerBR-Windows.bat`**.
+   - *Se o Windows SmartScreen aparecer, clique em **Mais informações** → **Executar mesmo assim**.*
+   - *Na **1ª vez** no PC, clique no botão **`Corrigir Anti-Crash Windows`** dentro do launcher e reinicie o computador uma vez.*
+4. O launcher **procura automaticamente** a pasta **`Game`** do seu GTA VI (`game_scarlett_master.exe`) nos discos `C:` a `F:`. Se o seu jogo estiver em outro lugar, clique em **`Procurar...`** e selecione a pasta `Game`.
+5. Escolha o perfil (**`PRO`**, **`30+ BRUTO`** ou **`REALISMO`**) e clique em **`JOGAR`**.
+6. Dentro do jogo, aperte **`F4`** para abrir o Mod Menu IPTV (use setas + `Enter` / `Backspace`; **`F7`** continua livre para câmera).
+
+---
+
+## 🐧 Como Instalar e Rodar no Linux (1 Comando Automático)
+
+![Guia de Instalação Linux v5.4](assets/guia-instalacao-linux-v54.png)
+
+### ⚡ Jeito Mais Fácil (À Prova de Erro — Copiar e Colar 1 Comando)
+Não precisa baixar nada pelo navegador! Abra o **Terminal** (`Ctrl + Alt + T` ou Konsole), **cole o comando abaixo e aperte `Enter`**:
+
+```bash
+mkdir -p ~/Downloads && cd ~/Downloads && curl -L -o Gamer-Bunker-BR-Linux-v5.4.tar.xz https://github.com/sambox433/gamer-bunker-br-gta6-port/releases/download/v5.4/Gamer-Bunker-BR-Linux-v5.4.tar.xz && tar -xf Gamer-Bunker-BR-Linux-v5.4.tar.xz && cd Gamer-Bunker-BR-Linux-v5.4 && chmod +x instalar-linux.sh && ./instalar-linux.sh
+```
+
+### 📋 Passo a Passo Manual (se preferir baixar pelo navegador)
+1. **Baixe** o arquivo **`Gamer-Bunker-BR-Linux-v5.4.tar.xz`** na aba **[Releases](../../releases/latest)** (ele vai para a pasta `Downloads`).
+2. Abra o **Terminal** e execute:
+```bash
+cd ~/Downloads
+tar -xf Gamer-Bunker-BR-Linux-v5.4.tar.xz
+cd Gamer-Bunker-BR-Linux-v5.4
+chmod +x instalar-linux.sh
+./instalar-linux.sh
+```
+3. O instalador **encontra automaticamente** a pasta `Game` do seu GTA VI (ou abre uma janela para você escolher). Aperte **`Enter`** para confirmar.
+4. Ao terminar, dê dois cliques no atalho **`Gamer Bunker BR`** na Área de Trabalho (e **`Celular do Jason (QR)`** se quiser usar o celular pelo Wi-Fi).
+5. Escolha **`PRO`**, **`30+ BRUTO`** ou **`REALISMO`**, clique em **`JOGAR`** e aperte **`F4`** dentro do jogo! *(Botão **`Pasta`** no launcher permite trocar a pasta do jogo quando quiser.)*
+
+---
+
+## 📸 Prints Reais do Projeto (Gamer Bunker BR)
 
 | 📺 Menu IPTV F4 (Tela 72% Limpa) | 🚓 Polícia & Jogador (`REMOVER POLICIA`) | 🛡 Cheats do Jogador (`Modo Deus`) |
 | :---: | :---: | :---: |
@@ -56,59 +104,11 @@
 
 ---
 
-## 📥 Como Baixar (v5.3)
-
-1. Acesse a página oficial de lançamentos: **[Releases v5.3](../../releases/latest)** *(a partir da v5.0, o próprio launcher atualiza com 1 clique!)*.
-2. Role até a seção **Assets** no final da página e baixe o arquivo do seu sistema:
-
-| Sistema | Arquivo para baixar |
-| :--- | :--- |
-| **Windows 10 / 11 (64-bit)** | `Gamer-Bunker-BR-Windows-v5.3.zip` |
-| **Linux (Arch, CachyOS, Ubuntu, Mint, Fedora, SteamOS)** | `Gamer-Bunker-BR-Linux-v5.3.tar.xz` |
-
----
-
-## 🪟 Como Instalar e Rodar no Windows 10 e 11
-
-![Guia Windows](assets/guia-windows.svg)
-
-1. **Baixe** o arquivo **`Gamer-Bunker-BR-Windows-v5.3.zip`** na aba **[Releases](../../releases/latest)**.
-2. **Extraia** o `.zip` em uma pasta simples (ex.: `C:\GamerBunkerBR\`) — **não rode de dentro do WinRAR/7-Zip sem extrair**.
-3. Entre na pasta extraída e dê **dois cliques em `GamerBunkerBR-Windows.bat`**.
-   - *Se o Windows SmartScreen avisar, clique em **Mais informações** → **Executar mesmo assim**.*
-   - *Na 1ª vez no PC, clique em **`Corrigir Anti-Crash Windows`** no launcher e reinicie o computador uma vez.*
-4. O launcher **procura automaticamente** a pasta **`Game`** do seu GTA VI (`game_scarlett_master.exe`) nos discos `C:` a `F:`. Se estiver em outro lugar, clique em **`Procurar...`** e aponte para a pasta `Game`.
-5. Escolha o perfil (**`PRO`**, **`30+ BRUTO`** ou **`REALISMO`**) — o **Mod Menu IPTV `F4`** já vem ativado por padrão com `d3d11.dll` DXVK embutida — e clique em **`JOGAR`**.
-6. Dentro do jogo, aperte **`F4`** para abrir o Mod Menu IPTV (use setas + `Enter` / `Backspace`; **`F7`** continua livre para câmera).
-
----
-
-## 🐧 Como Instalar e Rodar no Linux
-
-![Guia Linux](assets/guia-linux.svg)
-
-1. **Baixe** o arquivo **`Gamer-Bunker-BR-Linux-v5.3.tar.xz`** na aba **[Releases](../../releases/latest)** (ele vai para a sua pasta `Downloads`).
-2. Abra o **Terminal** e execute os comandos abaixo um por um (ou copie e cole tudo):
-```bash
-cd ~/Downloads
-tar -xf Gamer-Bunker-BR-Linux-v5.3.tar.xz
-cd Gamer-Bunker-BR-Linux-v5.3
-chmod +x instalar-linux.sh
-./instalar-linux.sh
-```
-3. Durante a instalação, o script **localiza automaticamente** a pasta `Game` do seu GTA VI (ou abre uma janela para você escolher a pasta). Aperte **`Enter`** para confirmar.
-4. Ao terminar, abra o atalho **`Gamer Bunker BR`** (e opcionalmente **`Celular do Jason (QR)`**) na sua Área de Trabalho ou menu de aplicativos.
-5. Escolha o perfil (**`PRO`**, **`30+ BRUTO`** ou **`REALISMO`**) e clique em **`JOGAR`**. *(Se precisar trocar a pasta do jogo depois, use o botão **`Pasta`** no launcher.)*
-6. Dentro do jogo, aperte **`F4`** para abrir o Mod Menu IPTV!
-
----
-
 ## 📜 Créditos & Licença (GPL-3.0 / MIT)
 
 > ⚠️ Este repositório **não hospeda nem distribui** arquivos, chaves ou executáveis do GTA VI.
 
-**Gamer Bunker BR v5.3** é um projeto independente distribuído sob **GPL-3.0-or-later**:
-- **Motor & Runtime:** **Gamer Bunker BR Engine v5.3** (compilação própria em Rust/HLSL, GPL-3.0-or-later, compatível com **LarpCity `larp`** e DXVK/Mesa RADV)
+- **Desenvolvimento, Launcher, Otimizações RX 580/590 & Mod Menu IPTV:** **Canal GAMER BUNKER BR** — **[youtube.com/@GAMER-BUNKER-BR](https://www.youtube.com/@GAMER-BUNKER-BR)** (GPL-3.0-or-later)
+- **Motor & Runtime:** **Gamer Bunker BR Engine v5.4** (compilação própria em Rust/HLSL, GPL-3.0-or-later)
 - **Base do Mod Menu in-game:** **ViceHook & ViceMenu v0.37.0** (MIT) — [GitHub](https://github.com/0x000NULL/vicehook) · interface visual IPTV Lua (`ui_hub.lua`), tema Rosa Choque, vozes neurais BR (`voz_*.wav`), tradução `pt-BR` e script `01_gamer_bunker_br` em [`mods/`](mods/)
-- **Código-fonte e patches abertos:** [`patches/gamer-bunker-engine-v5.2.patch`](patches/gamer-bunker-engine-v5.2.patch), [`mods/`](mods/), [`linux/`](linux/), [`windows/`](windows/), [`configs/`](configs/)
-- **Licença:** [`LICENSE`](LICENSE)
+- **Código-fonte aberto:** [`linux/`](linux/), [`windows/`](windows/), [`mods/`](mods/), [`configs/`](configs/), [`patches/`](patches/) · **Licença:** [`LICENSE`](LICENSE)

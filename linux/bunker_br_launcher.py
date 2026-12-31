@@ -20,7 +20,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-APP_VERSION = "v5.3"
+APP_VERSION = "v5.4"
 GITHUB_RELEASE_API = "https://api.github.com/repos/sambox433/gamer-bunker-br-gta6-port/releases/latest"
 
 ENGINE_ROOT = Path.home() / ".local" / "share" / "AconteseAMDLegacy" / "app"
@@ -846,32 +846,37 @@ hair_quality 1
         "LARP_MESH_ARG_DEDUP",
         "LARP_TEXTURE_AT_CACHE",
         "LARP_COPY_MEMO",
-        "LARP_AMBIENT_CHROMA_SCRUB",
         "LARP_TILES_EARLY",
         "LARP_AMBIENT_AHEAD",
+        "LARP_AMBIENT_RAYMISS",
+        "LARP_AMBIENT_HOLD",
+        "LARP_AMBIENT_SPECULAR",
     }
     overrides = {
-        "LARP_CAPTION_NAME": "Gamer Bunker BR v5.3 — Grand Theft Auto VI",
+        "LARP_CAPTION_NAME": "Gamer Bunker BR v5.4 — Grand Theft Auto VI",
         "LARP_TRAFFIC_DENSITY": p["traffic"],
         "LARP_CROWD_DENSITY": p["crowd"],
         "LARP_MIP_BIAS": "auto",
         "LARP_FSR_RCAS": p["rcas"],
-        "LARP_AMBIENT": "0.70",
+        "LARP_AMBIENT": "0.68",
         "LARP_AMBIENT_ONCE": "1",
-        "LARP_AMBIENT_MOST": "0.95",
-        "LARP_AMBIENT_ROOM": "0.68",
-        "LARP_AMBIENT_ALONE": "0.95",
+        "LARP_AMBIENT_MOST": "0.85",
+        "LARP_AMBIENT_ROOM": "0.55",
+        "LARP_AMBIENT_ALONE": "0.90",
         "LARP_AMBIENT_ROUGH": "1",
         "LARP_AMBIENT_WINDOW": "100",
-        "LARP_AMBIENT_SPECULAR": "0.45,0",
-        "LARP_AMBIENT_ALPHA": "1",
+        "LARP_AMBIENT_REFLECT": "1.0",
+        "LARP_AMBIENT_ALPHA": "0.75",
         "LARP_AMBIENT_AIR": "1.0",
+        "LARP_AMBIENT_CHROMA_SCRUB": "1",
         "LARP_OPAQUE_STATS": "1",
         "LARP_GCN_FLOAT": "1",
         "LARP_RT_SKIP_DEAD": "6",
-        "LARP_FOG_NEUTRAL": "0",
-        "LARP_PHASE_RATE": "24:0;25:0;26:0;44:0;40:0" if cascades == "1" else "24:2;25:0;26:0;44:0;40:0",
-        "LARP_ASYNC_PASS": "35",
+        "LARP_FOG_NEUTRAL": "5",
+        "LARP_PHASE_RATE": "24:0;25:0;26:0;44:0" if cascades == "1" else "24:2;25:0;26:0;44:0",
+        "LARP_ASYNC_COMPUTE": "0",
+        "LARP_ASYNC_PASS": "0",
+        "LARP_FOG_EARLY": "0",
         "LARP_WAIT_SPIN_US": "0",
         "LARP_KEPT_MIPS_MB": "256",
         "LARP_DSTORAGE_STAGING_MB": "128",
