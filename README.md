@@ -56,40 +56,50 @@
 
 ---
 
-## 📥 Download (v5.3)
+## 📥 Como Baixar (v5.3)
 
-Baixe na aba **[Releases](../../releases/latest)** *(a partir da v5.0, o próprio launcher atualiza com 1 clique!)*:
+1. Acesse a página oficial de lançamentos: **[Releases v5.3](../../releases/latest)** *(a partir da v5.0, o próprio launcher atualiza com 1 clique!)*.
+2. Role até a seção **Assets** no final da página e baixe o arquivo do seu sistema:
 
-| Sistema | Arquivo |
+| Sistema | Arquivo para baixar |
 | :--- | :--- |
 | **Windows 10 / 11 (64-bit)** | `Gamer-Bunker-BR-Windows-v5.3.zip` |
 | **Linux (Arch, CachyOS, Ubuntu, Mint, Fedora, SteamOS)** | `Gamer-Bunker-BR-Linux-v5.3.tar.xz` |
 
 ---
 
-## 🪟 Windows 10 e 11
+## 🪟 Como Instalar e Rodar no Windows 10 e 11
 
 ![Guia Windows](assets/guia-windows.svg)
 
-1. Baixe e extraia **`Gamer-Bunker-BR-Windows-v5.3.zip`** em uma pasta simples (ex.: `C:\GamerBunkerBR\`).
-2. Dê dois cliques em **`GamerBunkerBR-Windows.bat`**. *(Na 1ª vez, clique em **`Corrigir Anti-Crash Windows`** e reinicie o PC uma vez.)*
-3. O launcher **procura automaticamente** a pasta **`Game`** do seu GTA VI (`game_scarlett_master.exe`). Se estiver em outro disco, clique em **`Procurar...`**.
-4. Escolha o perfil (**`PRO`**, **`30+ BRUTO`** ou **`REALISMO`**) e clique em **`JOGAR`**. *(No Windows, o Mod Menu IPTV `F4` é opcional pela caixinha no launcher para evitar conflito `d3d11.dll/dxgi.dll`.)*
+1. **Baixe** o arquivo **`Gamer-Bunker-BR-Windows-v5.3.zip`** na aba **[Releases](../../releases/latest)**.
+2. **Extraia** o `.zip` em uma pasta simples (ex.: `C:\GamerBunkerBR\`) — **não rode de dentro do WinRAR/7-Zip sem extrair**.
+3. Entre na pasta extraída e dê **dois cliques em `GamerBunkerBR-Windows.bat`**.
+   - *Se o Windows SmartScreen avisar, clique em **Mais informações** → **Executar mesmo assim**.*
+   - *Na 1ª vez no PC, clique em **`Corrigir Anti-Crash Windows`** no launcher e reinicie o computador uma vez.*
+4. O launcher **procura automaticamente** a pasta **`Game`** do seu GTA VI (`game_scarlett_master.exe`) nos discos `C:` a `F:`. Se estiver em outro lugar, clique em **`Procurar...`** e aponte para a pasta `Game`.
+5. Escolha o perfil (**`PRO`**, **`30+ BRUTO`** ou **`REALISMO`**) — o **Mod Menu IPTV `F4`** já vem ativado por padrão com `d3d11.dll` DXVK embutida — e clique em **`JOGAR`**.
+6. Dentro do jogo, aperte **`F4`** para abrir o Mod Menu IPTV (use setas + `Enter` / `Backspace`; **`F7`** continua livre para câmera).
 
 ---
 
-## 🐧 Linux
+## 🐧 Como Instalar e Rodar no Linux
 
 ![Guia Linux](assets/guia-linux.svg)
 
-1. Baixe **`Gamer-Bunker-BR-Linux-v5.3.tar.xz`** e execute no terminal:
+1. **Baixe** o arquivo **`Gamer-Bunker-BR-Linux-v5.3.tar.xz`** na aba **[Releases](../../releases/latest)** (ele vai para a sua pasta `Downloads`).
+2. Abra o **Terminal** e execute os comandos abaixo um por um (ou copie e cole tudo):
 ```bash
+cd ~/Downloads
 tar -xf Gamer-Bunker-BR-Linux-v5.3.tar.xz
 cd Gamer-Bunker-BR-Linux-v5.3
-chmod +x instalar-linux.sh && ./instalar-linux.sh
+chmod +x instalar-linux.sh
+./instalar-linux.sh
 ```
-2. O instalador **encontra automaticamente** a pasta `Game` do seu GTA VI (ou abre o seletor de pasta!). Basta apertar **`Enter`** para confirmar.
-3. Abra os atalhos **`Gamer Bunker BR`** e **`Celular do Jason (QR)`** na Área de Trabalho e aperte **`F4`** no jogo! *(Também há botão **`Pasta`** no launcher para trocar a pasta do jogo quando quiser.)*
+3. Durante a instalação, o script **localiza automaticamente** a pasta `Game` do seu GTA VI (ou abre uma janela para você escolher a pasta). Aperte **`Enter`** para confirmar.
+4. Ao terminar, abra o atalho **`Gamer Bunker BR`** (e opcionalmente **`Celular do Jason (QR)`**) na sua Área de Trabalho ou menu de aplicativos.
+5. Escolha o perfil (**`PRO`**, **`30+ BRUTO`** ou **`REALISMO`**) e clique em **`JOGAR`**. *(Se precisar trocar a pasta do jogo depois, use o botão **`Pasta`** no launcher.)*
+6. Dentro do jogo, aperte **`F4`** para abrir o Mod Menu IPTV!
 
 ---
 
@@ -97,8 +107,8 @@ chmod +x instalar-linux.sh && ./instalar-linux.sh
 
 > ⚠️ Este repositório **não hospeda nem distribui** arquivos, chaves ou executáveis do GTA VI.
 
-**Gamer Bunker BR v5.3** é uma versão modificada (não é o pacote original do Acontese), distribuída sob **GPL-3.0-or-later**:
-- **Base do motor:** **Acontese AMD Legacy 1.20.0 (Equipe Acontese)** — [Git](https://git.gtahub.st/baianoleek2/acontese-amd-legacy) · [Discord](https://discord.gg/nJYdTDy462) · **LarpCity (`larp`)**
+**Gamer Bunker BR v5.3** é um projeto independente distribuído sob **GPL-3.0-or-later**:
+- **Motor & Runtime:** **Gamer Bunker BR Engine v5.3** (compilação própria em Rust/HLSL, GPL-3.0-or-later, compatível com **LarpCity `larp`** e DXVK/Mesa RADV)
 - **Base do Mod Menu in-game:** **ViceHook & ViceMenu v0.37.0** (MIT) — [GitHub](https://github.com/0x000NULL/vicehook) · interface visual IPTV Lua (`ui_hub.lua`), tema Rosa Choque, vozes neurais BR (`voz_*.wav`), tradução `pt-BR` e script `01_gamer_bunker_br` em [`mods/`](mods/)
 - **Código-fonte e patches abertos:** [`patches/gamer-bunker-engine-v5.2.patch`](patches/gamer-bunker-engine-v5.2.patch), [`mods/`](mods/), [`linux/`](linux/), [`windows/`](windows/), [`configs/`](configs/)
-- **Licenças e procedência completas:** [`LICENSE`](LICENSE) e [`PROVENANCE.md`](PROVENANCE.md)
+- **Licença:** [`LICENSE`](LICENSE)

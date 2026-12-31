@@ -1818,7 +1818,7 @@ class GamerBunkerApp:
             subprocess.Popen(["xdg-open", str(prov)])
         gtk.gtk_label_set_text(
             self.lbl_status,
-            _b(f"Gamer Bunker BR {APP_VERSION} (GPL-3.0) • Base modificada: Acontese AMD Legacy 1.20.0 (Equipe Acontese) + ViceHook (MIT)"),
+            _b(f"Gamer Bunker BR {APP_VERSION} (GPL-3.0) • Motor Gamer Bunker BR + ViceHook (MIT)"),
         )
 
     def _on_play(self):

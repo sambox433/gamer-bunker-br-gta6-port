@@ -601,7 +601,7 @@ $btnAbout.FlatStyle = "Flat"
 $btnAbout.Location = New-Object System.Drawing.Point(620, 418)
 $btnAbout.Size = New-Object System.Drawing.Size(67, 38)
 $btnAbout.Add_Click({
-    [System.Windows.Forms.MessageBox]::Show("Gamer Bunker BR v5.3 (Motor proprio compilado em Rust/HLSL, GPL-3.0)`nCanal Oficial: https://www.youtube.com/@GAMER-BUNKER-BR`nMod Menu IPTV F4 (Opcional no Windows): ViceHook/ViceMenu v0.37.0 (MIT)`n`nBase de motor: Acontese AMD Legacy 1.20.0 (Equipe Acontese) / LarpCity`nCodigo-fonte original: https://git.gtahub.st/baianoleek2/acontese-amd-legacy`nDiscord da base: https://discord.gg/nJYdTDy462`nPatch completo e licencas em patches/, PROVENANCE.md e LICENSE.", "Sobre - Gamer Bunker BR v5.3")
+    [System.Windows.Forms.MessageBox]::Show("Gamer Bunker BR v5.3 (Motor proprio compilado em Rust/HLSL, GPL-3.0)`nCanal Oficial: https://www.youtube.com/@GAMER-BUNKER-BR`nMod Menu IPTV F4: ViceHook/ViceMenu v0.37.0 (MIT)`nLicenca em LICENSE.", "Sobre - Gamer Bunker BR v5.3")
 })
 $form.Controls.Add($btnAbout)
 
