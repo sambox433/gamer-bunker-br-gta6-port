@@ -806,7 +806,7 @@ dir_shadow_distance_multiplier {tc['dir_shadow_distance_multiplier']}
 dir_shadow_use_low_resolution 1
 light_shadow_highest_drawable_lod 2
 water_rendering_low_quality 1
-reflection_occlusion_enabled 0
+reflection_occlusion_enabled 1
 reflection_probe_view_distance {tc['reflection_probe_view_distance']}
 reflection_lod_range_start {r_start}
 reflection_lod_range_end {r_end}
@@ -832,8 +832,8 @@ hair_quality 1
         "screenshadowfar.numsamplesmax 8\n"
         "worldheightshadow.numsamplesmax 4\n"
         "imposter.trees.verticalsplit.maxdistance 56\n"
-        "misc.fog.precision 0.25\n"
-        "misc.fog.precision_low 0.15\n",
+        "misc.fog.precision 0.60\n"
+        "misc.fog.precision_low 0.40\n",
         encoding="utf-8",
     )
 
@@ -856,12 +856,16 @@ hair_quality 1
         "LARP_CROWD_DENSITY": p["crowd"],
         "LARP_MIP_BIAS": "auto",
         "LARP_FSR_RCAS": p["rcas"],
-        "LARP_AMBIENT": "0.8",
+        "LARP_AMBIENT": "0.70",
         "LARP_AMBIENT_ONCE": "1",
-        "LARP_AMBIENT_MOST": "1.2",
-        "LARP_AMBIENT_ROOM": "1.2",
-        "LARP_AMBIENT_ALONE": "1.15",
+        "LARP_AMBIENT_MOST": "0.95",
+        "LARP_AMBIENT_ROOM": "0.68",
+        "LARP_AMBIENT_ALONE": "0.95",
         "LARP_AMBIENT_ROUGH": "1",
+        "LARP_AMBIENT_WINDOW": "100",
+        "LARP_AMBIENT_SPECULAR": "0.45,0",
+        "LARP_AMBIENT_ALPHA": "1",
+        "LARP_AMBIENT_AIR": "1.0",
         "LARP_OPAQUE_STATS": "1",
         "LARP_GCN_FLOAT": "1",
         "LARP_RT_SKIP_DEAD": "6",

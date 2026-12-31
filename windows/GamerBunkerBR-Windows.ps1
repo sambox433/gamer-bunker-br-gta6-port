@@ -227,7 +227,7 @@ function Apply-Profile($key) {
         "dir_shadow_use_low_resolution 1"
         "light_shadow_highest_drawable_lod 2"
         "water_rendering_low_quality 1"
-        "reflection_occlusion_enabled 0"
+        "reflection_occlusion_enabled 1"
         "reflection_probe_view_distance $($p.ReflDist)"
         "reflection_lod_range_start $($p.ReflStart)"
         "reflection_lod_range_end $($p.ReflEnd)"
@@ -253,8 +253,8 @@ function Apply-Profile($key) {
         "screenshadowfar.numsamplesmax 8"
         "worldheightshadow.numsamplesmax 4"
         "imposter.trees.verticalsplit.maxdistance 56"
-        "misc.fog.precision 0.25"
-        "misc.fog.precision_low 0.15"
+        "misc.fog.precision 0.60"
+        "misc.fog.precision_low 0.40"
     )
     Set-Content -Path $VisualFile -Value ($visualLines -join "`r`n") -Encoding ASCII
 }
@@ -659,12 +659,16 @@ $btnPlay.Add_Click({
     [System.Environment]::SetEnvironmentVariable("LARP_GBBR_COLOR", "1", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_PANEL_COLOR", "gamerbunker", "Process")
     [System.Environment]::SetEnvironmentVariable("GBBR_VERSION", "v5.3", "Process")
-    [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT", "0.8", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT", "0.70", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_ONCE", "1", "Process")
-    [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_MOST", "1.2", "Process")
-    [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_ROOM", "1.2", "Process")
-    [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_ALONE", "1.15", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_MOST", "0.95", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_ROOM", "0.68", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_ALONE", "0.95", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_ROUGH", "1", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_WINDOW", "100", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_SPECULAR", "0.45,0", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_ALPHA", "1", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_AIR", "1.0", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_CHROMA_SCRUB", $null, "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_OPAQUE_STATS", "1", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_GCN_FLOAT", "0", "Process")

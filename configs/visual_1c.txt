@@ -5,5 +5,5 @@ screenshadowfar.numsamplesmin 4
 screenshadowfar.numsamplesmax 4
 worldheightshadow.numsamplesmax 2
 imposter.trees.verticalsplit.maxdistance 44
-misc.fog.precision 0.25
-misc.fog.precision_low 0.15
+misc.fog.precision 0.60
+misc.fog.precision_low 0.40

@@ -3,7 +3,7 @@ dir_shadow_distance_multiplier 0.28
 dir_shadow_use_low_resolution 1
 light_shadow_highest_drawable_lod 2
 water_rendering_low_quality 1
-reflection_occlusion_enabled 0
+reflection_occlusion_enabled 1
 reflection_probe_view_distance 0.35
 reflection_lod_range_start 15
 reflection_lod_range_end 40
