@@ -16,7 +16,7 @@ $CfgFile = Join-Path $Root "gamer_bunker_win.json"
 $GlobalCfgDir = Join-Path $env:LOCALAPPDATA "GamerBunkerBR"
 $GlobalCfgFile = Join-Path $GlobalCfgDir "config.json"
 $QrFile = Join-Path $Root "youtube-qr.png"
-$AppVersion = "v5.2"
+$AppVersion = "v5.3"
 $GitHubApiUrl = "https://api.github.com/repos/sambox433/gamer-bunker-br-gta6-port/releases/latest"
 $YouTubeUrl = "https://www.youtube.com/@GAMER-BUNKER-BR"
 
@@ -85,7 +85,7 @@ function Format-ExitCode($code) {
 $GamePath = ""
 $SavedProfile = "pro"
 $AppliedProfile = ""
-$EnableMods = $false
+$EnableMods = $true
 foreach ($cf in @($CfgFile, $GlobalCfgFile)) {
     if (Test-Path -LiteralPath $cf) {
         try {
@@ -118,6 +118,21 @@ if (-not $GamePath) {
             }
         }
     } catch {}
+}
+if (-not $GamePath) {
+    $commonRoots = @(
+        "C:\Games", "D:\Games", "E:\Games", "F:\Games",
+        "C:\Jogos", "D:\Jogos", "E:\Jogos",
+        (Join-Path $env:USERPROFILE "Games"),
+        (Join-Path $env:USERPROFILE "Downloads"),
+        (Join-Path $env:USERPROFILE "Desktop")
+    )
+    foreach ($cr in $commonRoots) {
+        if ($cr -and (Test-Path -LiteralPath $cr -PathType Container)) {
+            $r = Resolve-GameDir $cr
+            if ($r) { $GamePath = $r; break }
+        }
+    }
 }
 
 $Profiles = @{
@@ -270,7 +285,7 @@ function Start-GtaProcess($larpExe, $exe, $engineDir, $logs, $useMods) {
 }
 
 $form = New-Object System.Windows.Forms.Form
-$form.Text = "Gamer Bunker BR v5.2 - GTA VI (Modo Seguro Windows + F10 Janela Central + Auto-Update)"
+$form.Text = "Gamer Bunker BR v5.3 - GTA VI (Mod Menu IPTV F4 + Auto-Deteccao + Auto-Update)"
 $form.Size = New-Object System.Drawing.Size(720, 605)
 $form.StartPosition = "CenterScreen"
 $form.BackColor = [System.Drawing.Color]::FromArgb(14, 18, 30)
@@ -279,14 +294,14 @@ $form.FormBorderStyle = "FixedSingle"
 $form.MaximizeBox = $false
 
 $lblTitle = New-Object System.Windows.Forms.Label
-$lblTitle.Text = "GAMER BUNKER BR v5.2"
+$lblTitle.Text = "GAMER BUNKER BR v5.3"
 $lblTitle.Font = New-Object System.Drawing.Font("Segoe UI", 20, [System.Drawing.FontStyle]::Bold)
 $lblTitle.Location = New-Object System.Drawing.Point(20, 14)
 $lblTitle.AutoSize = $true
 $form.Controls.Add($lblTitle)
 
 $lblSub = New-Object System.Windows.Forms.Label
-$lblSub.Text = "MODO SEGURO WINDOWS  |  F10 JANELA CENTRAL (ROSA & AZUL)  |  LOGS + AUTO-UPDATE"
+$lblSub.Text = "MOD MENU IPTV F4 (FIX d3d11.dll)  |  F10 JANELA CENTRAL  |  LOGS + AUTO-UPDATE"
 $lblSub.Font = New-Object System.Drawing.Font("Segoe UI", 8.5, [System.Drawing.FontStyle]::Bold)
 $lblSub.ForeColor = [System.Drawing.Color]::FromArgb(0, 229, 255)
 $lblSub.Location = New-Object System.Drawing.Point(22, 54)
@@ -419,14 +434,14 @@ try {
 $tdrStatus = if ($tdrVal -ge 8) { "Anti-Crash GPU (TdrDelay ${tdrVal}s): ATIVO" } else { "Anti-Crash GPU (TdrDelay ${tdrVal}s padrao): clique em 'Corrigir Anti-Crash' abaixo!" }
 
 $lblInfo = New-Object System.Windows.Forms.Label
-$lblInfo.Text = "v5.2 Fix Windows: Mod Menu F4 agora e OPCIONAL (evita crash d3d11.dll/dxgi.dll no Windows nativo)!`nSe o jogo fechar, o launcher agora captura logs\play.log e play_err.log e mostra o diagnostico na tela.`n$tdrStatus"
+$lblInfo.Text = "v5.3 Fix Windows: d3d11.dll (DXVK) embutida em engine\amd para o Mod Menu IPTV F4 funcionar sem crash!`nSe algum PC ainda fechar ao abrir mods, o launcher recupera automaticamente em Modo Seguro.`n$tdrStatus"
 $lblInfo.ForeColor = if ($tdrVal -ge 8) { [System.Drawing.Color]::FromArgb(140, 240, 185) } else { [System.Drawing.Color]::FromArgb(255, 213, 79) }
 $lblInfo.Location = New-Object System.Drawing.Point(22, 278)
 $lblInfo.Size = New-Object System.Drawing.Size(665, 62)
 $form.Controls.Add($lblInfo)
 
 $chkMods = New-Object System.Windows.Forms.CheckBox
-$chkMods.Text = "Ativar Mod Menu F4 + Spotify (Experimental no Windows - desmarque se o jogo fechar)"
+$chkMods.Text = "Ativar Mod Menu IPTV F4 + Spotify (Fix d3d11.dll embutido - desmarque se precisar Modo Seguro)"
 $chkMods.Checked = $EnableMods
 $chkMods.Font = New-Object System.Drawing.Font("Segoe UI", 9, [System.Drawing.FontStyle]::Bold)
 $chkMods.ForeColor = [System.Drawing.Color]::FromArgb(255, 180, 220)
@@ -586,12 +601,12 @@ $btnAbout.FlatStyle = "Flat"
 $btnAbout.Location = New-Object System.Drawing.Point(620, 418)
 $btnAbout.Size = New-Object System.Drawing.Size(67, 38)
 $btnAbout.Add_Click({
-    [System.Windows.Forms.MessageBox]::Show("Gamer Bunker BR v5.2 (Motor proprio compilado em Rust/HLSL, GPL-3.0)`nCanal Oficial: https://www.youtube.com/@GAMER-BUNKER-BR`nMod Menu F4 (Opcional no Windows): ViceHook/ViceMenu v0.37.0 (MIT)`n`nBase de motor: Acontese AMD Legacy 1.20.0 (Equipe Acontese) / LarpCity`nCodigo-fonte original: https://git.gtahub.st/baianoleek2/acontese-amd-legacy`nDiscord da base: https://discord.gg/nJYdTDy462`nPatch completo e licencas em patches/, PROVENANCE.md e LICENSE.", "Sobre - Gamer Bunker BR v5.2")
+    [System.Windows.Forms.MessageBox]::Show("Gamer Bunker BR v5.3 (Motor proprio compilado em Rust/HLSL, GPL-3.0)`nCanal Oficial: https://www.youtube.com/@GAMER-BUNKER-BR`nMod Menu IPTV F4 (Opcional no Windows): ViceHook/ViceMenu v0.37.0 (MIT)`n`nBase de motor: Acontese AMD Legacy 1.20.0 (Equipe Acontese) / LarpCity`nCodigo-fonte original: https://git.gtahub.st/baianoleek2/acontese-amd-legacy`nDiscord da base: https://discord.gg/nJYdTDy462`nPatch completo e licencas em patches/, PROVENANCE.md e LICENSE.", "Sobre - Gamer Bunker BR v5.3")
 })
 $form.Controls.Add($btnAbout)
 
 $btnPlay = New-Object System.Windows.Forms.Button
-$btnPlay.Text = "JOGAR GTA VI  -  GAMER BUNKER BR v5.2"
+$btnPlay.Text = "JOGAR GTA VI  -  GAMER BUNKER BR v5.3"
 $btnPlay.Font = New-Object System.Drawing.Font("Segoe UI", 13, [System.Drawing.FontStyle]::Bold)
 $btnPlay.BackColor = [System.Drawing.Color]::FromArgb(255, 46, 136)
 $btnPlay.ForeColor = [System.Drawing.Color]::White
@@ -626,7 +641,7 @@ $btnPlay.Add_Click({
             [System.Environment]::SetEnvironmentVariable($kv[0].Trim(), $val, "Process")
         }
     }
-    # Variaveis calibradas Gamer Bunker BR v5.2 Windows
+    # Variaveis calibradas Gamer Bunker BR v5.3 Windows
     [System.Environment]::SetEnvironmentVariable("VKD3D_CONFIG", "no_staggered_submit", "Process")
     [System.Environment]::SetEnvironmentVariable("VKD3D_SHADER_CACHE_PATH", $CacheDir, "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_MESH_IB", "64", "Process")
@@ -643,7 +658,7 @@ $btnPlay.Add_Click({
     [System.Environment]::SetEnvironmentVariable("LARP_NO_MODS", $(if ($useMods) { "0" } else { "1" }), "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_GBBR_COLOR", "1", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_PANEL_COLOR", "gamerbunker", "Process")
-    [System.Environment]::SetEnvironmentVariable("GBBR_VERSION", "v5.2", "Process")
+    [System.Environment]::SetEnvironmentVariable("GBBR_VERSION", "v5.3", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT", "0.8", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_ONCE", "1", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_AMBIENT_MOST", "1.2", "Process")
@@ -710,9 +725,9 @@ $btnPlay.Add_Click({
             $diagTxt = if ($diagParts.Count -gt 0) { $diagParts -join "`n`n" } else { "(Nenhum texto gravado nos logs - possivel bloqueio do antivirus ou falta do Visual C++ 2015-2022 x64)" }
             if ($diagTxt.Length -gt 1400) { $diagTxt = $diagTxt.Substring($diagTxt.Length - 1400) }
 
-            $btnPlay.Text = "JOGAR GTA VI  -  GAMER BUNKER BR v5.2"
+            $btnPlay.Text = "JOGAR GTA VI  -  GAMER BUNKER BR v5.3"
             $btnPlay.Enabled = $true
-            [System.Windows.Forms.MessageBox]::Show("O jogo fechou logo ao iniciar!`nCodigo de saida: $codeTxt`n`nCausas comuns no Windows 10/11:`n1. Instale o Visual C++ Redistributable 2015-2022 (x64)`n2. Atualize o driver da placa de video (Vulkan/DX12)`n3. Desative antivirus ou adicione a pasta do launcher nas exclusoes`n4. Clique em 'Corrigir Anti-Crash Windows' e reinicie o PC`n`nLogs salvos em: $LogsDir`n`n$diagTxt", "Gamer Bunker BR v5.2 - Diagnostico de Crash")
+            [System.Windows.Forms.MessageBox]::Show("O jogo fechou logo ao iniciar!`nCodigo de saida: $codeTxt`n`nCausas comuns no Windows 10/11:`n1. Instale o Visual C++ Redistributable 2015-2022 (x64)`n2. Atualize o driver da placa de video (Vulkan/DX12)`n3. Desative antivirus ou adicione a pasta do launcher nas exclusoes`n4. Clique em 'Corrigir Anti-Crash Windows' e reinicie o PC`n`nLogs salvos em: $LogsDir`n`n$diagTxt", "Gamer Bunker BR v5.3 - Diagnostico de Crash")
             return
         }
 
@@ -759,7 +774,7 @@ while (`$true) {
         }
         $form.Close()
     } catch {
-        $btnPlay.Text = "JOGAR GTA VI  -  GAMER BUNKER BR v5.2"
+        $btnPlay.Text = "JOGAR GTA VI  -  GAMER BUNKER BR v5.3"
         $btnPlay.Enabled = $true
         [System.Windows.Forms.MessageBox]::Show("Falha ao iniciar larp.exe: $($_.Exception.Message)", "Gamer Bunker BR - Erro")
     }
@@ -768,7 +783,7 @@ $form.Controls.Add($btnPlay)
 
 [void]$form.ShowDialog()
 } catch {
-    $errMsg = "Erro fatal no launcher Gamer Bunker BR v5.2:`r`n$($_.Exception.ToString())`r`n`r`nLinha: $($_.InvocationInfo.ScriptLineNumber)"
+    $errMsg = "Erro fatal no launcher Gamer Bunker BR v5.3:`r`n$($_.Exception.ToString())`r`n`r`nLinha: $($_.InvocationInfo.ScriptLineNumber)"
     try {
         $fallbackLogs = Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) "logs"
         New-Item -ItemType Directory -Force -Path $fallbackLogs | Out-Null
@@ -776,7 +791,7 @@ $form.Controls.Add($btnPlay)
     } catch {}
     try {
         Add-Type -AssemblyName System.Windows.Forms -ErrorAction SilentlyContinue
-        [System.Windows.Forms.MessageBox]::Show($errMsg, "Gamer Bunker BR v5.2 - Erro no Launcher") | Out-Null
+        [System.Windows.Forms.MessageBox]::Show($errMsg, "Gamer Bunker BR v5.3 - Erro no Launcher") | Out-Null
     } catch {}
     exit 1
 }

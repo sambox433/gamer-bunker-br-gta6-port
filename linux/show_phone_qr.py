@@ -6,7 +6,7 @@ import subprocess
 import time
 from pathlib import Path
 
-BASE = Path.home() / ".local/share/BunkerBRLauncher")
+BASE = Path.home() / ".local/share/BunkerBRLauncher"
 SERVER = BASE / "companion_phone.py"
 QR = BASE / "companion-qr.png"
 PORT = 8087

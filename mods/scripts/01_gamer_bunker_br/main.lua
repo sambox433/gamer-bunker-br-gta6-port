@@ -550,8 +550,621 @@ local function enviar_cmd_spotify(cmd, aviso)
   end
 end
 
--- ===== MONTAGEM DO MENU MOD GAMER BUNKER BR =====
+-- ===== CONTRATOS: ASSASSINO DE ALUGUEL (VOZ NEURAL BR EMBUTIDA — 0% FPS) =====
+local hitman_voz_ativa = true
+pcall(function()
+  if vh.store and vh.store.get then
+    local sv = vh.store.get("hitman_voice", true)
+    if sv ~= nil then hitman_voz_ativa = sv and true or false end
+  end
+end)
+
+local hitman_audio_id = nil
+local contrato_ativo = nil
+local armas_cache = nil
+local peds_humanos_cache = nil
+local hitman_rel_group = nil
+
+local HITMAN_CODINOMES = {
+  "Carlos 'Viper'",
+  "Beto 'Navalha'",
+  "Marcos 'Sombra'",
+  "Fabio 'Tubarao'",
+  "Renato 'Fumaca'",
+  "Leo 'Gatilho'",
+  "Dudu 'Escorpiao'",
+  "Junior 'Veneno'",
+  "Thiago 'Fantasma'",
+  "Bruno 'Marreta'",
+}
+
+local HITMAN_TIERS = {
+  [1] = {
+    titulo = "Contrato Rapido",
+    valor = 1500,
+    wav = "contrato_rapido.wav",
+    desc = "Alvo a pe tentando fugir. Recompensa: $1.500!",
+    guardas = 0,
+    carro = false,
+    armado = false,
+    vida = 200,
+    colete = 0,
+    min_d = 85,
+    max_d = 125,
+    cor = { 46, 204, 113 },
+  },
+  [2] = {
+    titulo = "Contrato Profissional",
+    valor = 4000,
+    wav = "contrato_profissional.wav",
+    desc = "Alvo armado + 2 guarda-costas! Recompensa: $4.000!",
+    guardas = 2,
+    carro = false,
+    armado = true,
+    vida = 260,
+    colete = 60,
+    min_d = 100,
+    max_d = 145,
+    cor = { 241, 196, 15 },
+  },
+  [3] = {
+    titulo = "Alvo em Fuga de Carro",
+    valor = 7500,
+    wav = "contrato_fuga.wav",
+    desc = "Alvo fugindo de carro em Leonida! Recompensa: $7.500!",
+    guardas = 0,
+    carro = true,
+    armado = true,
+    vida = 240,
+    colete = 40,
+    min_d = 110,
+    max_d = 160,
+    cor = { 231, 76, 60 },
+  },
+  [4] = {
+    titulo = "Chefao de Leonida",
+    valor = 15000,
+    wav = "contrato_chefao.wav",
+    desc = "Chefao blindado + 3 escoltas armados! Recompensa: $15.000!",
+    guardas = 3,
+    carro = false,
+    armado = true,
+    vida = 420,
+    colete = 100,
+    min_d = 115,
+    max_d = 175,
+    cor = { 255, 20, 147 },
+  },
+}
+
+local function patente_por_contratos(n)
+  n = tonumber(n) or 0
+  if n >= 20 then return "Lenda de Leonida" end
+  if n >= 10 then return "Fantasma" end
+  if n >= 5 then return "Profissional" end
+  if n >= 2 then return "Mercenario" end
+  return "Novato"
+end
+
+local function ler_stats_assassino()
+  local done, earned = 0, 0
+  pcall(function()
+    if vh.store and vh.store.get then
+      done = tonumber(vh.store.get("hitman_done", 0)) or 0
+      earned = tonumber(vh.store.get("hitman_earned", 0)) or 0
+    end
+  end)
+  return done, earned
+end
+
+local function salvar_stats_assassino(done, earned)
+  pcall(function()
+    if vh.store and vh.store.set then
+      vh.store.set("hitman_done", done)
+      vh.store.set("hitman_earned", earned)
+    end
+  end)
+end
+
+local function parar_voz_contratante()
+  if hitman_audio_id then
+    pcall(function()
+      if vh.audio and vh.audio.stop then vh.audio.stop(hitman_audio_id) end
+    end)
+    hitman_audio_id = nil
+  end
+end
+
+local function falar_contratante(wav_name, legenda)
+  parar_voz_contratante()
+  if hitman_voz_ativa and wav_name then
+    local ok, sid, why = pcall(function()
+      if vh.audio and vh.audio.play then
+        return vh.audio.play("voz_" .. wav_name, { volume = 1.0 })
+      end
+      return nil, "no vh.audio.play"
+    end)
+    if ok and sid and sid ~= 0 then
+      hitman_audio_id = sid
+    else
+      pcall(vh.log, "hitman audio FAIL: voz_" .. tostring(wav_name) .. " -> ok=" .. tostring(ok) .. " sid=" .. tostring(sid) .. " why=" .. tostring(why))
+    end
+  end
+  if legenda and legenda ~= "" then
+    pcall(function()
+      if vh.hud and vh.hud.subtitle then
+        vh.hud.subtitle(legenda, 6)
+      end
+    end)
+    vh.notify(legenda)
+  end
+end
+
+local function formatar_dolar(v)
+  local s = tostring(math.floor(tonumber(v) or 0))
+  local out = s
+  while true do
+    local next_s, k = string.gsub(out, "^(-?%d+)(%d%d%d)", "%1.%2")
+    out = next_s
+    if k == 0 then break end
+  end
+  return "$" .. out
+end
+
+-- Hashes reais verificados do GTA VI (extraidos do catalogo ViceMenu -> funcionam mesmo sem vicerpf.exe!)
+local ARMAS_GTA6 = {
+  { nome = "Klose K17 Pistol",        hash = 0x5875B5DC, cat = "pistol" },
+  { nome = "Fairview Kalinga .50",    hash = 0x29EB8AE0, cat = "pistol" },
+  { nome = "Deever Tech DSG SMG",     hash = 0x3B209582, cat = "smg" },
+  { nome = "Fortune & Son Gorse 425", hash = 0x73C0E6BD, cat = "shotgun" },
+  { nome = "Duke 556 Assault Rifle",  hash = 0x298D4E30, cat = "rifle" },
+  { nome = "Kozlov KZ-59",            hash = 0x5DD5E66D, cat = "rifle" },
+  { nome = "Fairview FF-50",          hash = 0xF6F083A9, cat = "sniper" },
+  { nome = "Hillinger Boomer",        hash = 0x9A605B86, cat = "launcher" },
+  { nome = "Frag Grenade",            hash = 0xC24E18BF, cat = "throwable" },
+  { nome = "Molotov",                 hash = 0x517AB3F0, cat = "throwable" },
+  { nome = "Sticky Bomb",             hash = 0x25EAE03C, cat = "throwable" },
+}
+
+local KIT_ASSASSINO_HASHES = {
+  0x5875B5DC, -- Klose K17 Pistol
+  0x3B209582, -- Deever Tech DSG SMG
+  0x298D4E30, -- Duke 556 Assault Rifle
+  0xF6F083A9, -- Fairview FF-50 (Sniper)
+  0x73C0E6BD, -- Fortune & Son Gorse 425 (Shotgun)
+}
+
+local function pegar_arma_hash(preferencias)
+  if not armas_cache then
+    armas_cache = {}
+    local ok, list = pcall(vh.weapons)
+    if ok and type(list) == "table" then
+      for _, w in ipairs(list) do
+        local nm = string.lower(tostring(w.name or w.label or ""))
+        local h = w.hash or w.key or w.id
+        if h and nm ~= "" then
+          armas_cache[#armas_cache + 1] = { name = nm, hash = h }
+        end
+      end
+    end
+  end
+  for _, pat in ipairs(preferencias or {}) do
+    for _, w in ipairs(armas_cache) do
+      if string.find(w.name, pat, 1, true) then
+        return w.hash
+      end
+    end
+  end
+  -- Fallback garantido com hashes reais verificados do GTA VI
+  for _, pat in ipairs(preferencias or {}) do
+    for _, a in ipairs(ARMAS_GTA6) do
+      if string.find(string.lower(a.cat .. " " .. a.nome), pat, 1, true) then
+        return a.hash
+      end
+    end
+  end
+  return ARMAS_GTA6[1].hash
+end
+
+local function dar_arma_verificada(hash, nome)
+  local me = vh.native("PLAYER::PLAYER_PED_ID")
+  if not me then return vh.notify("Aguarde o jogo carregar!") end
+  local ok = pcall(vh.give_weapon, me, hash)
+  if ok then
+    vh.notify("Arma equipada: " .. tostring(nome))
+  else
+    vh.notify("Nao foi possivel equipar: " .. tostring(nome))
+  end
+end
+
+local function dar_kit_assassino()
+  local me = vh.native("PLAYER::PLAYER_PED_ID")
+  if not me then return vh.notify("Aguarde o jogo carregar!") end
+  local dadas = 0
+  for _, h in ipairs(KIT_ASSASSINO_HASHES) do
+    local ok = pcall(vh.give_weapon, me, h)
+    if ok then dadas = dadas + 1 end
+  end
+  pcall(vh.native, "PED::SET_PED_ARMOUR", me, 100)
+  local ok_m, max_hp = pcall(vh.native, "ENTITY::GET_ENTITY_MAX_HEALTH", me)
+  if ok_m and max_hp and max_hp > 0 then
+    pcall(vh.native, "ENTITY::SET_ENTITY_HEALTH", me, max_hp, 0)
+  end
+  vh.notify("Kit Assassino equipado! (" .. tostring(dadas) .. " armas + colete 100%)")
+end
+
+local function escolher_ped_alvo(preferidos)
+  for _, nm in ipairs(preferidos or {}) do
+    local ok, k = pcall(vh.find_model, nm)
+    if ok and k then return k end
+  end
+  if not peds_humanos_cache then
+    peds_humanos_cache = {}
+    local ok, all = pcall(vh.peds)
+    if ok and type(all) == "table" then
+      for _, p in ipairs(all) do
+        local nm = string.lower(tostring(p.name or ""))
+        if not p.addon
+            and string.sub(nm, 1, 4) ~= "a_c_"
+            and not (string.sub(nm, 1, 2) == "cr" and string.sub(nm, 4, 4) == "_")
+            and (string.sub(nm, 1, 4) == "a_m_" or string.sub(nm, 1, 3) == "cs_" or string.sub(nm, 1, 3) == "ig_") then
+          peds_humanos_cache[#peds_humanos_cache + 1] = p.key
+        end
+      end
+    end
+  end
+  if #peds_humanos_cache > 0 then
+    local idx = (math.floor(vh.ticks() / 37) % #peds_humanos_cache) + 1
+    return peds_humanos_cache[idx]
+  end
+  return nil
+end
+
+local function ponto_spawn_alvo(min_d, max_d)
+  local me = vh.native("PLAYER::PLAYER_PED_ID")
+  if not me then return nil, 0.0 end
+  local ok_c, c = pcall(vh.native, "ENTITY::GET_ENTITY_COORDS", me, false)
+  if not ok_c or not c then return nil, 0.0 end
+  local t = vh.ticks() or 1
+  local ang = ((t * 17) % 360) * math.pi / 180.0
+  local span = math.max(10, (max_d or 140) - (min_d or 90))
+  local dist = (min_d or 90) + ((t * 31) % span)
+  local x = c.x + math.cos(ang) * dist
+  local y = c.y + math.sin(ang) * dist
+  local z = c.z + 0.5
+  local ok_r, hit = pcall(vh.raycast, { x = x, y = y, z = c.z + 65.0 }, { x = x, y = y, z = c.z - 65.0 })
+  if ok_r and hit and hit.pos and hit.pos.z then
+    z = hit.pos.z + 0.35
+  end
+  local heading = ((ang * 180.0 / math.pi) + 180.0) % 360.0
+  return { x = x, y = y, z = z }, heading
+end
+
+local function entidade_esta_morta(ent)
+  if not ent then return false end
+  local ok1, dead1 = pcall(vh.native, "ENTITY::IS_ENTITY_DEAD", ent)
+  if ok1 and dead1 == true then return true end
+  local ok2, dead2 = pcall(vh.native, "PED::IS_PED_DEAD_OR_DYING", ent, true)
+  if ok2 and dead2 == true then return true end
+  local ok3, hp = pcall(vh.native, "ENTITY::GET_ENTITY_HEALTH", ent)
+  if ok3 and type(hp) == "number" and hp <= 0 then return true end
+  return false
+end
+
+local function distancia_3d(a, b)
+  if not a or not b then return 9999.0 end
+  local dx = (a.x or 0) - (b.x or 0)
+  local dy = (a.y or 0) - (b.y or 0)
+  local dz = (a.z or 0) - (b.z or 0)
+  return math.sqrt(dx * dx + dy * dy + dz * dz)
+end
+
+local function garantir_grupo_inimigo(ped)
+  if not ped then return end
+  if not hitman_rel_group then
+    local ok_g, g = pcall(vh.native, "PED::ADD_RELATIONSHIP_GROUP", "GBBR_HITMAN_TARGET")
+    if ok_g and g then hitman_rel_group = g end
+  end
+  if hitman_rel_group then
+    pcall(vh.native, "PED::SET_PED_RELATIONSHIP_GROUP_HASH", ped, hitman_rel_group)
+  end
+  pcall(vh.native, "PED::SET_PED_COMBAT_ATTRIBUTES", ped, 46, true)
+  pcall(vh.native, "PED::SET_PED_COMBAT_ABILITY", ped, 2)
+  pcall(vh.native, "PED::SET_PED_ACCURACY", ped, 55)
+end
+
+local function limpar_contrato(falar_cancel)
+  if not contrato_ativo then
+    if falar_cancel then
+      vh.notify("Nenhum contrato ativo no momento.")
+    end
+    return
+  end
+  local ct = contrato_ativo
+  contrato_ativo = nil
+  if ct.marker then
+    pcall(vh.marker_remove, ct.marker)
+  end
+  for _, g in ipairs(ct.guardas or {}) do
+    pcall(vh.delete_entity, g)
+  end
+  if ct.carro then
+    pcall(vh.delete_entity, ct.carro)
+  end
+  if ct.alvo then
+    pcall(vh.delete_entity, ct.alvo)
+  end
+  if falar_cancel then
+    falar_contratante("contrato_cancelado.wav", "Contrato cancelado! Quando pintar outro trampo a gente chama.")
+  end
+end
+
+local function cancelar_contrato()
+  limpar_contrato(true)
+end
+
+local function mostrar_ranking_assassino()
+  local done, earned = ler_stats_assassino()
+  local rank = patente_por_contratos(done)
+  local msg = "Patente: " .. rank .. " | Contratos: " .. tostring(done) .. " | Lucro: " .. formatar_dolar(earned)
+  if contrato_ativo then
+    msg = msg .. " | Ativo: " .. contrato_ativo.nome
+  end
+  vh.notify(msg)
+end
+
+local function creditar_dinheiro_real(valor)
+  -- Tenta creditar na conta real do personagem via API/campo se exposto; sempre contabiliza no ranking vh.store
+  pcall(function()
+    if vh.money_add then vh.money_add(valor) end
+  end)
+  pcall(function()
+    if vh.add_money then vh.add_money(valor) end
+  end)
+end
+
+local function iniciar_contrato(tier_id)
+  local tier = HITMAN_TIERS[tier_id]
+  if not tier then return end
+  local me = vh.native("PLAYER::PLAYER_PED_ID")
+  if not me then return vh.notify("Aguarde o jogo carregar!") end
+
+  limpar_contrato(false)
+
+  local pos, heading = ponto_spawn_alvo(tier.min_d, tier.max_d)
+  if not pos then return vh.notify("Nao foi possivel gerar local do contrato agora.") end
+
+  local alvo_key = escolher_ped_alvo({ "cs_maleek_rivers", "cs_luis", "cs_drequan", "cs_ray" })
+  if not alvo_key then return vh.notify("Nenhum modelo de alvo disponivel.") end
+
+  local nome = HITMAN_CODINOMES[((vh.ticks() or 1) + tier_id) % #HITMAN_CODINOMES + 1]
+  local ok_sp, alvo = pcall(vh.spawn_ped, alvo_key, pos, heading)
+  if not ok_sp or not alvo then
+    return vh.notify("Falha ao spawnar o alvo do contrato. Tente novamente!")
+  end
+
+  pcall(vh.native, "ENTITY::SET_ENTITY_MAX_HEALTH", alvo, tier.vida)
+  pcall(vh.native, "ENTITY::SET_ENTITY_HEALTH", alvo, tier.vida, 0)
+  if tier.colete > 0 then
+    pcall(vh.native, "PED::SET_PED_ARMOUR", alvo, tier.colete)
+  end
+
+  local arma_alvo = nil
+  if tier.armado then
+    arma_alvo = pegar_arma_hash(tier_id >= 4 and { "rifle", "carbine", "smg", "pistol" } or { "pistol", "smg" })
+    if arma_alvo then pcall(vh.give_weapon, alvo, arma_alvo) end
+    garantir_grupo_inimigo(alvo)
+  end
+
+  -- Tier 3: alvo foge de carro pelas ruas de Leonida
+  local carro = nil
+  if tier.carro then
+    local ok_vk, vkey = pcall(vh.find_model, "futo")
+    if not (ok_vk and vkey) then
+      local _, vk2 = pcall(vh.find_model, "blista2")
+      vkey = vk2
+    end
+    if vkey then
+      local ok_car, c = pcall(vh.spawn_vehicle, vkey, { x = pos.x + 2.0, y = pos.y + 2.0, z = pos.z + 0.6 }, heading)
+      if ok_car and c then
+        carro = c
+        pcall(vh.native, "PED::SET_PED_INTO_VEHICLE", alvo, carro, -1)
+        pcall(vh.native, "TASK::TASK_VEHICLE_DRIVE_WANDER", alvo, carro, 26.0, 786603, false)
+      end
+    end
+  end
+
+  -- Escolta armada (Tier 2 & Tier 4)
+  local guardas = {}
+  if tier.guardas > 0 then
+    local g_arma = pegar_arma_hash(tier_id >= 4 and { "carbine", "rifle", "smg", "pistol" } or { "pistol", "smg" })
+    for i = 1, tier.guardas do
+      local ang_g = (i * 2.0 * math.pi) / tier.guardas
+      local gpos = { x = pos.x + math.cos(ang_g) * 3.0, y = pos.y + math.sin(ang_g) * 3.0, z = pos.z + 0.25 }
+      local gkey = escolher_ped_alvo({ "cs_luis", "cs_maleek_rivers" }) or alvo_key
+      local ok_g, gped = pcall(vh.spawn_ped, gkey, gpos, heading)
+      if ok_g and gped then
+        guardas[#guardas + 1] = gped
+        pcall(vh.native, "ENTITY::SET_ENTITY_MAX_HEALTH", gped, tier_id >= 4 and 260 or 180)
+        pcall(vh.native, "ENTITY::SET_ENTITY_HEALTH", gped, tier_id >= 4 and 260 or 180, 0)
+        pcall(vh.native, "PED::SET_PED_ARMOUR", gped, tier_id >= 4 and 75 or 25)
+        if g_arma then pcall(vh.give_weapon, gped, g_arma) end
+        garantir_grupo_inimigo(gped)
+      end
+    end
+  end
+
+  -- Marcador / Blip seguindo o alvo no radar
+  local marker = nil
+  local marker_is_entity = false
+  local ok_m1, m1 = pcall(vh.marker_add_for, alvo, "objective")
+  if ok_m1 and m1 then
+    marker = m1
+    marker_is_entity = true
+  else
+    local ok_m2, m2 = pcall(vh.marker_add, pos, "objective")
+    if ok_m2 and m2 then marker = m2 end
+  end
+  if marker then
+    pcall(vh.marker_name, marker, "ALVO: " .. nome)
+    pcall(vh.marker_colour, marker, tier.cor[1], tier.cor[2], tier.cor[3], 255)
+  end
+
+  contrato_ativo = {
+    tier_id = tier_id,
+    tier = tier,
+    nome = nome,
+    alvo = alvo,
+    carro = carro,
+    guardas = guardas,
+    marker = marker,
+    marker_is_entity = marker_is_entity,
+    avisou_perto = false,
+    avisou_fuga = false,
+    iniciou_combate = false,
+  }
+
+  falar_contratante(tier.wav, tier.titulo .. ": " .. nome .. " — " .. tier.desc)
+end
+
+-- Monitor leve de 500 ms (zero custo quando nao ha contrato ativo!)
+vh.every(500, function()
+  local ct = contrato_ativo
+  if not ct then return end
+  local me = vh.native("PLAYER::PLAYER_PED_ID")
+  if not me then return end
+
+  if entidade_esta_morta(ct.alvo) then
+    contrato_ativo = nil
+    if ct.marker then pcall(vh.marker_remove, ct.marker) end
+    local done, earned = ler_stats_assassino()
+    local old_rank = patente_por_contratos(done)
+    done = done + 1
+    earned = earned + ct.tier.valor
+    local new_rank = patente_por_contratos(done)
+    salvar_stats_assassino(done, earned)
+    creditar_dinheiro_real(ct.tier.valor)
+
+    falar_contratante(
+      "contrato_concluido.wav",
+      "CONTRATO CONCLUIDO! " .. ct.nome .. " eliminado! +" .. formatar_dolar(ct.tier.valor) .. " | Total: " .. formatar_dolar(earned)
+    )
+    if new_rank ~= old_rank then
+      vh.after(4500, function()
+        falar_contratante("patente_up.wav", "PATENTE NOVA: " .. new_rank .. "! Voce subiu no submundo de Leonida!")
+      end)
+    end
+    local old_guards = ct.guardas or {}
+    local old_car = ct.carro
+    local old_alvo = ct.alvo
+    vh.after(15000, function()
+      for _, g in ipairs(old_guards) do pcall(vh.delete_entity, g) end
+      if old_car then pcall(vh.delete_entity, old_car) end
+      if old_alvo then pcall(vh.delete_entity, old_alvo) end
+    end)
+    return
+  end
+
+  local ok_mc, mc = pcall(vh.native, "ENTITY::GET_ENTITY_COORDS", me, false)
+  local ok_tc, tc = pcall(vh.native, "ENTITY::GET_ENTITY_COORDS", ct.alvo, false)
+  if not (ok_mc and mc and ok_tc and tc) then return end
+
+  if ct.marker and not ct.marker_is_entity then
+    pcall(vh.marker_move, ct.marker, tc)
+  end
+
+  local dist = distancia_3d(mc, tc)
+  if dist < 55.0 and not ct.avisou_perto then
+    ct.avisou_perto = true
+    falar_contratante("alvo_perto.wav", "Perto de " .. ct.nome .. " (" .. tostring(math.floor(dist)) .. "m)! Finaliza o servico!")
+    if not ct.iniciou_combate then
+      ct.iniciou_combate = true
+      if ct.tier.armado and not ct.tier.carro then
+        pcall(vh.native, "TASK::TASK_COMBAT_PED", ct.alvo, me, 0, 16, 0, 0)
+      elseif not ct.tier.carro then
+        pcall(vh.native, "TASK::TASK_FLEE_PED", ct.alvo, me, 0, 0)
+      end
+      for _, g in ipairs(ct.guardas or {}) do
+        if not entidade_esta_morta(g) then
+          pcall(vh.native, "TASK::TASK_COMBAT_PED", g, me, 0, 16, 0, 0)
+        end
+      end
+    end
+  end
+
+  if dist < 35.0 and not ct.avisou_fuga and (ct.tier_id == 1 or ct.tier_id == 3) then
+    ct.avisou_fuga = true
+    falar_contratante("alvo_fugindo.wav", ct.nome .. " te viu e meteu o pe! Nao deixa escapar!")
+    if ct.tier_id == 1 then
+      pcall(vh.native, "TASK::TASK_FLEE_PED", ct.alvo, me, 0, 0)
+    end
+  end
+
+  if dist > 450.0 then
+    contrato_ativo = nil
+    if ct.marker then pcall(vh.marker_remove, ct.marker) end
+    for _, g in ipairs(ct.guardas or {}) do pcall(vh.delete_entity, g) end
+    if ct.carro then pcall(vh.delete_entity, ct.carro) end
+    if ct.alvo then pcall(vh.delete_entity, ct.alvo) end
+    falar_contratante("alvo_escapou.wav", ct.nome .. " fugiu do radar! Puxe outro contrato no F4.")
+  end
+end)
+
+-- ===== MONTAGEM DO MENU MOD GAMER BUNKER BR + HUB VISUAL NEON (F4) =====
+local ok_hub, hub = pcall(require, "ui_hub")
+if not ok_hub then hub = nil end
+
+local vm_open = false
+local last_f4_tick = 0
+
+local function voltar_ao_hub_visual()
+  pcall(function()
+    if vh.close then
+      vh.close()
+    elseif vh.back then
+      vh.back()
+    end
+  end)
+  if hub then
+    vh.after(140, function()
+      if not vm_open then
+        hub.open()
+      end
+    end)
+  end
+end
+
+local function add_voltar_hub(page)
+  page:action("<< Voltar ao Menu Visual (F4)", voltar_ao_hub_visual)
+end
+
+local function abrir_busca_personagem()
+  vh.ask_text("Digite parte do nome (ex: mandy, bear, cat, dog, whale, police)", "mandy", function(txt)
+    if not txt or txt == "" then return end
+    local k = vh.find_model(txt)
+    local chosen = txt
+    if not k then
+      local q = string.lower(txt)
+      for _, p in ipairs(vh.peds() or {}) do
+        local nm = string.lower(tostring(p.name or ""))
+        local sh = string.lower(tostring(p.shown or ""))
+        if string.find(nm, q, 1, true) or string.find(sh, q, 1, true) then
+          k = p.key
+          chosen = p.shown or p.name
+          break
+        end
+      end
+    end
+    virar_personagem_fixo(k, chosen)
+  end)
+end
+
 local root = vh.page("MOD GAMER BUNKER BR")
+local p_hitman = vh.page("Assassino de Aluguel")
+local p_carros_hub = vh.page("Carros & Fiat Uno")
+local p_animais_hub = vh.page("Animais (Sem Loop)")
+local p_armas_policia = vh.page("Armas & Policia")
+local p_arsenal = vh.page("Arsenal de Armas GTA VI")
 local p_policia = vh.page("Policia & Nivel de Procurado")
 local p_spotify = vh.page("Radio Spotify / Musica")
 local p_uno = vh.page("Fiat Uno c/ Escada")
@@ -560,22 +1173,69 @@ local p_ped = vh.page("Personagem Fixo")
 local p_roupas = vh.page("Roupas & Visual")
 local p_tools = vh.page("Ferramentas do Veiculo")
 
-root:info("MODS  •  F4 abre/volta  •  Zero perda FPS")
+root:info("MODS  •  F4 abre Hub Visual  •  Zero perda FPS")
+if hub then
+  root:action("Abrir Menu Visual Neon (F4)", voltar_ao_hub_visual)
+end
 root:action("LIMPAR POLICIA (Estrelas + Heat)", function()
   limpar_procurado_total(false)
 end)
-root:link("Radio Spotify / Musica", p_spotify)
-root:link("Policia & Nivel de Procurado", p_policia)
+root:link("Assassino de Aluguel (Voz BR)", p_hitman)
+root:link("Carros & Fiat Uno", p_carros_hub)
+root:link("Animais (261 Sem Loop)", p_animais_hub)
 root:link("Personagem Fixo (2.714 Sem Loop)", p_ped)
-root:link("Fiat Uno de Firma c/ Escada", p_uno)
-root:link("Garagem Organizada (325)", p_garagem)
+root:link("Radio Spotify / Musica", p_spotify)
+root:link("Armas & Policia", p_armas_policia)
 root:link("Roupas & Visual do Personagem", p_roupas)
-root:link("Ferramentas do Veiculo", p_tools)
 root:action("Cheats Extras (Deus, Armas, Clima...)", function()
   vh.back()
 end)
 
+-- Submenu: Assassino de Aluguel (Voz Neural BR Embutida)
+add_voltar_hub(p_hitman)
+p_hitman:info("Contratos c/ Voz Neural BR (0% FPS)")
+p_hitman:action("Contrato Rapido ($1.500)", function() iniciar_contrato(1) end)
+p_hitman:action("Profissional + Escolta ($4.000)", function() iniciar_contrato(2) end)
+p_hitman:action("Alvo em Fuga de Carro ($7.500)", function() iniciar_contrato(3) end)
+p_hitman:action("Chefao de Leonida ($15.000)", function() iniciar_contrato(4) end)
+p_hitman:action("Kit Assassino (5 Armas + Colete)", dar_kit_assassino)
+p_hitman:toggle("Vozes Neurais BR", hitman_voz_ativa, function(on)
+  hitman_voz_ativa = on
+  pcall(function()
+    if vh.store and vh.store.set then vh.store.set("hitman_voice", on) end
+  end)
+  if not on then parar_voz_contratante() end
+  vh.notify(on and "Vozes Neurais BR ativadas!" or "Vozes Neurais BR silenciadas.")
+end)
+p_hitman:action("Testar Voz do Contratante", function()
+  falar_contratante("contrato_rapido.wav", "Teste de radio do contratante Gamer Bunker BR!")
+end)
+p_hitman:action("Ver Meu Ranking & Lucro", mostrar_ranking_assassino)
+p_hitman:action("Cancelar Contrato Atual", cancelar_contrato)
+
+-- Submenu: Armas & Policia (Card 9)
+add_voltar_hub(p_armas_policia)
+p_armas_policia:info("Armas verificadas + Controle policial")
+p_armas_policia:action("LIMPAR POLICIA TOTAL (Zerar Tudo)", function()
+  limpar_procurado_total(false)
+end)
+p_armas_policia:action("Kit Assassino Completo (5 Armas + Colete)", dar_kit_assassino)
+p_armas_policia:link("Arsenal de Armas GTA VI (11)", p_arsenal)
+p_armas_policia:link("Policia & Nivel de Procurado", p_policia)
+p_armas_policia:action("Cheats Extras (Deus, Clima, Mundo...)", function()
+  vh.back()
+end)
+
+p_arsenal:info("11 armas reais verificadas do GTA VI")
+for _, a in ipairs(ARMAS_GTA6) do
+  local ah, an = a.hash, a.nome
+  p_arsenal:action(an, function()
+    dar_arma_verificada(ah, an)
+  end)
+end
+
 -- Submenu: Radio Spotify / Musica
+add_voltar_hub(p_spotify)
 p_spotify:info("Spotify App, Web e YT Music")
 p_spotify:action("Tocar / Pausar Spotify", function()
   enviar_cmd_spotify("playpause", "Spotify: Tocar / Pausar")
@@ -676,10 +1336,26 @@ p_uno:action("Remover Uno Anterior", function()
   vh.notify("Uno removido.")
 end)
 
+-- Submenu: Carros & Fiat Uno (Card 2)
+add_voltar_hub(p_carros_hub)
+p_carros_hub:info("Fiat Uno c/ Escada + 325 Veiculos")
+p_carros_hub:link("Fiat Uno de Firma c/ Escada", p_uno)
+p_carros_hub:link("Garagem Organizada (325)", p_garagem)
+p_carros_hub:link("Ferramentas do Veiculo", p_tools)
+
 -- Submenu: Garagem Organizada
+local sub_motos = nil
+local sub_helis = nil
 p_garagem:info("Carros em Carros, Onibus em Onibus, Motos em Motos")
 for _, cat in ipairs(CATEGORIAS) do
   local sub = vh.page(cat.nome .. " (" .. #cat.modelos .. ")")
+  if string.find(cat.nome, "Motos", 1, true) then
+    sub_motos = sub
+    add_voltar_hub(sub)
+  elseif string.find(cat.nome, "Avioes", 1, true) then
+    sub_helis = sub
+    add_voltar_hub(sub)
+  end
   for _, mname in ipairs(cat.modelos) do
     sub:action(mname, function()
       local c = spawnar_veiculo(mname, nil, "BUNKERBR", false, nil)
@@ -690,9 +1366,11 @@ for _, cat in ipairs(CATEGORIAS) do
 end
 
 -- Submenu: Personagem Fixo (TODOS OS 2.714 DO JOGO — SEM LOOP DE 60s!)
+add_voltar_hub(p_ped)
 p_ped:info("Autosave pausado (nao volta sozinho!)")
 p_ped:info("Volte ao original para salvar o jogo")
 p_ped:action("VOLTAR AO ORIGINAL (Salvar)", voltar_personagem_original)
+p_ped:link("Roupas & Visual do Personagem", p_roupas)
 p_ped:action("Virar MANDY (Fixa - Sem Loop)", function()
   virar_personagem_fixo(vh.find_model("cs_mandy"), "Mandy")
 end)
@@ -705,25 +1383,7 @@ end)
 p_ped:action("Virar MALEEK RIVERS (Fixo)", function()
   virar_personagem_fixo(vh.find_model("cs_maleek_rivers"), "Maleek Rivers")
 end)
-p_ped:action("Buscar Personagem/Animal por Nome...", function()
-  vh.ask_text("Digite parte do nome (ex: mandy, bear, cat, dog, whale, police)", "mandy", function(txt)
-    local k = vh.find_model(txt)
-    local chosen = txt
-    if not k then
-      local q = string.lower(txt)
-      for _, p in ipairs(vh.peds() or {}) do
-        local nm = string.lower(tostring(p.name or ""))
-        local sh = string.lower(tostring(p.shown or ""))
-        if string.find(nm, q, 1, true) or string.find(sh, q, 1, true) then
-          k = p.key
-          chosen = p.shown or p.name
-          break
-        end
-      end
-    end
-    virar_personagem_fixo(k, chosen)
-  end)
-end)
+p_ped:action("Buscar Personagem/Animal por Nome...", abrir_busca_personagem)
 
 -- Categorias automaticas de TODOS os 2.714 peds do GTA VI (SEM LOOP!)
 local PED_CATS = {
@@ -789,6 +1449,19 @@ p_anim:action("Pular (Animal)", animal_pular)
 p_anim:action("Voar p/ Frente (Passaros/Aves)", animal_voar)
 p_ped:link("Habilidades de Animal (Pular / Voar)", p_anim)
 
+-- Submenu: Animais Hub (Card 5 — todos os animais + habilidades + voltar ao original)
+add_voltar_hub(p_animais_hub)
+p_animais_hub:info("Vire qualquer animal de Leonida (Sem Loop!)")
+p_animais_hub:action("VOLTAR AO ORIGINAL (Salvar)", voltar_personagem_original)
+p_animais_hub:link("Habilidades de Animal (Pular / Voar)", p_anim)
+for _, p in ipairs(PED_CATS[2].itens) do
+  local lbl = p.shown or p.name
+  local pkey = p.key
+  p_animais_hub:action(lbl, function()
+    virar_personagem_fixo(pkey, lbl)
+  end)
+end
+
 -- Submenu: Roupas & Visual
 p_roupas:info("Roupas completas: use o Guarda-Roupa!")
 p_roupas:action("Copiar Roupa do NPC mais Proximo", copiar_roupa_npc_proximo)
@@ -832,12 +1505,1273 @@ p_tools:action("Deletar Ultimo Veiculo Spawnado", function()
   vh.notify("Veiculo spawnado removido.")
 end)
 
--- Unico atalho F4 abre direto o MOD GAMER BUNKER BR (F7 continua 100% livre para camera!)
+-- ===== CHEATS, JOGADOR, VEICULO, CLIMA, HORARIO, GRAVIDADE & TELEPORTE (LITE 0% QUANDO OFF!) =====
+local god_mode = false
+local stamina_inf = false
+local no_ragdoll = false
+local fast_run = false
+local super_jump = false
+local ped_invisible = false
+local police_ignore = false
+local everyone_ignore = false
+local veh_god = false
+local veh_autorepair = false
+local veh_invisible = false
+local veh_bulletproof_tyres = false
+local inf_ammo = false
+local clima_congelado = false
+local clock_frozen = false
+local game_speed = 1.0
+local gravidade_nivel = 0
+local last_jump_tick = 0
+
+local function curar_tudo()
+  local me = vh.native("PLAYER::PLAYER_PED_ID")
+  if not me then return vh.notify("Aguarde o jogo carregar!") end
+  local ok_m, max_hp = pcall(vh.native, "ENTITY::GET_ENTITY_MAX_HEALTH", me)
+  if ok_m and max_hp and max_hp > 0 then
+    pcall(vh.native, "ENTITY::SET_ENTITY_HEALTH", me, max_hp, 0)
+  end
+  pcall(vh.native, "PED::SET_PED_ARMOUR", me, 100)
+  pcall(vh.native, "PED::CLEAR_PED_ENV_DIRT", me)
+  pcall(vh.native, "PED::_RESTORE_PED_STAMINA", me, 100.0)
+  vh.notify("Vida, Colete 100% e Stamina restaurados!")
+end
+
+local function recarregar_municao_atual()
+  local me = vh.native("PLAYER::PLAYER_PED_ID")
+  if not me then return vh.notify("Aguarde o jogo carregar!") end
+  pcall(vh.native, "WEAPON::_REFILL_AMMO_IN_CURRENT_PED_WEAPON", me)
+  vh.notify("Municao recarregada!")
+end
+
+local function definir_clima(nome_clima, rotulo)
+  local h = vh.joaat(nome_clima)
+  local ok = pcall(vh.native, "MISC::SET_WEATHER_TYPE", h, true, true, true, 0.0, false, false)
+  if not ok then
+    pcall(vh.native, "MISC::VI_SET_WEATHER_TYPE_AND_RELEASE", h, 0.0, 0.0)
+  end
+  vh.notify("Clima: " .. tostring(rotulo))
+end
+
+local function restaurar_clima_normal()
+  clima_congelado = false
+  pcall(vh.native, "MISC::_SET_WEATHER_TYPE_FROZEN", false)
+  pcall(vh.native, "MISC::CLEAR_WEATHER_TYPE_PERSIST")
+  pcall(vh.native, "MISC::CLEAR_OVERRIDE_WEATHER")
+  vh.notify("Clima voltou ao normal!")
+end
+
+local function definir_hora(h, m)
+  pcall(vh.native, "CLOCK::SET_CLOCK_TIME", h, m, 0, false)
+  vh.notify(string.format("Horario: %02d:%02d", h, m))
+end
+
+local function somar_horas(n)
+  local ok_h, h = pcall(vh.native, "CLOCK::GET_CLOCK_HOURS")
+  local ok_m, m = pcall(vh.native, "CLOCK::GET_CLOCK_MINUTES")
+  local nh = (((ok_h and h or 12) + n) % 24 + 24) % 24
+  definir_hora(nh, ok_m and m or 0)
+end
+
+local function definir_velocidade_jogo(s)
+  game_speed = s
+  pcall(vh.native, "MISC::SET_TIME_SCALE", s)
+  vh.notify(string.format("Velocidade do jogo: %.2fx", s))
+end
+
+local function definir_gravidade(lvl, rotulo)
+  gravidade_nivel = lvl
+  pcall(vh.native, "MISC::SET_GRAVITY_LEVEL", lvl)
+  vh.notify("Gravidade: " .. tostring(rotulo))
+end
+
+local function teleportar_waypoint()
+  local me = vh.native("PLAYER::PLAYER_PED_ID")
+  if not me then return vh.notify("Aguarde o jogo carregar!") end
+  local ok_a, active = pcall(vh.native, "HUD::IS_WAYPOINT_ACTIVE")
+  if not (ok_a and active) then
+    return vh.notify("Coloque um marcador (waypoint) no mapa primeiro!")
+  end
+  local ok_c, wp = pcall(vh.native, "MAP::_GET_WAYPOINT_COORDS")
+  if not (ok_c and wp and wp.x and wp.y) then
+    return vh.notify("Nao foi possivel ler o marcador do mapa!")
+  end
+  local z = (wp.z and wp.z > 1.0) and wp.z or 45.0
+  local ok_r, hit = pcall(vh.raycast, { x = wp.x, y = wp.y, z = 450.0 }, { x = wp.x, y = wp.y, z = -100.0 })
+  if ok_r and hit and hit.pos and hit.pos.z then
+    z = hit.pos.z + 1.2
+  end
+  local ok_v, car = pcall(vh.native, "PED::GET_VEHICLE_PED_IS_USING", me, false)
+  local ent = (ok_v and car) and car or me
+  pcall(vh.native, "ENTITY::SET_ENTITY_COORDS", ent, { x = wp.x, y = wp.y, z = z }, false, false, false, false, -1.0)
+  vh.notify("Teleportado para o marcador!")
+end
+
+local function teleportar_offset(dx, dy, dz, aviso)
+  local me = vh.native("PLAYER::PLAYER_PED_ID")
+  if not me then return vh.notify("Aguarde o jogo carregar!") end
+  local ok_v, car = pcall(vh.native, "PED::GET_VEHICLE_PED_IS_USING", me, false)
+  local ent = (ok_v and car) and car or me
+  local ok_d, dst = pcall(vh.native, "ENTITY::GET_OFFSET_FROM_ENTITY_IN_WORLD_COORDS", ent, { x = dx, y = dy, z = dz })
+  if ok_d and dst then
+    pcall(vh.native, "ENTITY::SET_ENTITY_COORDS", ent, dst, false, false, false, false, -1.0)
+    if aviso then vh.notify(aviso) end
+  end
+end
+
+-- Loop leve 500ms: ZERO custo quando nenhum toggle estiver ativado!
+vh.every(500, function()
+  if not (god_mode or stamina_inf or no_ragdoll or fast_run or ped_invisible
+      or police_ignore or everyone_ignore or veh_god or veh_autorepair
+      or veh_invisible or veh_bulletproof_tyres or inf_ammo) then
+    return
+  end
+  local me = vh.native("PLAYER::PLAYER_PED_ID")
+  if not me then return end
+  if god_mode then pcall(vh.native, "ENTITY::SET_ENTITY_INVINCIBLE", me, true) end
+  if stamina_inf then pcall(vh.native, "PED::_RESTORE_PED_STAMINA", me, 100.0) end
+  if no_ragdoll then pcall(vh.native, "PED::SET_PED_CAN_RAGDOLL", me, false) end
+  if fast_run then pcall(vh.native, "PED::SET_PED_MOVE_RATE_OVERRIDE", me, 1.45) end
+  if ped_invisible then pcall(vh.native, "ENTITY::SET_ENTITY_VISIBLE", me, false) end
+  if police_ignore then pcall(vh.native, "PLAYER::SET_POLICE_IGNORE_PLAYER", me, true) end
+  if everyone_ignore then pcall(vh.native, "PLAYER::SET_EVERYONE_IGNORE_PLAYER", me, true) end
+  if inf_ammo then
+    pcall(vh.native, "WEAPON::VI_SET_PED_INFINITE_AMMO_ALL_WEAPONS", me, true)
+    pcall(vh.native, "WEAPON::SET_PED_INFINITE_AMMO_CLIP", me, true)
+  end
+  if veh_god or veh_autorepair or veh_invisible or veh_bulletproof_tyres then
+    local ok_v, car = pcall(vh.native, "PED::GET_VEHICLE_PED_IS_USING", me, false)
+    if ok_v and car then
+      if veh_god then pcall(vh.native, "ENTITY::SET_ENTITY_INVINCIBLE", car, true) end
+      if veh_autorepair then
+        pcall(vh.native, "VEHICLE::SET_VEHICLE_FIXED", car)
+        pcall(vh.native, "VEHICLE::SET_VEHICLE_DIRT_LEVEL", car, 0.0)
+      end
+      if veh_invisible then pcall(vh.native, "ENTITY::SET_ENTITY_VISIBLE", car, false) end
+      if veh_bulletproof_tyres then pcall(vh.native, "VEHICLE::SET_VEHICLE_TYRES_CAN_BURST", car, false) end
+    end
+  end
+end)
+
+-- Frame hook ultra-leve: retorna na linha 1 se Super Pulo / Camera Lenta / Relogio Pausado estiverem OFF!
+vh.on_frame(function()
+  if not (super_jump or clock_frozen or game_speed ~= 1.0) then return end
+  if clock_frozen then pcall(vh.native, "CLOCK::PAUSE_CLOCK", true, false) end
+  if game_speed ~= 1.0 then pcall(vh.native, "MISC::SET_TIME_SCALE", game_speed) end
+  if super_jump and vh.key_pressed and vh.key_pressed("SPACE") then
+    local now = vh.ticks() or 0
+    if now - last_jump_tick > 650 then
+      last_jump_tick = now
+      local me = vh.native("PLAYER::PLAYER_PED_ID")
+      if me and not in_vehicle(me) then
+        local dst = vh.native("ENTITY::GET_OFFSET_FROM_ENTITY_IN_WORLD_COORDS", me, { x = 0.0, y = 1.6, z = 4.2 })
+        if dst then
+          pcall(vh.native, "ENTITY::SET_ENTITY_COORDS_NO_OFFSET", me, dst, false, false, false, 0.0)
+        end
+      end
+    end
+  end
+end)
+
+-- ===== CONFIGURACAO DO HUB VISUAL UNIFICADO GAMER BUNKER BR (HOME + 9 CATEGORIAS) =====
+if hub then
+  -- Gerador deterministico leve de atributos (sem custo de natives por frame!)
+  local function veh_stats(name, base_v, base_a, base_f, base_t)
+    local h = 0
+    for i = 1, #name do h = (h * 31 + string.byte(name, i)) % 997 end
+    local function cl(v) return math.max(2, math.min(8, v)) end
+    return {
+      { "Velocidade", cl(base_v + (h % 3) - 1) },
+      { "Aceleracao", cl(base_a + ((h // 3) % 3) - 1) },
+      { "Frenagem",   cl(base_f + ((h // 9) % 3) - 1) },
+      { "Tracao",     cl(base_t + ((h // 27) % 3) - 1) },
+    }
+  end
+
+  local function make_veh_items(modelos, tag, color, b_v, b_a, b_f, b_t)
+    local list = {}
+    for _, mname in ipairs(modelos) do
+      local mn = mname
+      list[#list + 1] = {
+        label = mn,
+        tag = tag,
+        desc = "Spawn imediato em Leonida (" .. tag .. ")",
+        color = color,
+        fav_id = "veh:" .. mn,
+        stats = veh_stats(mn, b_v, b_a, b_f, b_t),
+        action_label = "Spawn Veiculo  >",
+        on_select = function()
+          local c = spawnar_veiculo(mn, nil, "BUNKERBR", false, nil)
+          if c then vh.notify("Spawnado: " .. mn) end
+        end,
+      }
+    end
+    return list
+  end
+
+  local function nome_amigavel_animal(raw_name)
+    local s = string.lower(tostring(raw_name or ""))
+    -- Remove prefixos comuns de animais (crm_, crf_, cr_, a_c_)
+    s = string.gsub(s, "^cr[a-z]?_", "")
+    s = string.gsub(s, "^a_c_", "")
+    -- Remove sufixos tecnicos (_m_00, _f_01, _01, _02...)
+    s = string.gsub(s, "_[mf]_%d+$", "")
+    s = string.gsub(s, "_%d+$", "")
+    s = string.gsub(s, "_", " ")
+    s = string.gsub(s, "^%s+", "")
+    s = string.gsub(s, "%s+$", "")
+    if s == "" then s = tostring(raw_name or "Animal") end
+    -- Capitaliza cada palavra
+    s = string.gsub(" " .. s, "%s(%l)", function(c) return " " .. string.upper(c) end)
+    return string.sub(s, 2)
+  end
+
+  local function make_ped_items(bucket, tag, color, keep_open, friendly_animal)
+    local list = {}
+    for _, p in ipairs(bucket or {}) do
+      local raw_nm = tostring(p.name or "")
+      local lbl = friendly_animal and nome_amigavel_animal(raw_nm) or (p.shown or p.name)
+      local pkey = p.key
+      list[#list + 1] = {
+        label = lbl,
+        tag = tag,
+        desc = "Modelo: " .. raw_nm .. " (Fixo sem loop!)",
+        color = color,
+        fav_id = "ped:" .. tostring(pkey),
+        stats = {
+          { "Fidelidade", 8 },
+          { "Sem Loop",   8 },
+          { "Estavel",    7 },
+          { "Leonida",    7 },
+        },
+        action_label = friendly_animal and "Virar Animal  >" or "Selecionar  >",
+        close_before = not keep_open,
+        on_select = function()
+          virar_personagem_fixo(pkey, lbl)
+        end,
+      }
+    end
+    if friendly_animal then
+      table.sort(list, function(a, b)
+        return string.lower(a.label) < string.lower(b.label)
+      end)
+    end
+    return list
+  end
+
+  local function matches_any(s, pats)
+    for _, pat in ipairs(pats) do
+      if string.find(s, pat, 1, true) then return true end
+    end
+    return false
+  end
+
+  local function find_cat_models(substr)
+    for _, c in ipairs(CATEGORIAS) do
+      if string.find(c.nome, substr, 1, true) then return c.modelos end
+    end
+    return {}
+  end
+
+  local function abrir_busca_visual()
+    vh.ask_text("Digite parte do nome (ex: mandy, bear, cat, dog, whale, police)", "mandy", function(txt)
+      if not txt or txt == "" then
+        hub.open()
+        return
+      end
+      local q = string.lower(txt)
+      local hits = {}
+      local k_exact = vh.find_model(txt)
+      if k_exact then
+        hits[#hits + 1] = {
+          label = txt,
+          tag = "EXATO",
+          desc = "Modelo exato encontrado! (Fixo sem loop)",
+          color = 0xFF1493FF,
+          fav_id = "ped:" .. tostring(k_exact),
+          stats = { { "Match", 8 }, { "Sem Loop", 8 }, { "Estavel", 7 }, { "Leonida", 8 } },
+          action_label = "Selecionar  >",
+          close_before = true,
+          on_select = function() virar_personagem_fixo(k_exact, txt) end,
+        }
+      end
+      for _, p in ipairs(all_peds or {}) do
+        local nm = string.lower(tostring(p.name or ""))
+        local sh = string.lower(tostring(p.shown or ""))
+        if string.find(nm, q, 1, true) or string.find(sh, q, 1, true) then
+          local lbl = p.shown or p.name
+          local pk = p.key
+          hits[#hits + 1] = {
+            label = lbl,
+            tag = "BUSCA",
+            desc = "Modelo: " .. tostring(p.name or ""),
+            color = 0xFF70A6FF,
+            fav_id = "ped:" .. tostring(pk),
+            stats = { { "Match", 7 }, { "Sem Loop", 8 }, { "Estavel", 7 }, { "Leonida", 7 } },
+            action_label = "Selecionar  >",
+            close_before = true,
+            on_select = function() virar_personagem_fixo(pk, lbl) end,
+          }
+          if #hits >= 48 then break end
+        end
+      end
+      if #hits == 0 then
+        hits[1] = {
+          label = "Nada encontrado",
+          tag = "VAZIO",
+          desc = "Nenhum personagem para: " .. tostring(txt),
+          action_label = "Nova Busca  >",
+          on_select = abrir_busca_visual,
+        }
+      end
+      hub.open_category(6, { name = "Busca: " .. txt, items = hits })
+    end)
+  end
+
+  local WEAPON_META = {
+    [0x5875B5DC] = { tag = "PISTOLA",  sub = "pistol",   s = { { "Dano", 4 }, { "Precisao", 6 }, { "Alcance", 4 }, { "Cadencia", 5 } } },
+    [0x29EB8AE0] = { tag = "PISTOLA",  sub = "pistol",   s = { { "Dano", 6 }, { "Precisao", 5 }, { "Alcance", 4 }, { "Cadencia", 3 } } },
+    [0x3B209582] = { tag = "SMG",      sub = "pistol",   s = { { "Dano", 5 }, { "Precisao", 5 }, { "Alcance", 5 }, { "Cadencia", 8 } } },
+    [0x73C0E6BD] = { tag = "ESCOPETA", sub = "rifle",    s = { { "Dano", 8 }, { "Precisao", 4 }, { "Alcance", 3 }, { "Cadencia", 3 } } },
+    [0x298D4E30] = { tag = "RIFLE",    sub = "rifle",    s = { { "Dano", 6 }, { "Precisao", 7 }, { "Alcance", 7 }, { "Cadencia", 7 } } },
+    [0x5DD5E66D] = { tag = "RIFLE AK", sub = "rifle",    s = { { "Dano", 7 }, { "Precisao", 6 }, { "Alcance", 7 }, { "Cadencia", 6 } } },
+    [0xF6F083A9] = { tag = "SNIPER",   sub = "rifle",    s = { { "Dano", 8 }, { "Precisao", 8 }, { "Alcance", 8 }, { "Cadencia", 2 } } },
+    [0x9A605B86] = { tag = "EXPLOSIVO",sub = "explos",   s = { { "Dano", 8 }, { "Precisao", 5 }, { "Alcance", 7 }, { "Cadencia", 1 } } },
+    [0xC24E18BF] = { tag = "GRANADA",  sub = "explos",   s = { { "Dano", 8 }, { "Precisao", 4 }, { "Alcance", 4 }, { "Cadencia", 2 } } },
+    [0x517AB3F0] = { tag = "MOLOTOV",  sub = "explos",   s = { { "Dano", 6 }, { "Precisao", 4 }, { "Alcance", 4 }, { "Cadencia", 2 } } },
+    [0x25EAE03C] = { tag = "C4",       sub = "explos",   s = { { "Dano", 8 }, { "Precisao", 6 }, { "Alcance", 5 }, { "Cadencia", 2 } } },
+  }
+
+  local function build_weapon_items(filter_sub, include_kit)
+    local out = {}
+    if include_kit then
+      out[#out + 1] = {
+        label = "Kit Assassino (5)",
+        tag = "KIT PRO",
+        desc = "Pistola + SMG + Rifle + Sniper + Escopeta + Colete 100%!",
+        color = 0xFF1493FF,
+        stats = { { "Dano", 8 }, { "Precisao", 8 }, { "Alcance", 8 }, { "Cadencia", 7 } },
+        action_label = "Equipar Kit  >",
+        on_select = dar_kit_assassino,
+      }
+    end
+    for _, a in ipairs(ARMAS_GTA6) do
+      local meta = WEAPON_META[a.hash] or { tag = "ARMA", sub = "all", s = { { "Dano", 6 }, { "Precisao", 6 }, { "Alcance", 6 }, { "Cadencia", 6 } } }
+      if not filter_sub or meta.sub == filter_sub then
+        local ah, an = a.hash, a.nome
+        out[#out + 1] = {
+          label = an,
+          tag = meta.tag,
+          desc = "Hash verificado do GTA VI (" .. meta.tag .. ")",
+          color = 0xFF5A5AFF,
+          fav_id = "wpn:" .. tostring(ah),
+          stats = meta.s,
+          action_label = "Equipar Arma  >",
+          on_select = function() dar_arma_verificada(ah, an) end,
+        }
+      end
+    end
+    return out
+  end
+
+  local carros_tabs = {
+    {
+      name = "Uno & Tools",
+      items = {
+        {
+          label = "Spawn Fiat Uno",
+          tag = "FIRMA BR",
+          desc = "Fiat Uno real c/ escada no teto opcional!",
+          color = 0xFF1493FF,
+          stats = { { "Velocidade", 6 }, { "Aceleracao", 8 }, { "Frenagem", 6 }, { "Tracao", 7 } },
+          action_label = "Spawnar Uno  >",
+          on_select = spawnar_uno,
+        },
+        {
+          label = function() return com_escada and "Escada: ON" or "Escada: OFF" end,
+          tag = "ACESSORIO",
+          desc = "Alterna a lendaria escada de firma no teto!",
+          color = 0x00F5D4FF,
+          stats = { { "Velocidade", 8 }, { "Respeito", 8 }, { "Peso", 2 }, { "Estilo", 8 } },
+          action_label = "Alternar  >",
+          on_select = function()
+            com_escada = not com_escada
+            vh.notify(com_escada and "Escada no teto ATIVADA!" or "Escada no teto desativada.")
+          end,
+        },
+        {
+          label = function() return "Base: " .. UNO_BASES[uno_modelo_idx].modelo end,
+          tag = "MODELO",
+          desc = function() return UNO_BASES[uno_modelo_idx].nome end,
+          color = 0xB967FFFF,
+          action_label = "Trocar Base  >",
+          on_select = function()
+            uno_modelo_idx = (uno_modelo_idx % #UNO_BASES) + 1
+            vh.notify("Base do Uno: " .. UNO_BASES[uno_modelo_idx].nome)
+          end,
+        },
+        {
+          label = function() return "Cor: " .. CORES[cor_idx].nome end,
+          tag = "PINTURA",
+          desc = "Troca a cor do Uno (aplica na hora se spawnado!)",
+          color = 0xFF4FD8FF,
+          action_label = "Trocar Cor  >",
+          on_select = function()
+            cor_idx = (cor_idx % #CORES) + 1
+            if last_car then pcall(vh.vehicle_paint_nearest, last_car, 1, CORES[cor_idx].rgb) end
+            vh.notify("Cor do Uno: " .. CORES[cor_idx].nome)
+          end,
+        },
+        {
+          label = function() return "Placa: " .. PLACAS[placa_idx] end,
+          tag = "PLACA",
+          desc = "Personaliza a placa do seu Uno de firma!",
+          action_label = "Trocar Placa  >",
+          on_select = function()
+            placa_idx = (placa_idx % #PLACAS) + 1
+            vh.notify("Placa do Uno: " .. PLACAS[placa_idx])
+          end,
+        },
+        {
+          label = function() return "Motor: " .. TURBOS[turbo_idx].nome end,
+          tag = "TURBO",
+          desc = "Alterna potencia (Original / Firma / Foguete MAX)",
+          color = 0xFF5A5AFF,
+          stats = { { "Velocidade", turbo_idx == 3 and 8 or (turbo_idx == 2 and 6 or 4) }, { "Aceleracao", turbo_idx == 3 and 8 or 5 }, { "Frenagem", 6 }, { "Tracao", 6 } },
+          action_label = "Trocar Turbo  >",
+          on_select = function()
+            turbo_idx = (turbo_idx % #TURBOS) + 1
+            if last_car then aplicar_turbo(last_car, TURBOS[turbo_idx]) end
+            vh.notify("Motor: " .. TURBOS[turbo_idx].nome)
+          end,
+        },
+        {
+          label = "Consertar Carro",
+          tag = "TOOL",
+          desc = "Conserta e limpa sujeira do veiculo atual!",
+          color = 0x00F5D4FF,
+          action_label = "Consertar  >",
+          on_select = function()
+            local me = vh.native("PLAYER::PLAYER_PED_ID")
+            local car = me and vh.native("PED::GET_VEHICLE_PED_IS_USING", me, false) or last_car
+            if not car then return vh.notify("Entre em um veiculo primeiro!") end
+            pcall(vh.native, "VEHICLE::SET_VEHICLE_FIXED", car)
+            pcall(vh.native, "VEHICLE::SET_VEHICLE_DIRT_LEVEL", car, 0.0)
+            vh.notify("Veiculo zerado!")
+          end,
+        },
+        {
+          label = "Pintar Rosa Choque",
+          tag = "BUNKER BR",
+          desc = "Pinta seu veiculo no rosa choque Gamer Bunker BR!",
+          color = 0xFF1493FF,
+          action_label = "Pintar  >",
+          on_select = function()
+            local me = vh.native("PLAYER::PLAYER_PED_ID")
+            local car = me and vh.native("PED::GET_VEHICLE_PED_IS_USING", me, false) or last_car
+            if not car then return vh.notify("Entre em um veiculo primeiro!") end
+            pcall(vh.vehicle_paint_nearest, car, 1, "#FF1493")
+            vh.notify("Pintado de Rosa Choque!")
+          end,
+        },
+        {
+          label = "Turbo Foguete MAX",
+          tag = "BOOST",
+          desc = "Ativa potencia maxima no veiculo atual!",
+          color = 0xFF5A5AFF,
+          action_label = "Ativar Turbo  >",
+          on_select = function()
+            local me = vh.native("PLAYER::PLAYER_PED_ID")
+            local car = me and vh.native("PED::GET_VEHICLE_PED_IS_USING", me, false) or last_car
+            if not car then return vh.notify("Entre em um veiculo primeiro!") end
+            aplicar_turbo(car, TURBOS[3])
+            vh.notify("Turbo Foguete ativado!")
+          end,
+        },
+        {
+          label = "Remover Spawnado",
+          tag = "LIMPAR",
+          desc = "Deleta o ultimo veiculo spawnado pelo mod.",
+          action_label = "Remover  >",
+          on_select = function()
+            limpar_spawn_anterior()
+            vh.notify("Veiculo spawnado removido.")
+          end,
+        },
+        {
+          label = function() return veh_god and "Carro Deus: ON" or "Carro Deus: OFF" end,
+          tag = "BLINDAGEM",
+          desc = "Deixa seu veiculo atual invencivel!",
+          color = 0xFF1493FF,
+          action_label = "Alternar  >",
+          on_select = function()
+            veh_god = not veh_god
+            local me = vh.native("PLAYER::PLAYER_PED_ID")
+            local car = me and vh.native("PED::GET_VEHICLE_PED_IS_USING", me, false)
+            if car then pcall(vh.native, "ENTITY::SET_ENTITY_INVINCIBLE", car, veh_god) end
+            vh.notify(veh_god and "Carro Invencivel ATIVADO!" or "Carro Invencivel desativado.")
+          end,
+        },
+        {
+          label = function() return veh_autorepair and "Auto-Reparo: ON" or "Auto-Reparo: OFF" end,
+          tag = "OFICINA",
+          desc = "Mantem o veiculo sempre novo e limpo!",
+          color = 0x00F5D4FF,
+          action_label = "Alternar  >",
+          on_select = function()
+            veh_autorepair = not veh_autorepair
+            vh.notify(veh_autorepair and "Auto-Reparo ATIVADO!" or "Auto-Reparo desativado.")
+          end,
+        },
+        {
+          label = function() return veh_bulletproof_tyres and "Pneus Blind: ON" or "Pneus Blind: OFF" end,
+          tag = "BLINDAGEM",
+          desc = "Impede os pneus do seu veiculo de furar!",
+          color = 0xB967FFFF,
+          action_label = "Alternar  >",
+          on_select = function()
+            veh_bulletproof_tyres = not veh_bulletproof_tyres
+            local me = vh.native("PLAYER::PLAYER_PED_ID")
+            local car = me and vh.native("PED::GET_VEHICLE_PED_IS_USING", me, false)
+            if car then pcall(vh.native, "VEHICLE::SET_VEHICLE_TYRES_CAN_BURST", car, not veh_bulletproof_tyres) end
+            vh.notify(veh_bulletproof_tyres and "Pneus Blindados ATIVADOS!" or "Pneus Blindados desativados.")
+          end,
+        },
+        {
+          label = function() return veh_invisible and "Carro Invis: ON" or "Carro Invis: OFF" end,
+          tag = "FURTIVO",
+          desc = "Deixa seu veiculo atual invisivel!",
+          color = 0x7CF6FFFF,
+          action_label = "Alternar  >",
+          on_select = function()
+            veh_invisible = not veh_invisible
+            local me = vh.native("PLAYER::PLAYER_PED_ID")
+            local car = me and vh.native("PED::GET_VEHICLE_PED_IS_USING", me, false)
+            if car then pcall(vh.native, "ENTITY::SET_ENTITY_VISIBLE", car, not veh_invisible) end
+            vh.notify(veh_invisible and "Carro Invisivel ATIVADO!" or "Carro visivel novamente.")
+          end,
+        },
+      },
+    },
+    { name = "Compactos",  items = make_veh_items(find_cat_models("Compactos"),  "HATCH",   0xB967FFFF, 5, 6, 6, 6) },
+    { name = "Esportivos", items = make_veh_items(find_cat_models("Esportivos"), "SUPER",   0xFF1493FF, 8, 8, 7, 7) },
+    { name = "Sedas",      items = make_veh_items(find_cat_models("Sedas"),      "SEDA",    0x7CF6FFFF, 6, 5, 6, 6) },
+    { name = "Muscle",     items = make_veh_items(find_cat_models("Muscle"),     "MUSCLE",  0xFFC43DFF, 7, 7, 5, 5) },
+    { name = "SUVs",       items = make_veh_items(find_cat_models("SUVs"),       "OFFROAD", 0x00F5D4FF, 6, 5, 6, 8) },
+    { name = "Onibus",     items = make_veh_items(find_cat_models("Onibus"),     "ONIBUS",  0xFF9F1CFF, 4, 3, 4, 6) },
+    { name = "Vans",       items = make_veh_items(find_cat_models("Vans"),       "VAN",     0xA29BFEFF, 4, 4, 5, 6) },
+    { name = "Caminhoes",  items = make_veh_items(find_cat_models("Caminhoes"),  "PESADO",  0xE17055FF, 3, 2, 4, 7) },
+    { name = "Policia",    items = make_veh_items(find_cat_models("Policia"),    "TATICO",  0xFF5A5AFF, 7, 6, 7, 7) },
+    { name = "Barcos",     items = make_veh_items(find_cat_models("Barcos"),     "NAUTICO", 0x00CEFFFF, 6, 6, 5, 5) },
+    { name = "Favoritos",  is_fav_tab = true },
+  }
+
+  local animais_todos = make_ped_items(PED_CATS[2].itens, "ANIMAL", 0xFFC43DFF, true, true)
+  local PAT_SELVAGENS = { "alligator", "gator", "bear", "cougar", "panther", "lion", "boar", "deer", "coyote", "fox", "wolf", "raccoon", "snake", "armadillo", "rabbit", "squirrel", "skunk", "opossum", "iguana", "frog", "toad", "lizard", "rat", "bobcat", "hog", "pig", "cow", "bull", "bat" }
+  local PAT_PETS = { "dog", "cat", "hound", "retriever", "shepherd", "rottweiler", "husky", "poodle", "pug", "terrier", "chihuahua", "puppy", "kitten", "pitbull", "beagle", "collie", "bulldog", "labrador", "corgi", "doberman", "boxer" }
+  local PAT_AVES_MAR = { "bird", "eagle", "hawk", "owl", "parrot", "seagull", "pelican", "heron", "duck", "crow", "pigeon", "flamingo", "chicken", "rooster", "shark", "dolphin", "whale", "turtle", "ray", "fish", "crab", "manatee", "orca", "seal", "osprey", "vulture", "macaw", "ibis", "egret", "stork", "swan", "goose", "cormorant", "cardinal", "sparrow", "gull", "spoonbill", "lobster", "shrimp", "octopus", "jelly", "stingray", "barracuda", "tarpon", "snook", "marlin", "tuna" }
+  local PAT_EXCLUDE_PETS = { "bobcat", "catfish", "cattle" }
+  local animais_selvagens, animais_pets, animais_aves_mar = {}, {}, {}
+  for _, it in ipairs(animais_todos) do
+    local dlow = string.lower(tostring(it.desc or "") .. " " .. tostring(it.label or ""))
+    if matches_any(dlow, PAT_PETS) and not matches_any(dlow, PAT_EXCLUDE_PETS) then
+      animais_pets[#animais_pets + 1] = it
+    elseif matches_any(dlow, PAT_AVES_MAR) then
+      animais_aves_mar[#animais_aves_mar + 1] = it
+    elseif matches_any(dlow, PAT_SELVAGENS) or matches_any(dlow, PAT_EXCLUDE_PETS) then
+      animais_selvagens[#animais_selvagens + 1] = it
+    end
+  end
+
+  local ped_destaques = {
+    {
+      label = "Voltar ao Original",
+      tag = "SALVAR",
+      desc = "Volta ao personagem original e reativa autosave!",
+      color = 0x00F5D4FF,
+      stats = { { "Autosave", 8 }, { "Estavel", 8 }, { "Historia", 8 }, { "Seguro", 8 } },
+      action_label = "Voltar Agora  >",
+      on_select = voltar_personagem_original,
+    },
+    {
+      label = "Mandy (Fixa)",
+      tag = "DESTAQUE",
+      desc = "Sem loop de 60s! Autosave pausado automaticamente.",
+      color = 0xFF1493FF,
+      preview = "ui_prev_mandy.png",
+      fav_id = "ped_name:cs_mandy",
+      stats = { { "Fidelidade", 8 }, { "Sem Loop", 8 }, { "Estavel", 8 }, { "Leonida", 8 } },
+      action_label = "Virar Mandy  >",
+      on_select = function() virar_personagem_fixo(vh.find_model("cs_mandy"), "Mandy") end,
+    },
+    {
+      label = "Linda (Fixa)",
+      tag = "DESTAQUE",
+      desc = "Sem loop de 60s! Autosave pausado automaticamente.",
+      color = 0xFF4FD8FF,
+      preview = "ui_prev_linda.png",
+      fav_id = "ped_name:cs_linda",
+      stats = { { "Fidelidade", 8 }, { "Sem Loop", 8 }, { "Estavel", 8 }, { "Leonida", 8 } },
+      action_label = "Virar Linda  >",
+      on_select = function() virar_personagem_fixo(vh.find_model("cs_linda"), "Linda") end,
+    },
+    {
+      label = "Luis (Fixo)",
+      tag = "DESTAQUE",
+      desc = "Sem loop de 60s! Autosave pausado automaticamente.",
+      color = 0x7CF6FFFF,
+      preview = "ui_prev_luis.png",
+      fav_id = "ped_name:cs_luis",
+      stats = { { "Fidelidade", 8 }, { "Sem Loop", 8 }, { "Estavel", 8 }, { "Leonida", 8 } },
+      action_label = "Virar Luis  >",
+      on_select = function() virar_personagem_fixo(vh.find_model("cs_luis"), "Luis") end,
+    },
+    {
+      label = "Maleek Rivers",
+      tag = "DESTAQUE",
+      desc = "Sem loop de 60s! Autosave pausado automaticamente.",
+      color = 0xB967FFFF,
+      preview = "ui_prev_maleek.png",
+      fav_id = "ped_name:cs_maleek_rivers",
+      stats = { { "Fidelidade", 8 }, { "Sem Loop", 8 }, { "Estavel", 8 }, { "Leonida", 8 } },
+      action_label = "Virar Maleek  >",
+      on_select = function() virar_personagem_fixo(vh.find_model("cs_maleek_rivers"), "Maleek Rivers") end,
+    },
+    {
+      label = "Buscar por Nome",
+      tag = "BUSCA",
+      desc = "Filtra qualquer um dos 2.714 modelos na grade!",
+      color = 0xFF70A6FF,
+      action_label = "Abrir Busca  >",
+      close_before = true,
+      on_select = abrir_busca_visual,
+    },
+    {
+      label = "Copiar Roupa NPC",
+      tag = "ROUPAS",
+      desc = "Copia as pecas vestidas do NPC mais proximo.",
+      color = 0xFFC43DFF,
+      action_label = "Copiar Roupa  >",
+      on_select = copiar_roupa_npc_proximo,
+    },
+    {
+      label = "Salvar Roupas",
+      tag = "ROUPAS",
+      desc = "Salva suas pecas atuais em memoria.",
+      action_label = "Salvar Pecas  >",
+      on_select = salvar_pecas_atuais,
+    },
+    {
+      label = "Reaplicar Roupas",
+      tag = "ROUPAS",
+      desc = "Reaplica as pecas de roupa salvas.",
+      action_label = "Reaplicar  >",
+      on_select = aplicar_pecas_salvas,
+    },
+  }
+
+  hub.setup({
+    -- 1. Assassino de Aluguel
+    {
+      label = "Assassino de Aluguel",
+      card = "ui_card_1_assassino.png",
+      preview = "ui_prev_1_assassino.png",
+      desc = "Contratos c/ Voz Neural BR embutida!",
+      status = function()
+        local done, earned = ler_stats_assassino()
+        return patente_por_contratos(done) .. " | " .. tostring(done) .. " feitos | " .. formatar_dolar(earned)
+      end,
+      action_label = "Iniciar Contrato  >",
+      tabs = {
+        {
+          name = "Contratos",
+          items = {
+            {
+              label = "Contrato Rapido",
+              tag = "$1.500",
+              desc = "Alvo a pe em Leonida. Ideal para aquecer!",
+              color = 0x2ECC71FF,
+              stats = { { "Recompensa", 3 }, { "Perigo", 3 }, { "Escolta", 1 }, { "Dificuldade", 2 } },
+              action_label = "Iniciar ($1.500) >",
+              close_before = true,
+              on_select = function() iniciar_contrato(1) end,
+            },
+            {
+              label = "Profissional",
+              tag = "$4.000",
+              desc = "Alvo armado + 2 guarda-costas!",
+              color = 0xF1C40FFF,
+              stats = { { "Recompensa", 5 }, { "Perigo", 5 }, { "Escolta", 5 }, { "Dificuldade", 5 } },
+              action_label = "Iniciar ($4.000) >",
+              close_before = true,
+              on_select = function() iniciar_contrato(2) end,
+            },
+            {
+              label = "Alvo em Fuga",
+              tag = "$7.500",
+              desc = "Perseguicao de carro pelas ruas de Leonida!",
+              color = 0xE74C3CFF,
+              stats = { { "Recompensa", 7 }, { "Perigo", 6 }, { "Escolta", 2 }, { "Dificuldade", 7 } },
+              action_label = "Iniciar ($7.500) >",
+              close_before = true,
+              on_select = function() iniciar_contrato(3) end,
+            },
+            {
+              label = "Chefao Leonida",
+              tag = "$15.000",
+              desc = "Chefao blindado + 3 escoltas armados!",
+              color = 0xFF1493FF,
+              stats = { { "Recompensa", 8 }, { "Perigo", 8 }, { "Escolta", 8 }, { "Dificuldade", 8 } },
+              action_label = "Iniciar ($15.000)>",
+              close_before = true,
+              on_select = function() iniciar_contrato(4) end,
+            },
+            {
+              label = "Cancelar Contrato",
+              tag = "CANCELAR",
+              desc = "Cancela o contrato ativo e limpa o mapa.",
+              color = 0x95A5A6FF,
+              action_label = "Cancelar Agora  >",
+              on_select = cancelar_contrato,
+            },
+          },
+        },
+        {
+          name = "Kit & Voz",
+          items = {
+            {
+              label = "Kit Assassino (5)",
+              tag = "ARMAS+COL",
+              desc = "5 armas verificadas + colete 100% + vida cheia!",
+              color = 0xFF1493FF,
+              stats = { { "Dano", 8 }, { "Precisao", 8 }, { "Alcance", 8 }, { "Colete", 8 } },
+              action_label = "Equipar Kit  >",
+              on_select = dar_kit_assassino,
+            },
+            {
+              label = function() return hitman_voz_ativa and "Voz BR: ON" or "Voz BR: OFF" end,
+              tag = "VOZ NEURAL",
+              desc = "Ativa ou silencia as falas do contratante BR.",
+              color = 0x00F5D4FF,
+              action_label = "Alternar Voz  >",
+              on_select = function()
+                hitman_voz_ativa = not hitman_voz_ativa
+                pcall(function()
+                  if vh.store and vh.store.set then vh.store.set("hitman_voice", hitman_voz_ativa) end
+                end)
+                if not hitman_voz_ativa then parar_voz_contratante() end
+                vh.notify(hitman_voz_ativa and "Vozes Neurais BR ativadas!" or "Vozes Neurais BR silenciadas.")
+              end,
+            },
+            {
+              label = "Testar Voz BR",
+              tag = "AUDIO",
+              desc = "Toca uma fala neural do contratante agora!",
+              color = 0xB967FFFF,
+              action_label = "Tocar Teste  >",
+              on_select = function() falar_contratante("contrato_rapido.wav", "Teste de radio do contratante Gamer Bunker BR!") end,
+            },
+            {
+              label = "Ver Meu Ranking",
+              tag = "CARREIRA",
+              desc = "Mostra patente, contratos feitos e lucro total.",
+              color = 0xFFC43DFF,
+              action_label = "Ver Ranking  >",
+              on_select = mostrar_ranking_assassino,
+            },
+          },
+        },
+      },
+    },
+    -- 2. Carros & Fiat Uno
+    {
+      label = "Carros & Fiat Uno",
+      card = "ui_card_2_carros.png",
+      preview = "ui_prev_2_carros.png",
+      desc = "Fiat Uno real c/ escada + Garagem 325!",
+      action_label = "Spawn Veiculo  >",
+      tabs = carros_tabs,
+    },
+    -- 3. Motos
+    {
+      label = "Motos",
+      card = "ui_card_3_motos.png",
+      preview = "ui_prev_3_motos.png",
+      desc = "Motos esportivas, quadriciclos e bikes!",
+      action_label = "Spawn Moto  >",
+      tabs = {
+        { name = "Todas (32)", items = make_veh_items(find_cat_models("Motos"), "MOTO", 0xFF4FD8FF, 7, 8, 6, 6) },
+        { name = "Favoritos",  is_fav_tab = true },
+      },
+    },
+    -- 4. Helicopteros
+    {
+      label = "Helicopteros",
+      card = "ui_card_4_helis.png",
+      preview = "ui_prev_4_helis.png",
+      desc = "Helicopteros e avioes de Leonida!",
+      action_label = "Spawn Aeronave  >",
+      tabs = {
+        { name = "Todos (19)", items = make_veh_items(find_cat_models("Avioes"), "AEREO", 0x00F5D4FF, 8, 7, 6, 7) },
+        { name = "Favoritos",  is_fav_tab = true },
+      },
+    },
+    -- 5. Animais (261)
+    {
+      label = "Animais (261)",
+      card = "ui_card_5_animais.png",
+      preview = "ui_prev_5_animais.png",
+      desc = "261 animais de Leonida sem loop de 60s!",
+      action_label = "Virar Animal  >",
+      tabs = {
+        { name = "Todos",       items = animais_todos },
+        { name = "Selvagens",   items = animais_selvagens },
+        { name = "Caes/Gatos",  items = animais_pets },
+        { name = "Aves & Mar",  items = animais_aves_mar },
+        {
+          name = "Habilidades",
+          items = {
+            {
+              label = "Voltar ao Original",
+              tag = "SALVAR",
+              desc = "Retorna ao personagem original e reativa autosave.",
+              color = 0x00F5D4FF,
+              action_label = "Voltar Agora  >",
+              on_select = voltar_personagem_original,
+            },
+            {
+              label = "Pular (Animal)",
+              tag = "ACAO",
+              desc = "Salto para frente quando transformado em animal!",
+              color = 0xFFC43DFF,
+              action_label = "Pular  >",
+              close_before = true,
+              on_select = animal_pular,
+            },
+            {
+              label = "Voar (Aves)",
+              tag = "ACAO",
+              desc = "Voa para frente (apenas passaros/aves).",
+              color = 0x00F5D4FF,
+              action_label = "Voar  >",
+              close_before = true,
+              on_select = animal_voar,
+            },
+            {
+              label = "Buscar Animal",
+              tag = "BUSCA",
+              desc = "Filtra qualquer animal por nome na grade!",
+              color = 0xFF70A6FF,
+              action_label = "Abrir Busca  >",
+              close_before = true,
+              on_select = abrir_busca_visual,
+            },
+          },
+        },
+        { name = "Favoritos", is_fav_tab = true },
+      },
+    },
+    -- 6. Personagens
+    {
+      label = "Personagens",
+      card = "ui_card_6_personagens.png",
+      preview = "ui_prev_6_personagens.png",
+      desc = "2.714 personagens fixos sem loop!",
+      action_label = "Selecionar  >",
+      tabs = {
+        { name = "Destaques", items = ped_destaques },
+        { name = "Historia",  items = make_ped_items(PED_CATS[1].itens, "HISTORIA", 0xFF1493FF, true) },
+        { name = "Gangues",   items = make_ped_items(PED_CATS[3].itens, "GANGUE",   0xE74C3CFF, true) },
+        { name = "Policia",   items = make_ped_items(PED_CATS[4].itens, "POLICIA",  0x3498DBFF, true) },
+        { name = "Praia",     items = make_ped_items(PED_CATS[5].itens, "PRAIA",    0x00F5D4FF, true) },
+        { name = "Femininos", items = make_ped_items(PED_CATS[6].itens, "FEMININO", 0xFF70A6FF, true) },
+        { name = "Masculinos",items = make_ped_items(PED_CATS[7].itens, "MASCULINO",0xB967FFFF, true) },
+        { name = "Favoritos", is_fav_tab = true },
+      },
+    },
+    -- 7. Policia & Jogador (Remover Policia + Modo Deus + Vida + Teleporte + Cheats!)
+    {
+      label = "Policia & Jogador",
+      card = "ui_card_7_policia.png",
+      preview = "ui_prev_7_busca.png",
+      desc = "Remover policia, Deus, vida, pulo e teleporte!",
+      action_label = "Executar / Ativar  >",
+      tabs = {
+        {
+          name = "Policia",
+          items = {
+            { label = "REMOVER POLICIA", tag = "ZERAR TUDO", color = 0x00F5D4FF, desc = "Zera estrelas + Heat + rosto/roupa/carro!", stats = { { "Furtivo", 8 }, { "Estrelas", 0 }, { "Heat", 0 }, { "Seguranca", 8 } }, action_label = "Remover Agora  >", on_select = function() limpar_procurado_total(false) end },
+            {
+              label = function() return nunca_procurado and "Nunca Proc: ON" or "Nunca Proc: OFF" end,
+              tag = "IMUNIDADE",
+              color = 0xFF1493FF,
+              desc = "Impede a policia de te perseguir!",
+              action_label = "Alternar  >",
+              on_select = function()
+                nunca_procurado = not nunca_procurado
+                local me = vh.native("PLAYER::PLAYER_PED_ID")
+                if nunca_procurado then
+                  pcall(vh.native, "PLAYER::SET_MAX_WANTED_LEVEL", 0)
+                  if me then pcall(vh.native, "PLAYER::SET_POLICE_IGNORE_PLAYER", me, true) end
+                  limpar_procurado_total(true)
+                  vh.notify("Nunca Procurado ATIVADO!")
+                else
+                  pcall(vh.native, "PLAYER::SET_MAX_WANTED_LEVEL", 5)
+                  if me then
+                    pcall(vh.native, "PLAYER::SET_POLICE_IGNORE_PLAYER", me, false)
+                    pcall(vh.native, "PLAYER::_SET_DISABLE_PLAYER_WANTED_LEVEL", me, false)
+                  end
+                  vh.notify("Nunca Procurado desativado.")
+                end
+              end,
+            },
+            {
+              label = function() return police_ignore and "Policia Ign: ON" or "Policia Ign: OFF" end,
+              tag = "FURTIVO",
+              color = 0xB967FFFF,
+              desc = "A policia ignora voce totalmente!",
+              action_label = "Alternar  >",
+              on_select = function()
+                police_ignore = not police_ignore
+                local me = vh.native("PLAYER::PLAYER_PED_ID")
+                if me then pcall(vh.native, "PLAYER::SET_POLICE_IGNORE_PLAYER", me, police_ignore or nunca_procurado) end
+                vh.notify(police_ignore and "Policia ignora voce ATIVADO!" or "Policia ignora desativado.")
+              end,
+            },
+            {
+              label = function() return everyone_ignore and "Todos Ign: ON" or "Todos Ign: OFF" end,
+              tag = "FURTIVO",
+              color = 0x7CF6FFFF,
+              desc = "Todos os NPCs ignoram voce!",
+              action_label = "Alternar  >",
+              on_select = function()
+                everyone_ignore = not everyone_ignore
+                local me = vh.native("PLAYER::PLAYER_PED_ID")
+                if me then pcall(vh.native, "PLAYER::SET_EVERYONE_IGNORE_PLAYER", me, everyone_ignore) end
+                vh.notify(everyone_ignore and "Todos ignoram voce ATIVADO!" or "Todos ignoram desativado.")
+              end,
+            },
+            { label = "1 Estrela", tag = "BUSCA", color = 0xF1C40FFF, desc = "Define procurado para 1 estrela.", action_label = "Aplicar 1*  >", on_select = function() definir_procurado(1) end },
+            { label = "2 Estrelas",tag = "BUSCA", color = 0xF39C12FF, desc = "Define procurado para 2 estrelas.", action_label = "Aplicar 2*  >", on_select = function() definir_procurado(2) end },
+            { label = "3 Estrelas",tag = "BUSCA", color = 0xE67E22FF, desc = "Define procurado para 3 estrelas.", action_label = "Aplicar 3*  >", on_select = function() definir_procurado(3) end },
+            { label = "4 Estrelas",tag = "BUSCA", color = 0xE74C3CFF, desc = "Define procurado para 4 estrelas.", action_label = "Aplicar 4*  >", on_select = function() definir_procurado(4) end },
+            { label = "5 Estrelas",tag = "MAXIMO",color = 0xFF1493FF, desc = "Nivel maximo de perseguicao!",     action_label = "Aplicar 5*  >", on_select = function() definir_procurado(5) end },
+            { label = "Ver Status",tag = "STATUS",color = 0x7CF6FFFF, desc = "Mostra estrelas e Heat atual.",     action_label = "Consultar  >",  on_select = function()
+              local me = vh.native("PLAYER::PLAYER_PED_ID")
+              if not me then return end
+              local ok_w, stars = pcall(vh.native, "PLAYER::GET_PLAYER_WANTED_LEVEL", me)
+              local ok_h, heat = pcall(vh.game_field, me, "police.heat_tier")
+              vh.notify("Estrelas: " .. tostring(ok_w and stars or 0) .. " | Heat: " .. tostring(ok_h and heat or 0))
+            end },
+          },
+        },
+        {
+          name = "Jogador",
+          items = {
+            {
+              label = function() return god_mode and "Modo Deus: ON" or "Modo Deus: OFF" end,
+              tag = "IMORTAL",
+              color = 0xFF1493FF,
+              desc = "Invencibilidade total do personagem!",
+              stats = { { "Vida", 8 }, { "Defesa", 8 }, { "Resistencia", 8 }, { "Imortal", 8 } },
+              action_label = "Alternar Deus  >",
+              on_select = function()
+                god_mode = not god_mode
+                local me = vh.native("PLAYER::PLAYER_PED_ID")
+                if me then pcall(vh.native, "ENTITY::SET_ENTITY_INVINCIBLE", me, god_mode) end
+                vh.notify(god_mode and "Modo Deus ATIVADO!" or "Modo Deus desativado.")
+              end,
+            },
+            { label = "Vida + Colete", tag = "CURAR", color = 0x00F5D4FF, desc = "Restaura vida, colete 100% e stamina!", action_label = "Curar Agora  >", on_select = curar_tudo },
+            {
+              label = function() return stamina_inf and "Stamina Inf: ON" or "Stamina Inf: OFF" end,
+              tag = "ENERGIA",
+              color = 0x2ECC71FF,
+              desc = "Corra e nade sem cansar nunca!",
+              action_label = "Alternar  >",
+              on_select = function()
+                stamina_inf = not stamina_inf
+                vh.notify(stamina_inf and "Stamina Infinita ATIVADA!" or "Stamina normal.")
+              end,
+            },
+            {
+              label = function() return no_ragdoll and "Sem Ragdoll: ON" or "Sem Ragdoll: OFF" end,
+              tag = "EQUILIBRIO",
+              color = 0xF1C40FFF,
+              desc = "Nao cai nem capota ao bater!",
+              action_label = "Alternar  >",
+              on_select = function()
+                no_ragdoll = not no_ragdoll
+                local me = vh.native("PLAYER::PLAYER_PED_ID")
+                if me then pcall(vh.native, "PED::SET_PED_CAN_RAGDOLL", me, not no_ragdoll) end
+                vh.notify(no_ragdoll and "Sem Ragdoll ATIVADO!" or "Ragdoll normal.")
+              end,
+            },
+            {
+              label = function() return fast_run and "Correr Rap: ON" or "Correr Rap: OFF" end,
+              tag = "VELOCIDADE",
+              color = 0xFF4FD8FF,
+              desc = "Aumenta velocidade de corrida (1.45x)!",
+              action_label = "Alternar  >",
+              on_select = function()
+                fast_run = not fast_run
+                local me = vh.native("PLAYER::PLAYER_PED_ID")
+                if me then pcall(vh.native, "PED::SET_PED_MOVE_RATE_OVERRIDE", me, fast_run and 1.45 or 1.0) end
+                vh.notify(fast_run and "Corrida Rapida ATIVADA!" or "Corrida normal.")
+              end,
+            },
+            {
+              label = function() return super_jump and "Super Pulo: ON" or "Super Pulo: OFF" end,
+              tag = "SALTO",
+              color = 0xB967FFFF,
+              desc = "Aperte ESPACO a pe para dar um super salto!",
+              action_label = "Alternar  >",
+              on_select = function()
+                super_jump = not super_jump
+                vh.notify(super_jump and "Super Pulo ATIVADO! (Aperte ESPACO a pe)" or "Super Pulo desativado.")
+              end,
+            },
+            {
+              label = function() return ped_invisible and "Invisivel: ON" or "Invisivel: OFF" end,
+              tag = "FURTIVO",
+              color = 0x7CF6FFFF,
+              desc = "Deixa seu personagem invisivel!",
+              action_label = "Alternar  >",
+              on_select = function()
+                ped_invisible = not ped_invisible
+                local me = vh.native("PLAYER::PLAYER_PED_ID")
+                if me then pcall(vh.native, "ENTITY::SET_ENTITY_VISIBLE", me, not ped_invisible) end
+                vh.notify(ped_invisible and "Invisivel ATIVADO!" or "Visivel novamente.")
+              end,
+            },
+            {
+              label = "Limpar Sujeira",
+              tag = "VISUAL",
+              color = 0xA29BFEFF,
+              desc = "Tira lama e sangue do personagem.",
+              action_label = "Limpar  >",
+              on_select = function()
+                local me = vh.native("PLAYER::PLAYER_PED_ID")
+                if me then pcall(vh.native, "PED::CLEAR_PED_ENV_DIRT", me) end
+                vh.notify("Personagem limpo!")
+              end,
+            },
+          },
+        },
+        {
+          name = "Teleporte",
+          items = {
+            { label = "Ir p/ Marcador", tag = "WAYPOINT", color = 0xFF1493FF, desc = "Teleporta para o pino marcado no mapa!", action_label = "Teleportar  >", close_before = true, on_select = teleportar_waypoint },
+            { label = "Subir +30m",    tag = "CIMA",     color = 0x00F5D4FF, desc = "Move 30 metros para cima.", action_label = "Subir  >", close_before = true, on_select = function() teleportar_offset(0.0, 0.0, 30.0, "Subiu +30m!") end },
+            { label = "Avancar +30m",  tag = "FRENTE",   color = 0xB967FFFF, desc = "Move 30 metros para frente.", action_label = "Avancar  >", close_before = true, on_select = function() teleportar_offset(0.0, 30.0, 1.5, "Avancou +30m!") end },
+            { label = "Buscar Ped",    tag = "BUSCA",    color = 0xFF70A6FF, desc = "Busca qualquer personagem ou animal!", action_label = "Abrir Busca  >", close_before = true, on_select = abrir_busca_visual },
+          },
+        },
+      },
+    },
+    -- 8. Radio Spotify
+    {
+      label = "Radio Spotify",
+      card = "ui_card_8_spotify.png",
+      preview = "ui_prev_8_spotify.png",
+      desc = "Controle Spotify App, Web e YT Music!",
+      status = function()
+        local st, lbl = ler_musica_spotify()
+        if lbl and st and st ~= "OFF" then return st .. ": " .. lbl end
+        return "Abra Spotify no PC p/ ouvir!"
+      end,
+      action_label = "Executar  >",
+      tabs = {
+        {
+          name = "Controles",
+          items = {
+            { label = "Tocar / Pausar", tag = "PLAY",   color = 0x1DB954FF, desc = "Play ou Pause no Spotify agora.", action_label = "Play / Pause  >", on_select = function() enviar_cmd_spotify("playpause", "Spotify: Tocar / Pausar") end },
+            { label = "Proxima Musica", tag = ">>",     color = 0x1DB954FF, desc = "Avanca para a proxima faixa.",    action_label = "Proxima  >",      on_select = function() enviar_cmd_spotify("next", "Spotify: Proxima musica >>") end },
+            { label = "Musica Anterior",tag = "<<",     color = 0x1DB954FF, desc = "Volta para a faixa anterior.",    action_label = "Anterior  >",     on_select = function() enviar_cmd_spotify("prev", "Spotify: Musica anterior <<") end },
+            { label = "Volume +10%",    tag = "VOL +",  color = 0x00F5D4FF, desc = "Aumenta o volume do Spotify.",    action_label = "Volume +  >",     on_select = function() enviar_cmd_spotify("vol_up", "Spotify: Volume +10%") end },
+            { label = "Volume -10%",    tag = "VOL -",  color = 0xB967FFFF, desc = "Diminui o volume do Spotify.",    action_label = "Volume -  >",     on_select = function() enviar_cmd_spotify("vol_down", "Spotify: Volume -10%") end },
+            { label = "Ver Tocando",    tag = "INFO",   color = 0xFF70A6FF, desc = "Mostra musica e artista atual.",  action_label = "Ver Agora  >",    on_select = function()
+              local st, label = ler_musica_spotify()
+              if label and st ~= "OFF" then vh.notify("Tocando (" .. tostring(st) .. "): " .. label) else vh.notify("Abra o Spotify no PC!") end
+            end },
+            { label = "Spotify Web",    tag = "WEB",    color = 0x1DB954FF, desc = "Abre open.spotify.com no PC.",    action_label = "Abrir Web  >",    on_select = function() enviar_cmd_spotify("open_web", "Abrindo open.spotify.com...") end },
+          },
+        },
+        {
+          name = "Radio Carro",
+          items = {
+            {
+              label = function() return spotify_auto_mute and "Auto-Mute: ON" or "Auto-Mute: OFF" end,
+              tag = "RADIO",
+              color = 0xFF1493FF,
+              desc = "Silencia radio do carro ao usar Spotify!",
+              action_label = "Alternar  >",
+              on_select = function()
+                spotify_auto_mute = not spotify_auto_mute
+                vh.notify(spotify_auto_mute and "Auto-mute ativado!" or "Auto-mute desativado.")
+              end,
+            },
+            { label = "Silenciar Radio", tag = "MUDO", color = 0xFF5A5AFF, desc = "Silencia a radio original do carro.", action_label = "Silenciar  >", on_select = function() silenciar_radio_carro(true); vh.notify("Radio silenciada!") end },
+            { label = "Restaurar Radio", tag = "SOM",  color = 0x00F5D4FF, desc = "Liga novamente a radio original.",  action_label = "Restaurar  >", on_select = function() silenciar_radio_carro(false); vh.notify("Radio restaurada!") end },
+          },
+        },
+      },
+    },
+    -- 9. Armas & Mundo (Arsenal + Municao Infinita + Clima + Horario + Gravidade!)
+    {
+      label = "Armas & Mundo",
+      card = "ui_card_9_armas.png",
+      preview = "ui_prev_9_armas.png",
+      desc = "Armas, municao infinita, clima, hora e gravidade!",
+      action_label = "Equipar / Ativar  >",
+      tabs = {
+        {
+          name = "Armas",
+          items = (function()
+            local list = build_weapon_items(nil, true)
+            table.insert(list, 2, {
+              label = function() return inf_ammo and "Municao Inf: ON" or "Municao Inf: OFF" end,
+              tag = "INFINITA",
+              color = 0x00F5D4FF,
+              desc = "Municao e pente infinitos em todas as armas!",
+              action_label = "Alternar  >",
+              on_select = function()
+                inf_ammo = not inf_ammo
+                local me = vh.native("PLAYER::PLAYER_PED_ID")
+                if me then
+                  pcall(vh.native, "WEAPON::VI_SET_PED_INFINITE_AMMO_ALL_WEAPONS", me, inf_ammo)
+                  pcall(vh.native, "WEAPON::SET_PED_INFINITE_AMMO_CLIP", me, inf_ammo)
+                end
+                vh.notify(inf_ammo and "Municao Infinita ATIVADA!" or "Municao normal.")
+              end,
+            })
+            table.insert(list, 3, {
+              label = "Recarregar Tudo",
+              tag = "MUNICAO",
+              color = 0xFFC43DFF,
+              desc = "Enche a municao da arma atual.",
+              action_label = "Recarregar  >",
+              on_select = recarregar_municao_atual,
+            })
+            return list
+          end)(),
+        },
+        { name = "Pistolas",   items = build_weapon_items("pistol", false) },
+        { name = "Rifles",     items = build_weapon_items("rifle", false) },
+        { name = "Explosivos", items = build_weapon_items("explos", false) },
+        {
+          name = "Clima",
+          items = {
+            { label = "Sol Limpo",   tag = "CLIMA", color = 0xFFC43DFF, desc = "Ceu limpo ensolarado em Leonida!", action_label = "Aplicar  >", on_select = function() definir_clima("AM_Clear", "Sol Limpo") end },
+            { label = "Nublado",     tag = "CLIMA", color = 0x7CF6FFFF, desc = "Ceu parcialmente nublado.",        action_label = "Aplicar  >", on_select = function() definir_clima("AM_clouds", "Nublado") end },
+            { label = "Encoberto",   tag = "CLIMA", color = 0x95A5A6FF, desc = "Tempo totalmente fechado.",        action_label = "Aplicar  >", on_select = function() definir_clima("AM_OVERCAST", "Encoberto") end },
+            { label = "Nevoeiro",    tag = "CLIMA", color = 0xB2BEC3FF, desc = "Neblina densa pelas ruas.",        action_label = "Aplicar  >", on_select = function() definir_clima("AM_Fog", "Nevoeiro") end },
+            { label = "Garoa",       tag = "CLIMA", color = 0x74B9FFFF, desc = "Chuva leve tropical.",             action_label = "Aplicar  >", on_select = function() definir_clima("AM_Drizzle", "Garoa") end },
+            { label = "Chuva",       tag = "CLIMA", color = 0x0984E3FF, desc = "Chuva forte em Leonida.",          action_label = "Aplicar  >", on_select = function() definir_clima("AM_Rain", "Chuva") end },
+            { label = "Tempestade",  tag = "CLIMA", color = 0x6C5CE7FF, desc = "Raios e trovao!",                  action_label = "Aplicar  >", on_select = function() definir_clima("AM_Thunder_Storm", "Tempestade") end },
+            { label = "Furacao",     tag = "CLIMA", color = 0xFF1493FF, desc = "Vento extremo e tempestade!",      action_label = "Aplicar  >", on_select = function() definir_clima("AM_Hurricane", "Furacao") end },
+            { label = "Areia",       tag = "CLIMA", color = 0xE17055FF, desc = "Tempestade de areia!",             action_label = "Aplicar  >", on_select = function() definir_clima("SandStorm", "Tempestade de Areia") end },
+            {
+              label = function() return clima_congelado and "Congelar: ON" or "Congelar: OFF" end,
+              tag = "TRAVA",
+              color = 0x00F5D4FF,
+              desc = "Trava o clima atual sem mudar!",
+              action_label = "Alternar  >",
+              on_select = function()
+                clima_congelado = not clima_congelado
+                pcall(vh.native, "MISC::_SET_WEATHER_TYPE_FROZEN", clima_congelado)
+                vh.notify(clima_congelado and "Clima congelado!" or "Clima liberado.")
+              end,
+            },
+            { label = "Clima Normal", tag = "RESET", color = 0x2ECC71FF, desc = "Volta ao clima automatico do jogo.", action_label = "Restaurar  >", on_select = restaurar_clima_normal },
+          },
+        },
+        {
+          name = "Horario",
+          items = {
+            { label = "Manha 07:00",   tag = "DIA",   color = 0xFFEAA7FF, desc = "Amanhecer em Leonida.", action_label = "07:00  >", on_select = function() definir_hora(7, 0) end },
+            { label = "Meio-Dia 12:00",tag = "DIA",   color = 0xFFC43DFF, desc = "Sol forte no topo.",    action_label = "12:00  >", on_select = function() definir_hora(12, 0) end },
+            { label = "Por Sol 18:00", tag = "TARDE", color = 0xFF70A6FF, desc = "Visual Vice City neon!",action_label = "18:00  >", on_select = function() definir_hora(18, 0) end },
+            { label = "Noite 23:00",   tag = "NOITE", color = 0xB967FFFF, desc = "Luzes neon na cidade.", action_label = "23:00  >", on_select = function() definir_hora(23, 0) end },
+            { label = "Hora +1",       tag = "AVANC", color = 0x00F5D4FF, desc = "Avanca 1 hora.",        action_label = "+1 Hora  >", on_select = function() somar_horas(1) end },
+            { label = "Hora -1",       tag = "VOLTA", color = 0x7CF6FFFF, desc = "Volta 1 hora.",         action_label = "-1 Hora  >", on_select = function() somar_horas(-1) end },
+            {
+              label = function() return clock_frozen and "Relogio: TRAV" or "Relogio: LIVE" end,
+              tag = "PAUSA",
+              color = 0xFF1493FF,
+              desc = "Pausa ou libera o relogio do jogo.",
+              action_label = "Alternar  >",
+              on_select = function()
+                clock_frozen = not clock_frozen
+                pcall(vh.native, "CLOCK::PAUSE_CLOCK", clock_frozen, false)
+                vh.notify(clock_frozen and "Relogio congelado!" or "Relogio normal.")
+              end,
+            },
+            { label = "Vel 1.0x", tag = "TEMPO", color = 0x2ECC71FF, desc = "Velocidade normal do jogo.", action_label = "1.0x  >", on_select = function() definir_velocidade_jogo(1.0) end },
+            { label = "Vel 0.5x", tag = "LENTA", color = 0xF1C40FFF, desc = "Camera lenta (50%).",        action_label = "0.5x  >", on_select = function() definir_velocidade_jogo(0.5) end },
+            { label = "Vel 0.25x",tag = "MATRIX",color = 0xFF5A5AFF, desc = "Camera super lenta (25%).",  action_label = "0.25x  >", on_select = function() definir_velocidade_jogo(0.25) end },
+          },
+        },
+        {
+          name = "Mundo",
+          items = {
+            { label = "Grav Normal", tag = "FISICA", color = 0x2ECC71FF, desc = "Gravidade padrao da Terra.", action_label = "Aplicar  >", on_select = function() definir_gravidade(0, "Normal") end },
+            { label = "Grav Baixa",  tag = "FISICA", color = 0x00F5D4FF, desc = "Pulos e carros mais leves!", action_label = "Aplicar  >", on_select = function() definir_gravidade(1, "Baixa") end },
+            { label = "Grav Lua",    tag = "FISICA", color = 0xB967FFFF, desc = "Flutuacao estilo lua!",      action_label = "Aplicar  >", on_select = function() definir_gravidade(2, "Lua") end },
+            { label = "Grav Zero",   tag = "FISICA", color = 0xFF1493FF, desc = "Quase sem gravidade!",       action_label = "Aplicar  >", on_select = function() definir_gravidade(3, "Zero") end },
+            {
+              label = "Menu Avancado",
+              tag = "F11",
+              color = 0x7CF6FFFF,
+              desc = "Abre todos os extras nativos (F11).",
+              action_label = "Abrir F11  >",
+              close_before = true,
+              on_select = function() vh.back() end,
+            },
+          },
+        },
+      },
+    },
+  })
+end
+
+vh.on("menu_opened", function()
+  vm_open = true
+  if hub then hub.close() end
+end)
+
+vh.on("menu_closed", function()
+  vm_open = false
+end)
+
+-- Unico atalho F4:
+--   • Jogo aberto -> abre Home 3x3 de Categorias
+--   • Dentro de categoria -> volta SEMPRE para a Home 3x3 de Categorias
+--   • Na Home 3x3 -> fecha o menu e volta para o jogo
+--   • F7 continua 100% livre para camera!
 vh.hotkey("F4", function()
-  root:open()
+  local now = vh.ticks() or 0
+  if now - last_f4_tick < 200 then return end
+  last_f4_tick = now
+  if hub and hub.is_open() then
+    hub.back_or_close()
+  elseif vm_open then
+    return
+  elseif hub then
+    hub.open()
+  else
+    root:open()
+  end
 end)
 
 vh.on_unload(function()
+  if hub then pcall(hub.close) end
+  pcall(vh.native, "MISC::SET_TIME_SCALE", 1.0)
+  pcall(vh.native, "MISC::SET_GRAVITY_LEVEL", 0)
+  pcall(vh.native, "CLOCK::PAUSE_CLOCK", false, false)
+  parar_voz_contratante()
+  pcall(limpar_contrato, false)
   if own_ped then
     pcall(voltar_personagem_original)
   else

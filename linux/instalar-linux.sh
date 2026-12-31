@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -e
 echo "====================================================="
-echo "   GAMER BUNKER BR v5.2 - Instalador Linux (GTA VI)"
-echo "   Motor v5.2 (Base 1.20 + Patches) + Mod Menu F4 + Auto-Update"
+echo "   GAMER BUNKER BR v5.3 - Instalador Linux (GTA VI)"
+echo "   Mod Menu IPTV F4 + Assassino Voz BR + Cheats + Spotify"
 echo "   YouTube: https://www.youtube.com/@GAMER-BUNKER-BR"
 echo "   LivePix: https://livepix.gg/gamerbunkerbr"
 echo "====================================================="
@@ -13,11 +13,9 @@ LAUNCHER_DIR="$HOME/.local/share/BunkerBRLauncher"
 TOML_FILE="$APP_BASE/AconteseAMDLegacy/AconteseAMDLegacy-linux.toml"
 STATE_FILE="$LAUNCHER_DIR/state.json"
 
-# Detecta pasta do jogo já configurada anteriormente (reinstalação / upgrade)
-DEFAULT_GAME=""
-if [ -f "$STATE_FILE" ] || [ -f "$TOML_FILE" ]; then
-  DEFAULT_GAME="$(python3 - "$STATE_FILE" "$TOML_FILE" <<'PY'
-import json, re, sys
+# Detecta pasta do jogo automaticamente (configuracao anterior OU pastas comuns do sistema!)
+DEFAULT_GAME="$(python3 - "$STATE_FILE" "$TOML_FILE" "$HOME" <<'PY'
+import json, os, re, sys
 from pathlib import Path
 
 def norm(raw):
@@ -33,7 +31,7 @@ def norm(raw):
         return str(p / "Game")
     return ""
 
-st_p, tm_p = Path(sys.argv[1]), Path(sys.argv[2])
+st_p, tm_p, home = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
 if st_p.is_file():
     try:
         gd = norm(json.loads(st_p.read_text(encoding="utf-8")).get("game_dir", ""))
@@ -50,17 +48,66 @@ if tm_p.is_file():
             gd = norm(m.group(1))
             if gd:
                 print(gd)
+                raise SystemExit(0)
+    except Exception:
+        pass
+
+# Busca rapida automatica em locais comuns (profundidade <= 3, instantaneo!)
+user = os.environ.get("USER") or home.name
+roots = [
+    home / "Games", home / "Jogos", home / "Downloads",
+    home / "Desktop", home / "Área de trabalho",
+    Path("/mnt"), Path("/media") / user, Path("/run/media") / user,
+]
+for root in roots:
+    if not root.is_dir():
+        continue
+    gd = norm(root)
+    if gd:
+        print(gd)
+        raise SystemExit(0)
+    try:
+        for d1 in root.iterdir():
+            if not d1.is_dir():
+                continue
+            gd = norm(d1)
+            if gd:
+                print(gd)
+                raise SystemExit(0)
+            try:
+                for d2 in d1.iterdir():
+                    if not d2.is_dir():
+                        continue
+                    gd = norm(d2)
+                    if gd:
+                        print(gd)
+                        raise SystemExit(0)
+            except Exception:
+                pass
     except Exception:
         pass
 PY
 )"
-fi
 
 if [ -n "$DEFAULT_GAME" ]; then
-  read -rp "Pasta 'Game' do GTA VI [Enter para manter: $DEFAULT_GAME]: " GAME_PATH
+  echo "Pasta do GTA VI encontrada automaticamente: $DEFAULT_GAME"
+  read -rp "Pressione [Enter] para usar essa pasta (ou cole outro caminho): " GAME_PATH
   GAME_PATH="${GAME_PATH:-$DEFAULT_GAME}"
 else
-  read -rp "Informe o caminho completo da pasta 'Game' do GTA VI (ex: $HOME/Games/GTA 6/Game): " GAME_PATH
+  # Tenta abrir seletor grafico se houver ambiente desktop
+  PICKED=""
+  if [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
+    if command -v zenity >/dev/null 2>&1; then
+      PICKED="$(zenity --file-selection --directory --title="Selecione a pasta 'Game' do GTA VI (game_scarlett_master.exe)" 2>/dev/null || true)"
+    elif command -v kdialog >/dev/null 2>&1; then
+      PICKED="$(kdialog --getexistingdirectory "$HOME" --title "Selecione a pasta 'Game' do GTA VI" 2>/dev/null || true)"
+    fi
+  fi
+  if [ -n "$PICKED" ]; then
+    GAME_PATH="$PICKED"
+  else
+    read -rp "Informe o caminho completo da pasta 'Game' do GTA VI (ex: $HOME/Games/GTA 6/Game): " GAME_PATH
+  fi
 fi
 
 # Remove aspas ao redor e barras finais
@@ -83,7 +130,7 @@ if [ ! -d "$GAME_PATH" ] || [ ! -f "$GAME_PATH/game_scarlett_master.exe" ]; then
   exit 1
 fi
 
-echo "[1/4] Copiando Motor v5.2 (larp.exe), Mod Menu F4 + Spotify e Celular do Jason..."
+echo "[1/4] Copiando Motor v5.3 (larp.exe), Mod Menu IPTV F4 (Voz BR + Cheats + Spotify) e Celular do Jason..."
 mkdir -p "$APP_BASE/AconteseAMDLegacy" "$MOTOR_DIR" "$LAUNCHER_DIR" "$HOME/.local/share/applications"
 
 # Preserva saves e settings.ini existentes em reinstalacoes/atualizacoes
@@ -163,7 +210,7 @@ cat > "$HOME/.local/share/applications/gamer-bunker-br.desktop" <<EOF
 [Desktop Entry]
 Type=Application
 Name=Gamer Bunker BR
-Comment=Gamer Bunker BR v5.2 — Radio Spotify F4 + F10 Janela Central + Auto-Update GTA VI (@GAMER-BUNKER-BR)
+Comment=Gamer Bunker BR v5.3 — Mod Menu IPTV F4 (Assassino Voz BR + Cheats + Spotify) + Auto-Update GTA VI (@GAMER-BUNKER-BR)
 Exec=/usr/bin/python3 $LAUNCHER_DIR/bunker_br_launcher.py
 Path=$LAUNCHER_DIR
 Icon=$LAUNCHER_DIR/bunker-br-icon.svg
@@ -187,7 +234,7 @@ EOF
 cp "$HOME/.local/share/applications/celular-do-jason.desktop" "$DESKTOP_DIR/Celular do Jason (QR).desktop"
 chmod +x "$HOME/.local/share/applications/celular-do-jason.desktop" "$DESKTOP_DIR/Celular do Jason (QR).desktop"
 
-echo "[4/4] Aplicando perfil inicial Gamer Bunker BR v5.2..."
+echo "[4/4] Aplicando perfil inicial Gamer Bunker BR v5.3..."
 /usr/bin/python3 "$LAUNCHER_DIR/bunker_br_launcher.py" --apply || true
 echo ""
 echo "Instalacao concluida! Pasta do jogo: $GAME_PATH"

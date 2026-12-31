@@ -20,7 +20,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-APP_VERSION = "v5.2"
+APP_VERSION = "v5.3"
 GITHUB_RELEASE_API = "https://api.github.com/repos/sambox433/gamer-bunker-br-gta6-port/releases/latest"
 
 ENGINE_ROOT = Path.home() / ".local" / "share" / "AconteseAMDLegacy" / "app"
@@ -236,6 +236,41 @@ def _write_toml_game_dir(path_obj):
         pass
 
 
+def _scan_common_game_dirs():
+    home = Path.home()
+    user = os.environ.get("USER") or home.name
+    roots = [
+        home / "Games", home / "Jogos", home / "Downloads",
+        home / "Desktop", home / "Área de trabalho",
+        Path("/mnt"), Path("/media") / user, Path("/run/media") / user,
+    ]
+    for root in roots:
+        if not root.is_dir():
+            continue
+        norm = _normalize_game_dir(root)
+        if norm is not None:
+            return norm
+        try:
+            for d1 in root.iterdir():
+                if not d1.is_dir():
+                    continue
+                norm = _normalize_game_dir(d1)
+                if norm is not None:
+                    return norm
+                try:
+                    for d2 in d1.iterdir():
+                        if not d2.is_dir():
+                            continue
+                        norm = _normalize_game_dir(d2)
+                        if norm is not None:
+                            return norm
+                except Exception:
+                    pass
+        except Exception:
+            pass
+    return None
+
+
 def resolve_game_dir(state=None):
     global GAME_DIR, SPLASH_IMG
     candidates = []
@@ -252,6 +287,16 @@ def resolve_game_dir(state=None):
             if state is not None:
                 state["game_dir"] = str(GAME_DIR)
             return GAME_DIR
+
+    # Auto-descoberta facil em pastas comuns do Linux
+    found = _scan_common_game_dirs()
+    if found is not None:
+        GAME_DIR = found
+        SPLASH_IMG = GAME_DIR / "xbs_splash.png"
+        if state is not None:
+            state["game_dir"] = str(GAME_DIR)
+        _write_toml_game_dir(found)
+        return GAME_DIR
 
     # Fallback: keep configured GAME_DIR if not placeholder
     if str(GAME_DIR) == "__GAME_DIR__":
@@ -806,7 +851,7 @@ hair_quality 1
         "LARP_AMBIENT_AHEAD",
     }
     overrides = {
-        "LARP_CAPTION_NAME": "Gamer Bunker BR v5.2 — Grand Theft Auto VI",
+        "LARP_CAPTION_NAME": "Gamer Bunker BR v5.3 — Grand Theft Auto VI",
         "LARP_TRAFFIC_DENSITY": p["traffic"],
         "LARP_CROWD_DENSITY": p["crowd"],
         "LARP_MIP_BIAS": "auto",
