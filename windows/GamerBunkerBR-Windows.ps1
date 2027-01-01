@@ -141,7 +141,7 @@ $Profiles = @{
         Desc = "1920x1080 + DittoSR Perf (0.72) + Textura Alta + Sombras Leves + Streaming Turbo"
         Res = "1920x1080"; Upscaler = "dittosr"; Mode = "performance"; Sharp = "off"; Rcas = "0.32"; FG = "off"; FGType = "mvfg"
         Obj = "0.75"; Grass = "0.35"; SmallCull = "1"; TexUp = "40"; Traffic = "0.25"; Crowd = "0.25"; Lod = "0.45"
-        Cascades = "1"; PhaseRate = "24:0;25:0;26:0;44:0"; DirShadow = "0.30"; ReflDist = "0.35"; ReflStart = "15"; ReflEnd = "40"
+        Cascades = "2"; PhaseRate = "24:2;25:0;26:0;44:0"; DirShadow = "0.65"; ReflDist = "0.35"; ReflStart = "15"; ReflEnd = "40"
         LodHd = "0.80"; LodOrphan = "0.72"; LodLod = "0.55"; EnvHd = "0.85"; EnvLod = "0.90"
         Prop = "0.75"; GrassM = "0.15"; Veh = "0.85"; BatchLod = "0.52"; Tree = "0.48"
     }
@@ -150,7 +150,7 @@ $Profiles = @{
         Desc = "1664x936 + DittoSR Perf (0.72) + DirectStorage 384 MB + Sombra Minima"
         Res = "1664x936"; Upscaler = "dittosr"; Mode = "performance"; Sharp = "off"; Rcas = "0.32"; FG = "off"; FGType = "mvfg"
         Obj = "0.5"; Grass = "0.25"; SmallCull = "1"; TexUp = "40"; Traffic = "0.20"; Crowd = "0.20"; Lod = "0.38"
-        Cascades = "1"; PhaseRate = "24:0;25:0;26:0;44:0"; DirShadow = "0.20"; ReflDist = "0.35"; ReflStart = "15"; ReflEnd = "40"
+        Cascades = "1"; PhaseRate = "24:0;25:0;26:0;44:0"; DirShadow = "0.45"; ReflDist = "0.35"; ReflStart = "15"; ReflEnd = "40"
         LodHd = "0.75"; LodOrphan = "0.65"; LodLod = "0.50"; EnvHd = "0.75"; EnvLod = "0.80"
         Prop = "0.65"; GrassM = "0.12"; Veh = "0.80"; BatchLod = "0.48"; Tree = "0.42"
     }
@@ -159,7 +159,7 @@ $Profiles = @{
         Desc = "1920x1080 + DittoSR Balanced + Textura Alta + Streaming Turbo + 2 Cascatas"
         Res = "1920x1080"; Upscaler = "dittosr"; Mode = "balanced"; Sharp = "off"; Rcas = "0.30"; FG = "off"; FGType = "mvfg"
         Obj = "0.75"; Grass = "0.45"; SmallCull = "1"; TexUp = "40"; Traffic = "0.30"; Crowd = "0.30"; Lod = "0.45"
-        Cascades = "2"; PhaseRate = "24:2;25:0;26:0;44:0"; DirShadow = "0.48"; ReflDist = "0.35"; ReflStart = "15"; ReflEnd = "40"
+        Cascades = "2"; PhaseRate = "24:2;25:0;26:0;44:0"; DirShadow = "0.85"; ReflDist = "0.35"; ReflStart = "15"; ReflEnd = "40"
         LodHd = "0.82"; LodOrphan = "0.74"; LodLod = "0.60"; EnvHd = "0.85"; EnvLod = "0.90"
         Prop = "0.75"; GrassM = "0.20"; Veh = "0.90"; BatchLod = "0.60"; Tree = "0.52"
     }

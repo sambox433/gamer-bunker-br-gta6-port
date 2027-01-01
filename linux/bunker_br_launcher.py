@@ -65,8 +65,8 @@ PROFILES = {
         "tex_upgrades": "40",
         "tex_dist_close": False,
         "tc": {
-            "dir_shadow_num_cascades": "1",
-            "dir_shadow_distance_multiplier": "0.30",
+            "dir_shadow_num_cascades": "2",
+            "dir_shadow_distance_multiplier": "0.65",
             "reflection_probe_view_distance": "0.35",
             "reflection_range": ("15", "40"),
             "lod_mult_hd": "0.80",
@@ -102,7 +102,7 @@ PROFILES = {
         "tex_dist_close": False,
         "tc": {
             "dir_shadow_num_cascades": "1",
-            "dir_shadow_distance_multiplier": "0.20",
+            "dir_shadow_distance_multiplier": "0.45",
             "reflection_probe_view_distance": "0.35",
             "reflection_range": ("15", "40"),
             "lod_mult_hd": "0.75",
@@ -138,7 +138,7 @@ PROFILES = {
         "tex_dist_close": False,
         "tc": {
             "dir_shadow_num_cascades": "2",
-            "dir_shadow_distance_multiplier": "0.48",
+            "dir_shadow_distance_multiplier": "0.85",
             "reflection_probe_view_distance": "0.35",
             "reflection_range": ("15", "40"),
             "lod_mult_hd": "0.82",

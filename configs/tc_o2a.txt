@@ -1,5 +1,5 @@
-dir_shadow_num_cascades 1
-dir_shadow_distance_multiplier 0.30
+dir_shadow_num_cascades 2
+dir_shadow_distance_multiplier 0.65
 dir_shadow_use_low_resolution 1
 light_shadow_highest_drawable_lod 2
 water_rendering_low_quality 1
