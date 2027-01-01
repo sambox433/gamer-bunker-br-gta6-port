@@ -1,2 +1,0 @@
-# Gamer Bunker BR v2.5 — Vazio por padrao no motor 0.5.0 (evita manchas verde/roxo em areas de nevoa/luz).
-# O motor 0.5.0 ja otimiza iluminacao e reflexos nativamente via LARP_AMBIENT_ALONE + LARP_AMBIENT_ROUGH.
