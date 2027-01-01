@@ -719,13 +719,27 @@ $btnPlay.Add_Click({
 
     try {
         $proc = Start-GtaProcess $larpExe $exe $EngineDir $LogsDir $useMods
-        if ($proc.HasExited -and $useMods) {
-            # Auto-recuperacao: se o Mod Menu F4 fechou o jogo (conflito d3d11.dll/dxgi.dll), tenta Modo Seguro!
+        if ($proc.HasExited) {
+            # Aguarda 1.5s e verifica se o larp.exe fez relaunch (reinicio interno) antes de achar que fechou!
+            Start-Sleep -Milliseconds 1500
+            $relaunch = Get-Process -Name "larp" -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($relaunch) {
+                $proc = $relaunch
+            }
+        }
+
+        if ($proc.HasExited -and $useMods -and $proc.ExitCode -ne 0) {
+            # Auto-recuperacao: se o Mod Menu F4 fechou o jogo com erro real (conflito d3d11.dll/dxgi.dll), tenta Modo Seguro!
             $useMods = $false
             $chkMods.Checked = $false
             Save-LauncherCfg $g $pk $script:AppliedProfile $false
             $fellBackSafe = $true
             $proc = Start-GtaProcess $larpExe $exe $EngineDir $LogsDir $false
+            if ($proc.HasExited) {
+                Start-Sleep -Milliseconds 1500
+                $relaunch2 = Get-Process -Name "larp" -ErrorAction SilentlyContinue | Select-Object -First 1
+                if ($relaunch2) { $proc = $relaunch2 }
+            }
         }
 
         if ($proc.HasExited) {
@@ -737,12 +751,16 @@ $btnPlay.Add_Click({
             if ($errTail) { $diagParts += "--- play_err.log ---`n$errTail" }
             if ($outTail) { $diagParts += "--- play.log ---`n$outTail" }
             if ($vkTail) { $diagParts += "--- vkd3d.log ---`n$vkTail" }
-            $diagTxt = if ($diagParts.Count -gt 0) { $diagParts -join "`n`n" } else { "(Nenhum texto gravado nos logs - possivel bloqueio do antivirus ou falta do Visual C++ 2015-2022 x64)" }
+            $diagTxt = if ($diagParts.Count -gt 0) { $diagParts -join "`n`n" } else { "(Nenhum texto gravado nos logs - rode Corrigir-DLL-e-Erros-Windows.bat como Administrador e verifique se o antivirus bloqueou o larp.exe ou se falta o Visual C++ 2015-2022 x64)" }
             if ($diagTxt.Length -gt 1400) { $diagTxt = $diagTxt.Substring($diagTxt.Length - 1400) }
 
             $btnPlay.Text = "JOGAR GTA VI  -  GAMER BUNKER BR v5.4"
             $btnPlay.Enabled = $true
-            [System.Windows.Forms.MessageBox]::Show("O jogo fechou logo ao iniciar!`nCodigo de saida: $codeTxt`n`nCausas comuns no Windows 10/11:`n1. Instale o Visual C++ Redistributable 2015-2022 (x64)`n2. Atualize o driver da placa de video (Vulkan/DX12)`n3. Desative antivirus ou adicione a pasta do launcher nas exclusoes`n4. Clique em 'Corrigir Anti-Crash Windows' e reinicie o PC`n`nLogs salvos em: $LogsDir`n`n$diagTxt", "Gamer Bunker BR v5.4 - Diagnostico de Crash")
+            if ($proc.ExitCode -eq 0 -and ($outTail -match "leaving the game|preload done")) {
+                return
+            }
+            $extraZero = if ($proc.ExitCode -eq 0) { "`nDICA PARA CODIGO 0: Execute 'Corrigir-DLL-e-Erros-Windows.bat' na pasta do launcher, confira se a pasta 'Game' tem o game_scarlett_master.exe valido e adicione a pasta nas exclusoes do Windows Defender.`n" } else { "" }
+            [System.Windows.Forms.MessageBox]::Show("O jogo fechou logo ao iniciar!`nCodigo de saida: $codeTxt`n$extraZero`nCausas comuns no Windows 10/11:`n1. Instale o Visual C++ Redistributable 2015-2022 (x64)`n2. Atualize o driver da placa de video (Vulkan/DX12)`n3. Desative antivirus ou adicione a pasta do launcher nas exclusoes`n4. Clique em 'Corrigir Anti-Crash Windows' e reinicie o PC`n`nLogs salvos em: $LogsDir`n`n$diagTxt", "Gamer Bunker BR v5.4 - Diagnostico de Crash")
             return
         }
 

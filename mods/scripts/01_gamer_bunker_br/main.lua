@@ -766,15 +766,35 @@ local function pegar_arma_hash(preferencias)
   return ARMAS_GTA6[1].hash
 end
 
-local function dar_arma_verificada(hash, nome)
+local function dar_arma_verificada(hash, nome, pente_alongado)
   local me = vh.native("PLAYER::PLAYER_PED_ID")
   if not me then return vh.notify("Aguarde o jogo carregar!") end
   local ok = pcall(vh.give_weapon, me, hash)
   if ok then
-    vh.notify("Arma equipada: " .. tostring(nome))
+    if pente_alongado then
+      pcall(vh.native, "WEAPON::SET_AMMO_IN_CLIP", me, hash, 999)
+      pcall(vh.native, "WEAPON::SET_PED_AMMO", me, hash, 9999)
+      pcall(vh.native, "WEAPON::SET_PED_INFINITE_AMMO_CLIP", me, true)
+      vh.notify("Arma c/ Pente Alongado (999): " .. tostring(nome))
+    else
+      pcall(vh.native, "WEAPON::SET_PED_AMMO", me, hash, 999)
+      vh.notify("Arma equipada: " .. tostring(nome))
+    end
   else
     vh.notify("Nao foi possivel equipar: " .. tostring(nome))
   end
+end
+
+local function ativar_pente_alongado_atual()
+  local me = vh.native("PLAYER::PLAYER_PED_ID")
+  if not me then return vh.notify("Aguarde o jogo carregar!") end
+  local ok_w, cur = pcall(vh.native, "WEAPON::GET_SELECTED_PED_WEAPON", me)
+  if ok_w and cur and cur ~= 0 then
+    pcall(vh.native, "WEAPON::SET_AMMO_IN_CLIP", me, cur, 999)
+    pcall(vh.native, "WEAPON::SET_PED_AMMO", me, cur, 9999)
+  end
+  pcall(vh.native, "WEAPON::SET_PED_INFINITE_AMMO_CLIP", me, true)
+  vh.notify("Pente Alongado (999 balas no pente) ATIVADO!")
 end
 
 local function dar_kit_assassino()
@@ -1107,6 +1127,165 @@ vh.every(500, function()
     if ct.carro then pcall(vh.delete_entity, ct.carro) end
     if ct.alvo then pcall(vh.delete_entity, ct.alvo) end
     falar_contratante("alvo_escapou.wav", ct.nome .. " fugiu do radar! Puxe outro contrato no F4.")
+  end
+end)
+
+-- ===== MOD: TRABALHO DE UBER / MOTORISTA DE APP (GAMER BUNKER BR) =====
+local uber_corrida = nil
+local UBER_TIERS = {
+  { id = 1, nome = "UberX (Curta)",       valor = 350,  min_dest = 220, max_dest = 420, cor = { 0, 245, 212 } },
+  { id = 2, nome = "Uber Comfort (Media)",valor = 850,  min_dest = 450, max_dest = 780, cor = { 255, 20, 147 } },
+  { id = 3, nome = "Uber VIP (Longa)",    valor = 1800, min_dest = 800, max_dest = 1350,cor = { 255, 196, 61 } },
+}
+local UBER_NOMES = {
+  "Lucas Silva", "Mariana Costa", "Joao Pedro", "Camila Rocha",
+  "Rafael Mendes", "Beatriz Lima", "Gabriel Souza", "Larissa Alves",
+}
+
+local function ler_stats_uber()
+  local rides, earned = 0, 0
+  pcall(function()
+    if vh.store and vh.store.get then
+      rides = tonumber(vh.store.get("uber_rides", 0)) or 0
+      earned = tonumber(vh.store.get("uber_earned", 0)) or 0
+    end
+  end)
+  return rides, earned
+end
+
+local function salvar_stats_uber(rides, earned)
+  pcall(function()
+    if vh.store and vh.store.set then
+      vh.store.set("uber_rides", rides)
+      vh.store.set("uber_earned", earned)
+    end
+  end)
+end
+
+local function limpar_uber(avisar)
+  if not uber_corrida then
+    if avisar then vh.notify("Nenhuma corrida de Uber ativa.") end
+    return
+  end
+  local u = uber_corrida
+  uber_corrida = nil
+  if u.marker then pcall(vh.marker_remove, u.marker) end
+  if u.pass then pcall(vh.delete_entity, u.pass) end
+  if avisar then vh.notify("Corrida Uber cancelada.") end
+end
+
+local function iniciar_uber(tier_id)
+  local tier = UBER_TIERS[tier_id] or UBER_TIERS[1]
+  local me = vh.native("PLAYER::PLAYER_PED_ID")
+  if not me then return vh.notify("Aguarde o jogo carregar!") end
+
+  local ok_in, in_veh = pcall(vh.native, "PED::IS_PED_IN_ANY_VEHICLE", me, false)
+  if not (ok_in and in_veh) then
+    return vh.notify("Entre em um carro (ou spawne o Fiat Uno) para trabalhar de Uber!")
+  end
+  local ok_v, veh = pcall(vh.native, "PED::GET_VEHICLE_PED_IS_IN", me, false)
+  if not (ok_v and veh and veh ~= 0) then
+    return vh.notify("Veiculo nao detectado! Entre no carro primeiro.")
+  end
+
+  limpar_uber(false)
+
+  local pos_p, head_p = ponto_spawn_alvo(40, 85)
+  if not pos_p then return vh.notify("Nao foi possivel chamar passageiro aqui. Tente na rua!") end
+
+  local pass_key = escolher_ped_alvo({ "cs_mandy", "cs_linda", "cs_luis", "cs_drequan", "cs_maleek_rivers" })
+  if not pass_key then return vh.notify("Nenhum modelo de passageiro disponivel.") end
+
+  local ok_sp, pass = pcall(vh.spawn_ped, pass_key, pos_p, head_p)
+  if not (ok_sp and pass) then
+    return vh.notify("Falha ao chamar passageiro. Tente novamente!")
+  end
+
+  pcall(vh.native, "PED::SET_BLOCKING_OF_NON_TEMPORARY_EVENTS", pass, true)
+  pcall(vh.native, "ENTITY::SET_ENTITY_INVINCIBLE", pass, true)
+
+  local dest, _ = ponto_spawn_alvo(tier.min_dest, tier.max_dest)
+  if not dest then
+    dest = { x = pos_p.x + 300.0, y = pos_p.y + 220.0, z = pos_p.z }
+  end
+
+  local pname = UBER_NOMES[((vh.ticks() or 1) + tier_id) % #UBER_NOMES + 1]
+  local marker = nil
+  local ok_m1, m1 = pcall(vh.marker_add_for, pass, "objective")
+  if ok_m1 and m1 then
+    marker = m1
+  else
+    local ok_m2, m2 = pcall(vh.marker_add, pos_p, "objective")
+    if ok_m2 and m2 then marker = m2 end
+  end
+  if marker then
+    pcall(vh.marker_name, marker, "UBER: " .. pname)
+    pcall(vh.marker_colour, marker, tier.cor[1], tier.cor[2], tier.cor[3], 255)
+  end
+  pcall(vh.native, "HUD::SET_NEW_WAYPOINT", pos_p.x, pos_p.y)
+
+  uber_corrida = {
+    tier = tier,
+    nome = pname,
+    pass = pass,
+    veh = veh,
+    pos_p = pos_p,
+    dest = dest,
+    marker = marker,
+    stage = "pickup",
+  }
+  vh.notify(tier.nome .. ": " .. pname .. " chamou! Va ate o pino no GPS (" .. formatar_dolar(tier.valor) .. ").")
+end
+
+vh.every(450, function()
+  local u = uber_corrida
+  if not u then return end
+  local me = vh.native("PLAYER::PLAYER_PED_ID")
+  if not me then return end
+  local ok_mc, mc = pcall(vh.native, "ENTITY::GET_ENTITY_COORDS", me, false)
+  if not (ok_mc and mc) then return end
+
+  if u.stage == "pickup" then
+    local ok_pc, pc = pcall(vh.native, "ENTITY::GET_ENTITY_COORDS", u.pass, false)
+    if not (ok_pc and pc) then return end
+    if distancia_3d(mc, pc) <= 13.0 then
+      local ok_v, cur_veh = pcall(vh.native, "PED::GET_VEHICLE_PED_IS_IN", me, false)
+      local veh = (ok_v and cur_veh and cur_veh ~= 0) and cur_veh or u.veh
+      u.veh = veh
+      pcall(vh.native, "PED::SET_PED_INTO_VEHICLE", u.pass, veh, 0)
+      u.stage = "dropoff"
+      if u.marker then pcall(vh.marker_remove, u.marker) end
+      local ok_m, m = pcall(vh.marker_add, u.dest, "objective")
+      u.marker = ok_m and m or nil
+      if u.marker then
+        pcall(vh.marker_name, u.marker, "DESTINO UBER")
+        pcall(vh.marker_colour, u.marker, 46, 204, 113, 255)
+      end
+      pcall(vh.native, "HUD::SET_NEW_WAYPOINT", u.dest.x, u.dest.y)
+      local dist_m = math.floor(distancia_3d(mc, u.dest))
+      vh.notify(u.nome .. " entrou no carro! Leve ao destino no GPS (" .. tostring(dist_m) .. "m).")
+    end
+  elseif u.stage == "dropoff" then
+    if distancia_3d(mc, u.dest) <= 16.0 then
+      local pass_ref = u.pass
+      local veh_ref = u.veh
+      local valor = u.tier.valor
+      local nome_p = u.nome
+      if u.marker then pcall(vh.marker_remove, u.marker) end
+      uber_corrida = nil
+
+      pcall(vh.native, "TASK::TASK_LEAVE_VEHICLE", pass_ref, veh_ref, 0)
+      pcall(vh.native, "TASK::TASK_WANDER_STANDARD", pass_ref, 10.0, 10)
+      local rides, earned = ler_stats_uber()
+      rides = rides + 1
+      earned = earned + valor
+      salvar_stats_uber(rides, earned)
+      creditar_dinheiro_real(valor)
+      vh.notify("CORRIDA UBER CONCLUIDA! " .. nome_p .. " deu 5 estrelas! +" .. formatar_dolar(valor) .. " | Total: " .. formatar_dolar(earned))
+      vh.after(10000, function()
+        pcall(vh.delete_entity, pass_ref)
+      end)
+    end
   end
 end)
 
@@ -1843,8 +2022,31 @@ if hub then
     [0x25EAE03C] = { tag = "C4",       sub = "explos",   s = { { "Dano", 8 }, { "Precisao", 6 }, { "Alcance", 5 }, { "Cadencia", 2 } } },
   }
 
+  local function classificar_arma(nm_raw, hash)
+    local meta = WEAPON_META[hash]
+    if meta then return meta.tag, meta.sub, meta.s end
+    local s = string.lower(tostring(nm_raw or ""))
+    if string.find(s, "revolv", 1, true) or string.find(s, "38", 1, true) or string.find(s, "magnum", 1, true) then
+      return "REVOLVER", "pistol", { { "Dano", 7 }, { "Precisao", 6 }, { "Alcance", 5 }, { "Cadencia", 3 } }
+    elseif string.find(s, "pistol", 1, true) or string.find(s, "glock", 1, true) or string.find(s, "ap", 1, true) or string.find(s, "handgun", 1, true) then
+      return "PISTOLA", "pistol", { { "Dano", 5 }, { "Precisao", 6 }, { "Alcance", 4 }, { "Cadencia", 6 } }
+    elseif string.find(s, "smg", 1, true) or string.find(s, "uzi", 1, true) or string.find(s, "mp", 1, true) then
+      return "SMG", "pistol", { { "Dano", 5 }, { "Precisao", 5 }, { "Alcance", 5 }, { "Cadencia", 8 } }
+    elseif string.find(s, "shotgun", 1, true) or string.find(s, "pump", 1, true) then
+      return "ESCOPETA", "rifle", { { "Dano", 8 }, { "Precisao", 4 }, { "Alcance", 3 }, { "Cadencia", 3 } }
+    elseif string.find(s, "sniper", 1, true) or string.find(s, "marksman", 1, true) then
+      return "SNIPER", "rifle", { { "Dano", 8 }, { "Precisao", 8 }, { "Alcance", 8 }, { "Cadencia", 2 } }
+    elseif string.find(s, "rifle", 1, true) or string.find(s, "carbine", 1, true) or string.find(s, "ak", 1, true) or string.find(s, "mg", 1, true) then
+      return "RIFLE", "rifle", { { "Dano", 7 }, { "Precisao", 7 }, { "Alcance", 7 }, { "Cadencia", 7 } }
+    elseif string.find(s, "grenade", 1, true) or string.find(s, "molotov", 1, true) or string.find(s, "rpg", 1, true) or string.find(s, "launcher", 1, true) or string.find(s, "bomb", 1, true) or string.find(s, "c4", 1, true) then
+      return "EXPLOSIVO", "explos", { { "Dano", 8 }, { "Precisao", 5 }, { "Alcance", 6 }, { "Cadencia", 2 } }
+    end
+    return "ARMA", "all", { { "Dano", 6 }, { "Precisao", 6 }, { "Alcance", 6 }, { "Cadencia", 6 } }
+  end
+
   local function build_weapon_items(filter_sub, include_kit)
     local out = {}
+    local seen = {}
     if include_kit then
       out[#out + 1] = {
         label = "Kit Assassino (5)",
@@ -1855,21 +2057,54 @@ if hub then
         action_label = "Equipar Kit  >",
         on_select = dar_kit_assassino,
       }
+      out[#out + 1] = {
+        label = "Pente Alongado (999)",
+        tag = "PENTE MAX",
+        desc = "Coloca 999 balas no pente da arma atual + pente infinito!",
+        color = 0x00F5D4FF,
+        stats = { { "Capacidade", 8 }, { "Cadencia", 8 }, { "Recarga", 8 }, { "Pratico", 8 } },
+        action_label = "Aplicar Pente  >",
+        on_select = ativar_pente_alongado_atual,
+      }
     end
     for _, a in ipairs(ARMAS_GTA6) do
-      local meta = WEAPON_META[a.hash] or { tag = "ARMA", sub = "all", s = { { "Dano", 6 }, { "Precisao", 6 }, { "Alcance", 6 }, { "Cadencia", 6 } } }
-      if not filter_sub or meta.sub == filter_sub then
+      seen[a.hash] = true
+      local tag, sub, st = classificar_arma(a.nome, a.hash)
+      if not filter_sub or sub == filter_sub then
         local ah, an = a.hash, a.nome
         out[#out + 1] = {
           label = an,
-          tag = meta.tag,
-          desc = "Hash verificado do GTA VI (" .. meta.tag .. ")",
+          tag = tag,
+          desc = "Equipar " .. tostring(an) .. " c/ municao cheia (" .. tag .. ")",
           color = 0xFF5A5AFF,
           fav_id = "wpn:" .. tostring(ah),
-          stats = meta.s,
+          stats = st,
           action_label = "Equipar Arma  >",
-          on_select = function() dar_arma_verificada(ah, an) end,
+          on_select = function() dar_arma_verificada(ah, an, filter_sub == "pistol") end,
         }
+      end
+    end
+    local ok_w, wlist = pcall(vh.weapons)
+    if ok_w and type(wlist) == "table" then
+      for _, w in ipairs(wlist) do
+        local ah = w.hash or w.key or w.id
+        local an = w.label or w.name
+        if ah and an and not seen[ah] then
+          seen[ah] = true
+          local tag, sub, st = classificar_arma(tostring(w.name or "") .. " " .. tostring(an), ah)
+          if not filter_sub or sub == filter_sub then
+            out[#out + 1] = {
+              label = tostring(an),
+              tag = tag,
+              desc = "Arma nativa do jogo (" .. tag .. ")",
+              color = 0xB967FFFF,
+              fav_id = "wpn:" .. tostring(ah),
+              stats = st,
+              action_label = "Equipar Arma  >",
+              on_select = function() dar_arma_verificada(ah, tostring(an), sub == "pistol") end,
+            }
+          end
+        end
       end
     end
     return out
@@ -2051,6 +2286,60 @@ if hub then
             if car then pcall(vh.native, "ENTITY::SET_ENTITY_VISIBLE", car, not veh_invisible) end
             vh.notify(veh_invisible and "Carro Invisivel ATIVADO!" or "Carro visivel novamente.")
           end,
+        },
+      },
+    },
+    {
+      name = "Trabalho Uber",
+      items = {
+        {
+          label = "UberX (Curta)",
+          tag = "$350",
+          desc = "Pegue um passageiro perto e leve pelo GPS!",
+          color = 0x00F5D4FF,
+          stats = { { "Distancia", 3 }, { "Pagamento", 4 }, { "Facilidade", 8 }, { "Diversao", 7 } },
+          action_label = "Iniciar Corrida  >",
+          close_before = true,
+          on_select = function() iniciar_uber(1) end,
+        },
+        {
+          label = "Uber Comfort (Media)",
+          tag = "$850",
+          desc = "Corrida media pela cidade com bom pagamento!",
+          color = 0xFF1493FF,
+          stats = { { "Distancia", 5 }, { "Pagamento", 6 }, { "Facilidade", 6 }, { "Diversao", 8 } },
+          action_label = "Iniciar Corrida  >",
+          close_before = true,
+          on_select = function() iniciar_uber(2) end,
+        },
+        {
+          label = "Uber VIP (Longa)",
+          tag = "$1.800",
+          desc = "Viagem longa de luxo com recompensa alta!",
+          color = 0xFFC43DFF,
+          stats = { { "Distancia", 8 }, { "Pagamento", 8 }, { "Facilidade", 5 }, { "Diversao", 8 } },
+          action_label = "Iniciar Corrida  >",
+          close_before = true,
+          on_select = function() iniciar_uber(3) end,
+        },
+        {
+          label = "Meus Ganhos Uber",
+          tag = "5.0 *",
+          desc = "Mostra total de corridas e dinheiro ganho.",
+          color = 0x2ECC71FF,
+          action_label = "Ver Ganhos  >",
+          on_select = function()
+            local r, e = ler_stats_uber()
+            vh.notify("Motorista Uber | Corridas: " .. tostring(r) .. " | Ganhos: " .. formatar_dolar(e) .. " | Nota: 5.0*")
+          end,
+        },
+        {
+          label = "Cancelar Corrida",
+          tag = "PARAR",
+          desc = "Cancela a corrida de Uber ativa.",
+          color = 0xFF5A5AFF,
+          action_label = "Cancelar  >",
+          on_select = function() limpar_uber(true) end,
         },
       },
     },
@@ -2657,7 +2946,7 @@ if hub then
             return list
           end)(),
         },
-        { name = "Pistolas",   items = build_weapon_items("pistol", false) },
+        { name = "Pistolas/Revolv", items = build_weapon_items("pistol", false) },
         { name = "Rifles",     items = build_weapon_items("rifle", false) },
         { name = "Explosivos", items = build_weapon_items("explos", false) },
         {
