@@ -137,31 +137,31 @@ if (-not $GamePath) {
 
 $Profiles = @{
     "pro" = @{
-        Name = "GAMER BUNKER PRO (Nitido + Cores + 2 Cascatas) - Recomendado"
-        Desc = "1920x1080 + DittoSR Perf (0.72) + Vibrance 0ms + 2 Cascatas Solares"
+        Name = "GAMER BUNKER PRO (Nitido + Textura Alta + Sombra Leve) - Recomendado"
+        Desc = "1920x1080 + DittoSR Perf (0.72) + Textura Alta + Sombras Leves + Streaming Turbo"
         Res = "1920x1080"; Upscaler = "dittosr"; Mode = "performance"; Sharp = "off"; Rcas = "0.32"; FG = "off"; FGType = "mvfg"
-        Obj = "0.75"; Grass = "0.5"; SmallCull = "1"; TexUp = "40"; Traffic = "0.25"; Crowd = "0.25"; Lod = "0.30"
-        Cascades = "2"; PhaseRate = "24:2;25:0;26:0;44:0;40:0"; DirShadow = "0.55"; ReflDist = "0.35"; ReflStart = "15"; ReflEnd = "40"
-        LodHd = "0.75"; LodOrphan = "0.65"; LodLod = "0.55"; EnvHd = "0.50"; EnvLod = "0.55"
-        Prop = "0.55"; GrassM = "0.30"; Veh = "0.85"; BatchLod = "0.55"; Tree = "0.55"
+        Obj = "0.75"; Grass = "0.35"; SmallCull = "1"; TexUp = "40"; Traffic = "0.25"; Crowd = "0.25"; Lod = "0.45"
+        Cascades = "1"; PhaseRate = "24:0;25:0;26:0;44:0"; DirShadow = "0.30"; ReflDist = "0.35"; ReflStart = "15"; ReflEnd = "40"
+        LodHd = "0.80"; LodOrphan = "0.72"; LodLod = "0.55"; EnvHd = "0.85"; EnvLod = "0.90"
+        Prop = "0.75"; GrassM = "0.15"; Veh = "0.85"; BatchLod = "0.52"; Tree = "0.48"
     }
     "bruto" = @{
         Name = "GAMER BUNKER 30+ BRUTO (Sem FG) - Maximo FPS Nativo"
-        Desc = "1664x936 + DittoSR Perf (0.72) + DirectStorage 128 MB + 1 Cascata"
+        Desc = "1664x936 + DittoSR Perf (0.72) + DirectStorage 384 MB + Sombra Minima"
         Res = "1664x936"; Upscaler = "dittosr"; Mode = "performance"; Sharp = "off"; Rcas = "0.32"; FG = "off"; FGType = "mvfg"
-        Obj = "0.5"; Grass = "0.25"; SmallCull = "1"; TexUp = "40"; Traffic = "0.20"; Crowd = "0.20"; Lod = "0.26"
-        Cascades = "1"; PhaseRate = "24:0;25:0;26:0;44:0;40:0"; DirShadow = "0.22"; ReflDist = "0.35"; ReflStart = "15"; ReflEnd = "40"
-        LodHd = "0.70"; LodOrphan = "0.55"; LodLod = "0.48"; EnvHd = "0.45"; EnvLod = "0.48"
-        Prop = "0.45"; GrassM = "0.25"; Veh = "0.75"; BatchLod = "0.48"; Tree = "0.48"
+        Obj = "0.5"; Grass = "0.25"; SmallCull = "1"; TexUp = "40"; Traffic = "0.20"; Crowd = "0.20"; Lod = "0.38"
+        Cascades = "1"; PhaseRate = "24:0;25:0;26:0;44:0"; DirShadow = "0.20"; ReflDist = "0.35"; ReflStart = "15"; ReflEnd = "40"
+        LodHd = "0.75"; LodOrphan = "0.65"; LodLod = "0.50"; EnvHd = "0.75"; EnvLod = "0.80"
+        Prop = "0.65"; GrassM = "0.12"; Veh = "0.80"; BatchLod = "0.48"; Tree = "0.42"
     }
     "realismo" = @{
         Name = "GAMER BUNKER REALISMO (1080p Balanced) - Visual Top"
-        Desc = "1920x1080 + DittoSR Balanced + Vibrance 0ms + 2 Cascatas Solares"
+        Desc = "1920x1080 + DittoSR Balanced + Textura Alta + Streaming Turbo + 2 Cascatas"
         Res = "1920x1080"; Upscaler = "dittosr"; Mode = "balanced"; Sharp = "off"; Rcas = "0.30"; FG = "off"; FGType = "mvfg"
-        Obj = "0.75"; Grass = "0.5"; SmallCull = "1"; TexUp = "40"; Traffic = "0.30"; Crowd = "0.30"; Lod = "0.30"
-        Cascades = "2"; PhaseRate = "24:2;25:0;26:0;44:0;40:0"; DirShadow = "0.55"; ReflDist = "0.35"; ReflStart = "15"; ReflEnd = "40"
-        LodHd = "0.80"; LodOrphan = "0.70"; LodLod = "0.60"; EnvHd = "0.55"; EnvLod = "0.60"
-        Prop = "0.60"; GrassM = "0.35"; Veh = "0.90"; BatchLod = "0.60"; Tree = "0.60"
+        Obj = "0.75"; Grass = "0.45"; SmallCull = "1"; TexUp = "40"; Traffic = "0.30"; Crowd = "0.30"; Lod = "0.45"
+        Cascades = "2"; PhaseRate = "24:2;25:0;26:0;44:0"; DirShadow = "0.48"; ReflDist = "0.35"; ReflStart = "15"; ReflEnd = "40"
+        LodHd = "0.82"; LodOrphan = "0.74"; LodLod = "0.60"; EnvHd = "0.85"; EnvLod = "0.90"
+        Prop = "0.75"; GrassM = "0.20"; Veh = "0.90"; BatchLod = "0.60"; Tree = "0.52"
     }
 }
 
@@ -181,9 +181,12 @@ function Apply-Profile($key) {
             "grass_lod" = $p.Grass
             "small_cull_threshold" = $p.SmallCull
             "texture_upgrades_a_frame" = $p.TexUp
-            "texture_detail" = "2 levels down"
-            "texture_streaming_quality" = "medium"
-            "texture_quality" = "medium"
+            "texture_detail" = "default"
+            "texture_streaming_quality" = "high"
+            "texture_quality" = "high"
+            "shadow_grass_shadows" = "off"
+            "world_height_shadow_quality" = "0"
+            "directional_screen_space_shadow_quality" = "0"
             "people_texture_limit" = "high"
             "people_props_texture_limit" = "high"
             "vehicle_texture_limit" = "high"
@@ -245,14 +248,15 @@ function Apply-Profile($key) {
     )
     Set-Content -Path $TcFile -Value ($tcLines -join "`r`n") -Encoding ASCII
 
+    $shNear = if ($key -eq "bruto") { "3" } else { "4" }
     $visualLines = @(
         "cascadeshadows.maxCascades $($p.Cascades)"
-        "screenshadownear.numsamplesmin 8"
-        "screenshadownear.numsamplesmax 8"
-        "screenshadowfar.numsamplesmin 8"
-        "screenshadowfar.numsamplesmax 8"
-        "worldheightshadow.numsamplesmax 4"
-        "imposter.trees.verticalsplit.maxdistance 56"
+        "screenshadownear.numsamplesmin $shNear"
+        "screenshadownear.numsamplesmax $shNear"
+        "screenshadowfar.numsamplesmin 2"
+        "screenshadowfar.numsamplesmax 2"
+        "worldheightshadow.numsamplesmax 1"
+        "imposter.trees.verticalsplit.maxdistance 40"
         "misc.fog.precision 0.60"
         "misc.fog.precision_low 0.40"
     )
@@ -679,9 +683,9 @@ $btnPlay.Add_Click({
     [System.Environment]::SetEnvironmentVariable("LARP_GCN_FLOAT", "0", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_FRAME_CAP", "60", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_EVEN_PACING", "1", "Process")
-    [System.Environment]::SetEnvironmentVariable("LARP_KEPT_MIPS_MB", "256", "Process")
-    [System.Environment]::SetEnvironmentVariable("LARP_DSTORAGE_STAGING_MB", "128", "Process")
-    [System.Environment]::SetEnvironmentVariable("LARP_DSTORAGE_WORKERS", "6", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_KEPT_MIPS_MB", "640", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_DSTORAGE_STAGING_MB", "384", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_DSTORAGE_WORKERS", "8", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_MIP_BIAS", "auto", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_COPYBACK_RATE", "1", "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_PIPELINE_COLD_THREADS", "4", "Process")
@@ -697,7 +701,9 @@ $btnPlay.Add_Click({
     [System.Environment]::SetEnvironmentVariable("LARP_CACHE_DIR", $CacheDir, "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_FSR_PATH", (Join-Path $EngineDir "fsr"), "Process")
     [System.Environment]::SetEnvironmentVariable("LARP_DITTOSR_PATH", (Join-Path $EngineDir "dittosr"), "Process")
-    [System.Environment]::SetEnvironmentVariable("LARP_LOG", "info", "Process")
+    [System.Environment]::SetEnvironmentVariable("LARP_LOG", "warn", "Process")
+    [System.Environment]::SetEnvironmentVariable("DXVK_LOG_LEVEL", "none", "Process")
+    [System.Environment]::SetEnvironmentVariable("VKD3D_DEBUG", "none", "Process")
 
     $larpExe = Join-Path $EngineDir "larp.exe"
     if (-not (Test-Path -LiteralPath $larpExe)) {

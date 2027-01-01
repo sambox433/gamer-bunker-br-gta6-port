@@ -65,20 +65,20 @@ PROFILES = {
         "tex_upgrades": "40",
         "tex_dist_close": False,
         "tc": {
-            "dir_shadow_num_cascades": "2",
-            "dir_shadow_distance_multiplier": "0.55",
+            "dir_shadow_num_cascades": "1",
+            "dir_shadow_distance_multiplier": "0.30",
             "reflection_probe_view_distance": "0.35",
             "reflection_range": ("15", "40"),
-            "lod_mult_hd": "0.75",
-            "lod_mult_orphanhd": "0.65",
+            "lod_mult_hd": "0.80",
+            "lod_mult_orphanhd": "0.72",
             "lod_mult_lod": "0.55",
-            "lod_mult_environment_hd": "0.50",
-            "lod_mult_environment_lod": "0.55",
-            "lod_mult_prop": "0.55",
-            "lod_mult_grass": "0.30",
+            "lod_mult_environment_hd": "0.85",
+            "lod_mult_environment_lod": "0.90",
+            "lod_mult_prop": "0.75",
+            "lod_mult_grass": "0.15",
             "lod_mult_vehicle": "0.85",
-            "lod_mult_batch_lod": "0.55",
-            "tree_imposter_dist_scale": "0.55",
+            "lod_mult_batch_lod": "0.52",
+            "tree_imposter_dist_scale": "0.48",
         },
     },
     "bruto": {
@@ -102,19 +102,19 @@ PROFILES = {
         "tex_dist_close": False,
         "tc": {
             "dir_shadow_num_cascades": "1",
-            "dir_shadow_distance_multiplier": "0.24",
+            "dir_shadow_distance_multiplier": "0.20",
             "reflection_probe_view_distance": "0.35",
             "reflection_range": ("15", "40"),
-            "lod_mult_hd": "0.70",
-            "lod_mult_orphanhd": "0.55",
-            "lod_mult_lod": "0.48",
-            "lod_mult_environment_hd": "0.45",
-            "lod_mult_environment_lod": "0.48",
-            "lod_mult_prop": "0.45",
-            "lod_mult_grass": "0.25",
-            "lod_mult_vehicle": "0.75",
+            "lod_mult_hd": "0.75",
+            "lod_mult_orphanhd": "0.65",
+            "lod_mult_lod": "0.50",
+            "lod_mult_environment_hd": "0.75",
+            "lod_mult_environment_lod": "0.80",
+            "lod_mult_prop": "0.65",
+            "lod_mult_grass": "0.12",
+            "lod_mult_vehicle": "0.80",
             "lod_mult_batch_lod": "0.48",
-            "tree_imposter_dist_scale": "0.48",
+            "tree_imposter_dist_scale": "0.42",
         },
     },
     "realismo": {
@@ -138,19 +138,19 @@ PROFILES = {
         "tex_dist_close": False,
         "tc": {
             "dir_shadow_num_cascades": "2",
-            "dir_shadow_distance_multiplier": "0.65",
+            "dir_shadow_distance_multiplier": "0.48",
             "reflection_probe_view_distance": "0.35",
             "reflection_range": ("15", "40"),
-            "lod_mult_hd": "0.80",
-            "lod_mult_orphanhd": "0.70",
+            "lod_mult_hd": "0.82",
+            "lod_mult_orphanhd": "0.74",
             "lod_mult_lod": "0.60",
-            "lod_mult_environment_hd": "0.55",
-            "lod_mult_environment_lod": "0.60",
-            "lod_mult_prop": "0.60",
-            "lod_mult_grass": "0.35",
+            "lod_mult_environment_hd": "0.85",
+            "lod_mult_environment_lod": "0.90",
+            "lod_mult_prop": "0.75",
+            "lod_mult_grass": "0.20",
             "lod_mult_vehicle": "0.90",
             "lod_mult_batch_lod": "0.60",
-            "tree_imposter_dist_scale": "0.60",
+            "tree_imposter_dist_scale": "0.52",
         },
     },
 }
@@ -653,7 +653,7 @@ extra.rt_local_shadows = "low"
 extra.rt_lod_light_shadows = "off"
 extra.shadow_alpha_shadow_quality = "low"
 extra.shadow_alpha_tinted_shadows = "off"
-extra.shadow_grass_shadows = "low"
+extra.shadow_grass_shadows = "off"
 extra.shadow_long_shadows = "off"
 extra.shadow_particle_shadows = "off"
 extra.shadow_soft_shadows = "low"
@@ -666,8 +666,8 @@ extra.texture_distance_far_1 = "1"
 extra.texture_distance_far_2 = "2"
 extra.texture_distance_far_3 = "4"
 extra.texture_distance_far_4 = "8"
-{extra_tex_toml}extra.texture_quality = "medium"
-extra.texture_streaming_quality = "medium"
+{extra_tex_toml}extra.texture_quality = "high"
+extra.texture_streaming_quality = "high"
 extra.texture_upgrades_a_frame = "{p.get('tex_upgrades', '5')}"
 extra.timecycle_quality = "low"
 extra.tree_quality = "low"
@@ -701,7 +701,7 @@ scaling_mode = default
 upscaler_mode = {p['upscaler_mode']}
 upscaler_sharpening = {p['upscaler_sharpening']}
 taa = default
-texture_detail = 2 levels down
+texture_detail = default
 frame_generation = {fg}
 frame_generator = {p['frame_generator']}
 reflex = off
@@ -730,7 +730,7 @@ bvh_quality = low
 directional_screen_space_shadow_quality = 0
 shadow_alpha_shadow_quality = low
 shadow_alpha_tinted_shadows = off
-shadow_grass_shadows = low
+shadow_grass_shadows = off
 shadow_long_shadows = off
 shadow_particle_shadows = off
 ssro_sample_count = default
@@ -761,8 +761,8 @@ hair_gpu_memory_budget = low
 vehicle_hd_count = 0
 timecycle_quality = low
 map_msaa = off
-texture_quality = medium
-texture_streaming_quality = medium
+texture_quality = high
+texture_streaming_quality = high
 decoration_texture_shift = 0
 people_texture_limit = high
 people_props_texture_limit = high
@@ -824,14 +824,15 @@ hair_quality 1
 """
     TC_PATH.write_text(tc_text, encoding="utf-8")
 
+    sh_near = "3" if state["profile"] == "bruto" else "4"
     VISUAL_PATH.write_text(
         f"cascadeshadows.maxCascades {cascades}\n"
-        "screenshadownear.numsamplesmin 8\n"
-        "screenshadownear.numsamplesmax 8\n"
-        "screenshadowfar.numsamplesmin 8\n"
-        "screenshadowfar.numsamplesmax 8\n"
-        "worldheightshadow.numsamplesmax 4\n"
-        "imposter.trees.verticalsplit.maxdistance 56\n"
+        f"screenshadownear.numsamplesmin {sh_near}\n"
+        f"screenshadownear.numsamplesmax {sh_near}\n"
+        "screenshadowfar.numsamplesmin 2\n"
+        "screenshadowfar.numsamplesmax 2\n"
+        "worldheightshadow.numsamplesmax 1\n"
+        "imposter.trees.verticalsplit.maxdistance 40\n"
         "misc.fog.precision 0.60\n"
         "misc.fog.precision_low 0.40\n",
         encoding="utf-8",
@@ -878,10 +879,10 @@ hair_quality 1
         "LARP_ASYNC_PASS": "0",
         "LARP_FOG_EARLY": "0",
         "LARP_WAIT_SPIN_US": "0",
-        "LARP_KEPT_MIPS_MB": "256",
-        "LARP_DSTORAGE_STAGING_MB": "128",
-        "LARP_DSTORAGE_WORKERS": "6",
-        "LARP_LOD_SCALE": "0.26" if state["profile"] == "bruto" else "0.30",
+        "LARP_KEPT_MIPS_MB": "640",
+        "LARP_DSTORAGE_STAGING_MB": "384",
+        "LARP_DSTORAGE_WORKERS": "8",
+        "LARP_LOD_SCALE": "0.38" if state["profile"] == "bruto" else "0.45",
         "LARP_COPYBACK_RATE": "1",
         "LARP_LOG": "warn",
         "LARP_SUBRENDER_WORKERS": "7",
