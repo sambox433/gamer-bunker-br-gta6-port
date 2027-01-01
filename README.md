@@ -130,6 +130,6 @@ chmod +x instalar-linux.sh
 > ⚠️ Este repositório **não hospeda nem distribui** arquivos, chaves ou executáveis do GTA VI.
 
 - **Desenvolvimento, Launcher, Otimizações RX 580/590 & Mod Menu IPTV:** **Canal GAMER BUNKER BR** — **[youtube.com/@GAMER-BUNKER-BR](https://www.youtube.com/@GAMER-BUNKER-BR)** (GPL-3.0-or-later)
-- **Motor & Runtime:** **Gamer Bunker BR Engine v5.5** (compilação própria em Rust/HLSL, GPL-3.0-or-later)
-- **Base do Mod Menu in-game:** **ViceHook & ViceMenu v0.37.0** (MIT) — [GitHub](https://github.com/0x000NULL/vicehook) · interface visual IPTV Lua (`ui_hub.lua`), tema Rosa Choque, vozes neurais BR (`voz_*.wav`), tradução `pt-BR` e script `01_gamer_bunker_br` em [`mods/`](mods/)
-- **Arquivos de suporte:** [`linux/`](linux/), [`windows/`](windows/), [`mods/`](mods/), [`configs/`](configs/) · **Licença:** [`LICENSE`](LICENSE)
+- **Motor & Runtime:** **Gamer Bunker BR Engine v5.5** (GPL-3.0-or-later)
+- **Base do Mod Menu in-game:** **ViceHook & ViceMenu v0.37.0** (MIT)
+- **Licença:** [`LICENSE`](LICENSE)
