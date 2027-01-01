@@ -271,7 +271,7 @@ def _scan_common_game_dirs():
     return None
 
 
-def resolve_game_dir(state=None):
+def resolve_game_dir(state=None, discover=True):
     global GAME_DIR, SPLASH_IMG
     candidates = []
     if state and state.get("game_dir"):
@@ -289,14 +289,15 @@ def resolve_game_dir(state=None):
             return GAME_DIR
 
     # Auto-descoberta facil em pastas comuns do Linux
-    found = _scan_common_game_dirs()
-    if found is not None:
-        GAME_DIR = found
-        SPLASH_IMG = GAME_DIR / "xbs_splash.png"
-        if state is not None:
-            state["game_dir"] = str(GAME_DIR)
-        _write_toml_game_dir(found)
-        return GAME_DIR
+    if discover:
+        found = _scan_common_game_dirs()
+        if found is not None:
+            GAME_DIR = found
+            SPLASH_IMG = GAME_DIR / "xbs_splash.png"
+            if state is not None:
+                state["game_dir"] = str(GAME_DIR)
+            _write_toml_game_dir(found)
+            return GAME_DIR
 
     # Fallback: keep configured GAME_DIR if not placeholder
     if str(GAME_DIR) == "__GAME_DIR__":
@@ -310,7 +311,7 @@ def resolve_game_dir(state=None):
     return GAME_DIR
 
 
-def load_state():
+def load_state(discover_game=True):
     default = {
         "profile": "fluido",
         "applied_profile": "",
@@ -325,7 +326,7 @@ def load_state():
             default.update(data)
     except Exception:
         pass
-    resolve_game_dir(default)
+    resolve_game_dir(default, discover=discover_game)
     return default
 
 
@@ -510,8 +511,10 @@ def read_last_fps():
     return "Motor Gamer Bunker BR pronto • Cache de shaders preservado"
 
 
-def apply_profile_files(state):
-    resolve_game_dir(state)
+def apply_profile_files(state, discover_game=True):
+    resolve_game_dir(state, discover=discover_game)
+    for path in (TOML_PATH, SETTINGS_PATH, MENU_STYLE_PATH, ENV_PATH, TC_PATH, VISUAL_PATH):
+        path.parent.mkdir(parents=True, exist_ok=True)
     p = PROFILES.get(state["profile"], PROFILES["fluido"])
     fg = p["frame_generation"]
     if state.get("fg_override") in ("2x", "off"):
@@ -1433,6 +1436,7 @@ class GamerBunkerApp:
         add_class(lbl_yt_handle, "yt-handle")
         gtk.gtk_label_set_xalign(lbl_yt_handle, 0.0)
         btn_yt = gtk.gtk_button_new_with_label(_b("▶  ABRIR CANAL YOUTUBE"))
+        self.youtube_btn = btn_yt
         add_class(btn_yt, "yt-btn")
         self.connect(btn_yt, "clicked", lambda: subprocess.Popen(["xdg-open", YOUTUBE_URL]))
         gtk.gtk_box_pack_start(yt_info, lbl_yt_sub, 0, 0, 0)
@@ -1519,11 +1523,13 @@ class GamerBunkerApp:
 
         footer = gtk.gtk_box_new(0, 8)
         ub_pick = gtk.gtk_button_new_with_label(_b("📂 Pasta"))
+        self.pick_game_btn = ub_pick
         add_class(ub_pick, "util-btn")
         self.connect(ub_pick, "clicked", self._on_pick_game_dir)
         gtk.gtk_box_pack_start(footer, ub_pick, 0, 0, 0)
 
         ub_game = gtk.gtk_button_new_with_label(_b("Jogo"))
+        self.game_dir_btn = ub_game
         add_class(ub_game, "util-btn")
         self.connect(ub_game, "clicked", lambda: subprocess.Popen(["xdg-open", str(resolve_game_dir(self.state))]))
         gtk.gtk_box_pack_start(footer, ub_game, 0, 0, 0)
@@ -1533,11 +1539,16 @@ class GamerBunkerApp:
             ("Log FPS", str(LOG_PATH)),
         ]:
             ub = gtk.gtk_button_new_with_label(_b(label))
+            if label == "Saves":
+                self.saves_btn = ub
+            else:
+                self.log_btn = ub
             add_class(ub, "util-btn")
             self.connect(ub, "clicked", lambda t=target: subprocess.Popen(["xdg-open", t]))
             gtk.gtk_box_pack_start(footer, ub, 0, 0, 0)
 
         ub_reset = gtk.gtk_button_new_with_label(_b("↺ Padrão"))
+        self.reset_profile_btn = ub_reset
         add_class(ub_reset, "util-btn")
         self.connect(ub_reset, "clicked", self._on_reset_profile)
         gtk.gtk_box_pack_start(footer, ub_reset, 0, 0, 0)
@@ -1548,11 +1559,13 @@ class GamerBunkerApp:
         gtk.gtk_box_pack_start(footer, self.ub_update, 0, 0, 0)
 
         ub_eco = gtk.gtk_button_new_with_label(_b("GPU Auto"))
+        self.gpu_auto_btn = ub_eco
         add_class(ub_eco, "util-btn")
         self.connect(ub_eco, "clicked", self._on_gpu_auto)
         gtk.gtk_box_pack_start(footer, ub_eco, 0, 0, 0)
 
         ub_about = gtk.gtk_button_new_with_label(_b("Sobre"))
+        self.about_btn = ub_about
         add_class(ub_about, "util-btn")
         self.connect(ub_about, "clicked", self._on_about)
         gtk.gtk_box_pack_start(footer, ub_about, 0, 0, 0)
@@ -1854,7 +1867,146 @@ class GamerBunkerApp:
         threading.Thread(target=worker, daemon=True).start()
 
 
+def run_ui_self_test(picked_game):
+    """Exercise the production GTK widgets while isolating external side effects."""
+    from types import SimpleNamespace
+    from unittest.mock import patch
+
+    def check(ok, message):
+        if not ok:
+            raise AssertionError(message)
+        print(f"PASS: {message}", flush=True)
+
+    gtk.gtk_init(None, None)
+    gtk.gtk_button_clicked.argtypes = [vp]
+    gtk.gtk_button_clicked.restype = None
+    gtk.gtk_label_get_text.argtypes = [vp]
+    gtk.gtk_label_get_text.restype = cp
+    glib.g_main_context_iteration.argtypes = [vp, ci]
+    glib.g_main_context_iteration.restype = ci
+    app = GamerBunkerApp()
+
+    for key, resolution in (
+        ("fluido", "1920x1080"),
+        ("bruto", "1664x936"),
+        ("realismo", "1920x1080"),
+    ):
+        gtk.gtk_button_clicked(app.profile_btns[key])
+        check(app.state["profile"] == key, f"{key} profile button updates state")
+        check(
+            f"resolution = {resolution}" in SETTINGS_PATH.read_text(encoding="utf-8"),
+            f"{key} profile writes its expected resolution",
+        )
+
+    for key in ("auto", "2x", "off"):
+        gtk.gtk_button_clicked(app.fg_btns[key])
+        expected = (
+            PROFILES[app.state["profile"]]["frame_generation"] if key == "auto" else key
+        )
+        check(app.state["fg_override"] == key, f"frame generation {key} updates state")
+        check(
+            f"frame_generation = {expected}" in SETTINGS_PATH.read_text(encoding="utf-8"),
+            f"frame generation {key} writes settings",
+        )
+
+    for key in ("140", "100", "off"):
+        gtk.gtk_button_clicked(app.bar_btns[key])
+        enabled = "false" if key == "off" else "true"
+        check(app.state["fps_bar"] == key, f"FPS overlay {key} updates state")
+        check(
+            f"perf_overlay = {enabled}" in TOML_PATH.read_text(encoding="utf-8"),
+            f"FPS overlay {key} writes engine configuration",
+        )
+
+    gtk.gtk_toggle_button_set_active(app.chk_close, 0)
+    check(app.state["close_on_play"] is False, "close-on-play checkbox persists")
+    gtk.gtk_toggle_button_set_active(app.chk_close, 1)
+    check(app.state["close_on_play"] is True, "close-on-play checkbox can be re-enabled")
+
+    dialog_result = SimpleNamespace(returncode=0, stdout=f"{picked_game}\n")
+    with patch.object(shutil, "which", return_value="/usr/bin/zenity"), patch.object(
+        subprocess, "run", return_value=dialog_result
+    ):
+        gtk.gtk_button_clicked(app.pick_game_btn)
+    check(app.state["game_dir"] == picked_game, "folder picker stores selected path")
+    check(
+        json.loads(STATE_PATH.read_text(encoding="utf-8"))["game_dir"] == picked_game,
+        "folder picker selection persists",
+    )
+
+    with patch.object(subprocess, "Popen") as popen:
+        gtk.gtk_button_clicked(app.youtube_btn)
+        gtk.gtk_button_clicked(app.game_dir_btn)
+        gtk.gtk_button_clicked(app.saves_btn)
+        gtk.gtk_button_clicked(app.log_btn)
+        gtk.gtk_button_clicked(app.about_btn)
+        check(popen.call_count == 4, "external-link and folder buttons dispatch safely")
+
+    gtk.gtk_button_clicked(app.reset_profile_btn)
+    check(
+        app.state["applied_profile"] == app.state["profile"],
+        "restore-default button reapplies the selected profile",
+    )
+
+    with patch.object(sys.modules[__name__], "set_gpu_mode", return_value=True):
+        gtk.gtk_button_clicked(app.gpu_auto_btn)
+    check(
+        b"modo Auto" in gtk.gtk_label_get_text(app.lbl_status),
+        "GPU Auto button updates the status",
+    )
+
+    statuses = []
+    app._set_status_async = statuses.append
+
+    class ImmediateThread:
+        def __init__(self, target, **_kwargs):
+            self.target = target
+
+        def start(self):
+            self.target()
+
+    class FakeResponse:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return False
+
+        def read(self):
+            return json.dumps({"tag_name": APP_VERSION}).encode()
+
+    with patch.object(threading, "Thread", ImmediateThread), patch.object(
+        urllib.request, "urlopen", return_value=FakeResponse()
+    ):
+        gtk.gtk_button_clicked(app.ub_update)
+    check(
+        any("versão mais recente" in status for status in statuses),
+        "update button handles an up-to-date release",
+    )
+
+    with patch.object(
+        sys.modules[__name__], "launch_game", return_value=(False, "Teste: jogo interceptado")
+    ), patch.object(threading, "Thread", ImmediateThread):
+        gtk.gtk_button_clicked(app.btn_play)
+    while glib.g_main_context_iteration(None, 0):
+        pass
+    check(
+        b"Teste: jogo interceptado" in gtk.gtk_label_get_text(app.lbl_status),
+        "play button reports launch errors without crashing the interface",
+    )
+
+
 def main():
+    if "--ui-self-test" in sys.argv:
+        try:
+            picked_game = sys.argv[sys.argv.index("--ui-self-test") + 1]
+        except IndexError:
+            raise SystemExit("Uso: gamer-bunker-br --ui-self-test /caminho/para/Game")
+        run_ui_self_test(picked_game)
+        return
+    if "--version" in sys.argv:
+        print(f"Gamer Bunker BR {APP_VERSION} (Linux x86_64)")
+        return
     if "--play" in sys.argv:
         st = load_state()
         ok, msg = launch_game(st)
@@ -1863,8 +2015,8 @@ def main():
             sys.exit(1)
         return
     if "--apply" in sys.argv:
-        st = load_state()
-        apply_profile_files(st)
+        st = load_state(discover_game=False)
+        apply_profile_files(st, discover_game=False)
         st["applied_profile"] = st["profile"]
         save_state(st)
         print("Gamer Bunker BR profile applied:", st["profile"])

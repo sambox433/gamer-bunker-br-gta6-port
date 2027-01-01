@@ -13,7 +13,8 @@ LAUNCHER_DIR="$HOME/.local/share/BunkerBRLauncher"
 TOML_FILE="$APP_BASE/AconteseAMDLegacy/AconteseAMDLegacy-linux.toml"
 STATE_FILE="$LAUNCHER_DIR/state.json"
 
-# Detecta pasta do jogo automaticamente (configuracao anterior OU pastas comuns do sistema!)
+# Detecta pasta do jogo automaticamente (configuracao anterior OU pastas comuns do sistema!).
+# Um caminho posicional permite instalacao assistida por scripts sem prompts.
 DEFAULT_GAME="$(python3 - "$STATE_FILE" "$TOML_FILE" "$HOME" <<'PY'
 import json, os, re, sys
 from pathlib import Path
@@ -89,7 +90,10 @@ for root in roots:
 PY
 )"
 
-if [ -n "$DEFAULT_GAME" ]; then
+GAME_PATH="${1:-}"
+if [ -n "$GAME_PATH" ]; then
+  echo "Usando pasta do jogo informada: $GAME_PATH"
+elif [ -n "$DEFAULT_GAME" ]; then
   echo "Pasta do GTA VI encontrada automaticamente: $DEFAULT_GAME"
   read -rp "Pressione [Enter] para usar essa pasta (ou cole outro caminho): " GAME_PATH
   GAME_PATH="${GAME_PATH:-$DEFAULT_GAME}"
@@ -144,6 +148,19 @@ fi
 
 cp -a "$SCRIPT_DIR/engine_pack/"* "$APP_BASE/"
 cp -a "$SCRIPT_DIR/launcher/"* "$LAUNCHER_DIR/"
+
+# Se o ELF autocontido foi incluído no pacote, prefira-o ao interpretador
+# Python. O build do launcher não substitui o motor/jogo Windows.
+NATIVE_BIN=""
+for candidate in "$SCRIPT_DIR/gamer-bunker-br" "$SCRIPT_DIR/dist/gamer-bunker-br"; do
+  if [ -x "$candidate" ]; then
+    NATIVE_BIN="$candidate"
+    break
+  fi
+done
+if [ -n "$NATIVE_BIN" ]; then
+  install -m 755 "$NATIVE_BIN" "$LAUNCHER_DIR/gamer-bunker-br"
+fi
 
 if [ -n "$BACKUP_DIR" ]; then
   mkdir -p "$DATA_795"
@@ -206,12 +223,18 @@ echo "[3/4] Criando atalhos 'Gamer Bunker BR' e 'Celular do Jason (QR)'..."
 DESKTOP_DIR="$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")"
 mkdir -p "$DESKTOP_DIR"
 
+if [ -x "$LAUNCHER_DIR/gamer-bunker-br" ]; then
+  APP_EXEC="\"$LAUNCHER_DIR/gamer-bunker-br\""
+else
+  APP_EXEC="/usr/bin/python3 \"$LAUNCHER_DIR/bunker_br_launcher.py\""
+fi
+
 cat > "$HOME/.local/share/applications/gamer-bunker-br.desktop" <<EOF
 [Desktop Entry]
 Type=Application
 Name=Gamer Bunker BR
 Comment=Gamer Bunker BR v5.4 — Mod Menu IPTV F4 (Assassino Voz BR + Cheats + Spotify) + Auto-Update GTA VI (@GAMER-BUNKER-BR)
-Exec=/usr/bin/python3 $LAUNCHER_DIR/bunker_br_launcher.py
+Exec=$APP_EXEC
 Path=$LAUNCHER_DIR
 Icon=$LAUNCHER_DIR/bunker-br-icon.svg
 Categories=Game;
