@@ -63,6 +63,27 @@
 5. Escolha o perfil (**`PRO`**, **`30+ BRUTO`** ou **`REALISMO`**) e clique em **`JOGAR`**.
 6. Dentro do jogo, aperte **`F4`** para abrir o Mod Menu IPTV (use setas + `Enter` / `Backspace`; **`F7`** continua livre para câmera).
 
+### 🛠️ Deu Erro no Windows? (DLL faltando, Mod Menu `F4` não carrega ou crash ao abrir)
+
+Se o jogo **não abrir**, aparecer **erro de `.dll`**, ou o **Mod Menu `F4` não carregar**, siga estes 3 passos simples na pasta do launcher:
+
+1. Baixe (ou use o que já está na pasta `windows/`) o reparador automático:
+   **[`Corrigir-DLL-e-Erros-Windows.bat`](windows/Corrigir-DLL-e-Erros-Windows.bat)**
+2. Coloque ele **na mesma pasta** do `GamerBunkerBR-Windows.bat` e dê **dois cliques**.
+3. Ele faz **tudo sozinho** para você:
+   - Desbloqueia todas as `.exe`, `.dll` e `.asi` baixadas da internet (`Unblock-File`);
+   - Libera a pasta no **Windows Defender** (impede que o antivírus apague `larp.exe`, `d3d12.dll`, `ViceHook.dll` e `ViceMenu.asi`);
+   - Aplica **`TdrDelay=10`** (evita crash de vídeo) e libera a **porta `8087`** no Firewall (Celular do Jason);
+   - Verifica e **instala automaticamente o Visual C++ Redistributable 2015–2022 (x64)** se faltar `vcruntime140.dll` / `msvcp140.dll`;
+   - Mostra um checklist **`[OK]` / `[FALTA]`** de todos os arquivos do motor e do Mod Menu.
+
+| Sintoma no Windows | O que fazer |
+| :--- | :--- |
+| **`vcruntime140.dll` ou `msvcp140.dll` não encontrada** | Rode o **`Corrigir-DLL-e-Erros-Windows.bat`** (ele instala o Visual C++ x64 oficial da Microsoft automaticamente). |
+| **Mod Menu `F4` não abre dentro do jogo** | O antivírus bloqueou/apagou `ViceHook.dll` ou `ViceMenu.asi`. Rode o **`Corrigir-DLL-e-Erros-Windows.bat`** e extraia o ZIP novamente se aparecer `[FALTA]`. |
+| **Fecha sozinho ao abrir** | Extraia o ZIP inteiro para `C:\GamerBunkerBR\` (nunca rode de dentro do WinRAR/ZIP) e evite pastas do OneDrive. |
+| **Crash em perseguições / tela preta** | Rode o **`Corrigir-DLL-e-Erros-Windows.bat`** e **reinicie o PC uma vez** para ativar `TdrDelay=10`. |
+
 ---
 
 ## 🐧 Como Instalar e Rodar no Linux (1 Comando Automático)
@@ -111,4 +132,4 @@ chmod +x instalar-linux.sh
 - **Desenvolvimento, Launcher, Otimizações RX 580/590 & Mod Menu IPTV:** **Canal GAMER BUNKER BR** — **[youtube.com/@GAMER-BUNKER-BR](https://www.youtube.com/@GAMER-BUNKER-BR)** (GPL-3.0-or-later)
 - **Motor & Runtime:** **Gamer Bunker BR Engine v5.4** (compilação própria em Rust/HLSL, GPL-3.0-or-later)
 - **Base do Mod Menu in-game:** **ViceHook & ViceMenu v0.37.0** (MIT) — [GitHub](https://github.com/0x000NULL/vicehook) · interface visual IPTV Lua (`ui_hub.lua`), tema Rosa Choque, vozes neurais BR (`voz_*.wav`), tradução `pt-BR` e script `01_gamer_bunker_br` em [`mods/`](mods/)
-- **Código-fonte aberto:** [`linux/`](linux/), [`windows/`](windows/), [`mods/`](mods/), [`configs/`](configs/), [`patches/`](patches/) · **Licença:** [`LICENSE`](LICENSE)
+- **Arquivos de suporte:** [`linux/`](linux/), [`windows/`](windows/), [`mods/`](mods/), [`configs/`](configs/) · **Licença:** [`LICENSE`](LICENSE)
