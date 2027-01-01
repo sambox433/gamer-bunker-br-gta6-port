@@ -77,8 +77,8 @@ local LIST_BOTTOM_LIMIT = SY + SH * 0.892
 local BLOCK_KEYS = { "UP", "DOWN", "LEFT", "RIGHT", "W", "A", "S", "D", "Q", "E", "F", "RETURN", "SPACE", "ESCAPE", "BACK" }
 
 local DOT_COLORS = {
-  0xFF1493FF, 0xB967FFFF, 0xFF4FD8FF, 0x00F5D4FF, 0xFFC43DFF,
-  0x7CF6FFFF, 0xFF70A6FF, 0x1DB954FF, 0xFF5A5AFF,
+  0xFF1493FF, 0xFF7300FF, 0xFF4FD8FF, 0xFFA82EFF, 0xFFC43DFF,
+  0xFF5CA8FF, 0xFF70A6FF, 0xFF8C00FF, 0xFF2E88FF,
 }
 
 local function safe_tex(name)
@@ -489,11 +489,17 @@ end
 local function on_frame()
   if not hub_open then return end
 
+  local m = nil
+  pcall(function() m = vh.mouse() end)
+
   for _, k in ipairs(BLOCK_KEYS) do
     pcall(vh.block_input, k)
   end
   pcall(vh.block_input, "pad")
-  pcall(vh.block_input, "mouse")
+  -- Camera livre: so bloqueia o mouse quando o cursor estiver dentro do painel esquerdo!
+  if m and m.x and m.x >= SX and m.x <= (SX + SW) then
+    pcall(vh.block_input, "mouse")
+  end
 
   local is_top = true
   if owner and vh.input_is_top then
@@ -506,8 +512,6 @@ local function on_frame()
     if ok_a and av then asking = true end
   end
 
-  local m = nil
-  pcall(function() m = vh.mouse() end)
   local p = nil
   pcall(function() p = vh.pad() end)
   if type(p) ~= "table" then p = {} end

@@ -20,7 +20,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-APP_VERSION = "v5.4"
+APP_VERSION = "v5.5"
 GITHUB_RELEASE_API = "https://api.github.com/repos/sambox433/gamer-bunker-br-gta6-port/releases/latest"
 
 ENGINE_ROOT = Path.home() / ".local" / "share" / "AconteseAMDLegacy" / "app"
@@ -854,7 +854,7 @@ hair_quality 1
         "LARP_AMBIENT_SPECULAR",
     }
     overrides = {
-        "LARP_CAPTION_NAME": "Gamer Bunker BR v5.4 — Grand Theft Auto VI",
+        "LARP_CAPTION_NAME": "Gamer Bunker BR v5.5 — Grand Theft Auto VI",
         "LARP_TRAFFIC_DENSITY": p["traffic"],
         "LARP_CROWD_DENSITY": p["crowd"],
         "LARP_MIP_BIAS": "auto",
@@ -1232,22 +1232,22 @@ class GamerBunkerApp:
     def _apply_css(self):
         if SPLASH_IMG.exists():
             bg_rule = (
-                'background-image: linear-gradient(135deg, rgba(8,10,18,0.88) 0%, '
-                'rgba(14,12,28,0.80) 55%, rgba(6,16,26,0.92) 100%), '
+                'background-image: linear-gradient(135deg, rgba(15,10,22,0.90) 0%, '
+                'rgba(28,12,32,0.84) 55%, rgba(24,14,10,0.92) 100%), '
                 f'url("file://{SPLASH_IMG}"); background-size: cover; background-position: center;'
             )
         else:
-            bg_rule = "background: linear-gradient(135deg, #090d18, #140f24, #081826);"
+            bg_rule = "background: linear-gradient(135deg, #0f0a16, #1c0c20, #180e0a);"
 
         css = f"""
         window {{
             {bg_rule}
-            color: #eef2ff;
+            color: #f6eefc;
             font-family: "Noto Sans", "DejaVu Sans", sans-serif;
         }}
         .glass-card {{
-            background-color: rgba(11, 15, 26, 0.82);
-            border: 1px solid rgba(255, 255, 255, 0.11);
+            background-color: rgba(20, 12, 30, 0.84);
+            border: 1px solid rgba(255, 115, 0, 0.25);
             border-radius: 12px;
             padding: 10px 14px;
         }}
@@ -1260,74 +1260,73 @@ class GamerBunkerApp:
         .brand-sub {{
             font-size: 11.5px;
             font-weight: 700;
-            color: #00e5ff;
+            color: #ff944d;
             letter-spacing: 1px;
         }}
         .tag-pill {{
-            background: linear-gradient(90deg, rgba(255,46,136,0.28), rgba(0,229,255,0.22));
-            border: 1px solid rgba(255, 46, 136, 0.55);
+            background: linear-gradient(90deg, rgba(255,20,147,0.34), rgba(255,115,0,0.30));
+            border: 1px solid rgba(255, 20, 147, 0.68);
             border-radius: 999px;
             padding: 4px 12px;
             font-size: 11px;
             font-weight: 800;
-            color: #ffd6ea;
+            color: #ffe2f2;
         }}
         .section-lbl {{
             font-size: 11px;
             font-weight: 800;
-            color: #8fa3c7;
+            color: #ffb07a;
             letter-spacing: 1.2px;
         }}
         .hw-lbl {{
             font-size: 11.5px;
-            color: #b7c8e6;
+            color: #e6c7df;
         }}
         .status-lbl {{
             font-size: 12px;
             font-weight: 600;
-            color: #7ef7c7;
+            color: #8cf7c5;
         }}
         .desc-lbl {{
             font-size: 11.5px;
-            color: #cfd9ec;
+            color: #f0dcf7;
         }}
         button.prof-btn {{
             background-image: none;
-            background-color: rgba(20, 26, 44, 0.78);
+            background-color: rgba(28, 16, 40, 0.82);
             border: 1px solid rgba(255, 255, 255, 0.14);
             border-radius: 10px;
-            color: #d6e2f7;
+            color: #f2dff8;
             font-weight: 700;
             font-size: 12px;
             padding: 9px 10px;
         }}
         button.prof-btn:hover {{
-            background-color: rgba(34, 45, 76, 0.90);
-            border-color: rgba(0, 229, 255, 0.55);
+            background-color: rgba(46, 22, 58, 0.92);
+            border-color: rgba(255, 115, 0, 0.65);
         }}
         button.prof-active {{
-            background-image: linear-gradient(90deg, rgba(255, 46, 136, 0.32), rgba(0, 229, 255, 0.24));
-            border: 1.5px solid #00e5ff;
+            background-image: linear-gradient(90deg, rgba(255, 20, 147, 0.36), rgba(255, 115, 0, 0.30));
+            border: 1.5px solid #ff1493;
             color: #ffffff;
         }}
         button.chip-btn {{
             background-image: none;
-            background-color: rgba(18, 24, 40, 0.80);
+            background-color: rgba(26, 15, 38, 0.82);
             border: 1px solid rgba(255, 255, 255, 0.14);
             border-radius: 8px;
-            color: #c5d4ee;
+            color: #ebd4f2;
             font-weight: 700;
             font-size: 11px;
             padding: 5px 11px;
         }}
         button.chip-active {{
-            background-image: none;
-            background-color: rgba(0, 229, 255, 0.22);
-            border-color: #00e5ff;
+            background-image: linear-gradient(90deg, rgba(255, 20, 147, 0.34), rgba(255, 115, 0, 0.28));
+            border-color: #ff7300;
             color: #ffffff;
         }}
         button.play-btn {{
-            background-image: linear-gradient(90deg, #ff2e88 0%, #ff6b2b 52%, #00c6ff 100%);
+            background-image: linear-gradient(90deg, #ff1493 0%, #ff5533 52%, #ff7300 100%);
             border: none;
             border-radius: 12px;
             color: #ffffff;
@@ -1337,7 +1336,7 @@ class GamerBunkerApp:
             padding: 12px 20px;
         }}
         button.play-btn:hover {{
-            background-image: linear-gradient(90deg, #ff4796 0%, #ff8247 52%, #29d4ff 100%);
+            background-image: linear-gradient(90deg, #ff3ba7 0%, #ff6e4a 52%, #ff8c26 100%);
         }}
         button.util-btn {{
             background-image: none;

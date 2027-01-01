@@ -1799,6 +1799,208 @@ local function teleportar_offset(dx, dy, dz, aviso)
   end
 end
 
+local function teleportar_coord(x, y, z, nome)
+  local me = vh.native("PLAYER::PLAYER_PED_ID")
+  if not me then return vh.notify("Aguarde o jogo carregar!") end
+  local ok_v, car = pcall(vh.native, "PED::GET_VEHICLE_PED_IS_USING", me, false)
+  local ent = (ok_v and car) and car or me
+  pcall(vh.native, "ENTITY::SET_ENTITY_COORDS", ent, { x = x, y = y, z = z }, false, false, false, false, -1.0)
+  vh.notify("Teleportado: " .. tostring(nome))
+end
+
+-- ===== v5.5 ARMAS ESPECIAIS, CARRO TURBO, TRABALHOS EXTRAS & IMPORTADOR =====
+local explosive_ammo = false
+local fire_ammo = false
+local explosive_melee = false
+local gravity_shots = false
+local car_jump = false
+local last_car_jump_tick = 0
+local car_drift = false
+local car_neon_idx = 0
+local car_motor_mult = 1
+
+local function aplicar_motor_turbo(mult)
+  car_motor_mult = mult
+  local me = vh.native("PLAYER::PLAYER_PED_ID")
+  if not me then return vh.notify("Aguarde o jogo carregar!") end
+  local ok_v, car = pcall(vh.native, "PED::GET_VEHICLE_PED_IS_USING", me, false)
+  if not (ok_v and car) then return vh.notify("Entre em um veiculo primeiro!") end
+  local boost = mult == 4 and 60.0 or (mult == 2 and 30.0 or 0.0)
+  pcall(vh.native, "VEHICLE::MODIFY_VEHICLE_TOP_SPEED", car, boost)
+  pcall(vh.native, "VEHICLE::SET_VEHICLE_CHEAT_POWER_INCREASE", car, mult * 1.0)
+  vh.notify("Motor Turbo: " .. tostring(mult) .. "x aplicado!")
+end
+
+local NEON_CORES = {
+  { nome = "OFF",            r = 0,   g = 0,   b = 0 },
+  { nome = "Rosa Choque",    r = 255, g = 20,  b = 147 },
+  { nome = "Laranja Neon",   r = 255, g = 115, b = 0 },
+  { nome = "Ciano Turbo",    r = 0,   g = 245, b = 212 },
+}
+
+local function alternar_neon_carro()
+  local me = vh.native("PLAYER::PLAYER_PED_ID")
+  if not me then return vh.notify("Aguarde o jogo carregar!") end
+  local ok_v, car = pcall(vh.native, "PED::GET_VEHICLE_PED_IS_USING", me, false)
+  if not (ok_v and car) then return vh.notify("Entre em um veiculo primeiro!") end
+  car_neon_idx = (car_neon_idx % #NEON_CORES) + 1
+  local nc = NEON_CORES[car_neon_idx]
+  local on = nc.nome ~= "OFF"
+  for s = 0, 3 do
+    pcall(vh.native, "VEHICLE::_SET_VEHICLE_NEON_LIGHT_ENABLED", car, s, on)
+  end
+  if on then
+    pcall(vh.native, "VEHICLE::_SET_VEHICLE_NEON_LIGHTS_COLOUR", car, nc.r, nc.g, nc.b)
+  end
+  vh.notify("Neon do Carro: " .. nc.nome)
+end
+
+-- Trabalhos Extras: Cacador de Fuga (Policia) + Entrega Expressa de Moto
+local fuga_ativa = nil
+local entrega_ativa = nil
+
+local function limpar_fuga(avisar)
+  if not fuga_ativa then
+    if avisar then vh.notify("Nenhuma perseguicao policial ativa.") end
+    return
+  end
+  local f = fuga_ativa
+  fuga_ativa = nil
+  if f.marker then pcall(vh.marker_remove, f.marker) end
+  if f.carro then pcall(vh.delete_entity, f.carro) end
+  if f.alvo then pcall(vh.delete_entity, f.alvo) end
+  if avisar then vh.notify("Perseguicao cancelada.") end
+end
+
+local function iniciar_cacador_fuga()
+  local me = vh.native("PLAYER::PLAYER_PED_ID")
+  if not me then return vh.notify("Aguarde o jogo carregar!") end
+  limpar_fuga(false)
+  local pos, head = ponto_spawn_alvo(75, 130)
+  if not pos then return vh.notify("Va para uma rua aberta para iniciar!") end
+  local akey = escolher_ped_alvo({ "cs_maleek_rivers", "cs_luis", "cs_drequan" })
+  local ok_v, vkey = pcall(vh.find_model, "comet")
+  if not (ok_v and vkey) then local _, vk2 = pcall(vh.find_model, "futo"); vkey = vk2 end
+  if not (akey and vkey) then return vh.notify("Falha ao preparar perseguicao.") end
+  local ok_c, car = pcall(vh.spawn_vehicle, vkey, pos, head)
+  local ok_p, ped = pcall(vh.spawn_ped, akey, { x = pos.x + 1.5, y = pos.y, z = pos.z + 0.3 }, head)
+  if not (ok_c and car and ok_p and ped) then return vh.notify("Tente novamente em outra rua!") end
+  pcall(vh.native, "PED::SET_PED_INTO_VEHICLE", ped, car, -1)
+  pcall(vh.native, "TASK::TASK_VEHICLE_DRIVE_WANDER", ped, car, 35.0, 786603, false)
+  local m = nil
+  local ok_m, m1 = pcall(vh.marker_add_for, ped, "objective")
+  if ok_m and m1 then
+    m = m1
+    pcall(vh.marker_name, m, "FUGITIVO ($1.200)")
+    pcall(vh.marker_colour, m, 255, 60, 60, 255)
+  end
+  fuga_ativa = { alvo = ped, carro = car, marker = m }
+  vh.notify("CACADOR DE FUGA: Suspeito em alta velocidade! Intercepte ou elimine ($1.200)!")
+end
+
+local function limpar_entrega(avisar)
+  if not entrega_ativa then
+    if avisar then vh.notify("Nenhuma entrega ativa.") end
+    return
+  end
+  local e = entrega_ativa
+  entrega_ativa = nil
+  if e.marker then pcall(vh.marker_remove, e.marker) end
+  if avisar then vh.notify("Entrega cancelada.") end
+end
+
+local function iniciar_entrega_moto()
+  local me = vh.native("PLAYER::PLAYER_PED_ID")
+  if not me then return vh.notify("Aguarde o jogo carregar!") end
+  limpar_entrega(false)
+  if not in_vehicle(me) then
+    local _, bkey = pcall(vh.find_model, "bati")
+    if not bkey then _, bkey = pcall(vh.find_model, "akuma") end
+    if bkey then
+      local ok_mc, mc = pcall(vh.native, "ENTITY::GET_ENTITY_COORDS", me, false)
+      local hd = pcall(vh.native, "ENTITY::GET_ENTITY_HEADING", me) or 0.0
+      if ok_mc and mc then
+        local ok_sp, bike = pcall(vh.spawn_vehicle, bkey, { x = mc.x + 2.2, y = mc.y + 1.5, z = mc.z + 0.4 }, hd)
+        if ok_sp and bike then pcall(vh.native, "PED::SET_PED_INTO_VEHICLE", me, bike, -1) end
+      end
+    end
+  end
+  local dest, _ = ponto_spawn_alvo(260, 520)
+  if not dest then return vh.notify("Nao foi possivel gerar destino agora.") end
+  local m = nil
+  local ok_m, m1 = pcall(vh.marker_add, dest, "objective")
+  if ok_m and m1 then
+    m = m1
+    pcall(vh.marker_name, m, "ENTREGA EXPRESS ($650)")
+    pcall(vh.marker_colour, m, 255, 115, 0, 255)
+  end
+  pcall(vh.native, "HUD::SET_NEW_WAYPOINT", dest.x, dest.y)
+  entrega_ativa = { dest = dest, marker = m }
+  vh.notify("ENTREGA EXPRESSA: Leve o pacote ate o pino laranja no GPS ($650)!")
+end
+
+vh.every(500, function()
+  local me = vh.native("PLAYER::PLAYER_PED_ID")
+  if not me then return end
+  if fuga_ativa then
+    local f = fuga_ativa
+    if entidade_esta_morta(f.alvo) then
+      fuga_ativa = nil
+      if f.marker then pcall(vh.marker_remove, f.marker) end
+      creditar_dinheiro_real(1200)
+      vh.notify("FUGITIVO CAPTURADO! Recompensa: +$1.200!")
+      local oc, oa = f.carro, f.alvo
+      vh.after(12000, function()
+        if oc then pcall(vh.delete_entity, oc) end
+        if oa then pcall(vh.delete_entity, oa) end
+      end)
+    end
+  end
+  if entrega_ativa then
+    local e = entrega_ativa
+    local ok_mc, mc = pcall(vh.native, "ENTITY::GET_ENTITY_COORDS", me, false)
+    if ok_mc and mc and distancia_3d(mc, e.dest) <= 15.0 then
+      entrega_ativa = nil
+      if e.marker then pcall(vh.marker_remove, e.marker) end
+      creditar_dinheiro_real(650)
+      vh.notify("ENTREGA CONCLUIDA! Voce ganhou +$650!")
+    end
+  end
+end)
+
+local function carregar_mods_extras_importados()
+  local out = {}
+  local ok_r, raw = pcall(vh.read_file, "addons.lua")
+  if ok_r and type(raw) == "string" and raw ~= "" then
+    local fn, err = load(raw, "addons.lua")
+    if fn then
+      local ok_run, res = pcall(fn)
+      if ok_run and type(res) == "table" then
+        for _, it in ipairs(res) do
+          if type(it) == "table" and it.label and it.on_select then
+            out[#out + 1] = it
+          end
+        end
+      end
+    else
+      out[#out + 1] = { label = "Erro addons.lua", tag = "ERRO", desc = tostring(err), on_select = function() vh.notify("Erro em addons.lua") end }
+    end
+  end
+  if #out == 0 then
+    out[#out + 1] = {
+      label = "Como Importar Mods",
+      tag = "ADDONS",
+      color = 0xFF7300FF,
+      desc = "Coloque mods Lua em mods/scripts/ ou crie addons.lua e aperte Insert!",
+      action_label = "Ver Ajuda  >",
+      on_select = function()
+        vh.notify("Coloque pastas em engine/amd/mods/scripts/ ou crie addons.lua e aperte Insert!")
+      end,
+    }
+  end
+  return out
+end
+
 -- Loop leve 500ms: ZERO custo quando nenhum toggle estiver ativado!
 vh.every(500, function()
   if not (god_mode or stamina_inf or no_ragdoll or fast_run or ped_invisible
@@ -1833,11 +2035,43 @@ vh.every(500, function()
   end
 end)
 
--- Frame hook ultra-leve: retorna na linha 1 se Super Pulo / Camera Lenta / Relogio Pausado estiverem OFF!
+-- Frame hook ultra-leve: retorna na linha 1 se nenhum mod por-frame estiver ativo!
 vh.on_frame(function()
-  if not (super_jump or clock_frozen or game_speed ~= 1.0) then return end
+  if not (super_jump or clock_frozen or game_speed ~= 1.0 or explosive_ammo or fire_ammo or explosive_melee or gravity_shots or car_jump) then return end
   if clock_frozen then pcall(vh.native, "CLOCK::PAUSE_CLOCK", true, false) end
   if game_speed ~= 1.0 then pcall(vh.native, "MISC::SET_TIME_SCALE", game_speed) end
+  local pid = nil
+  if explosive_ammo or fire_ammo or explosive_melee or gravity_shots then
+    local ok_p, p = pcall(vh.native, "PLAYER::PLAYER_ID")
+    if ok_p and p then pid = p end
+  end
+  if pid then
+    if explosive_ammo then pcall(vh.native, "MISC::SET_EXPLOSIVE_AMMO_THIS_FRAME", pid) end
+    if fire_ammo then pcall(vh.native, "MISC::SET_FIRE_AMMO_THIS_FRAME", pid) end
+    if explosive_melee then pcall(vh.native, "MISC::SET_EXPLOSIVE_MELEE_THIS_FRAME", pid) end
+    if gravity_shots and vh.raycast then
+      local ok_f, firing = pcall(vh.native, "PED::IS_PED_SHOOTING", vh.native("PLAYER::PLAYER_PED_ID"))
+      if ok_f and firing then
+        local ok_rc, hit = pcall(vh.raycast, 120.0)
+        if ok_rc and hit and hit.entity then
+          pcall(vh.native, "ENTITY::APPLY_FORCE_TO_ENTITY", hit.entity, 1, 0.0, 0.0, 28.0, 0.0, 0.0, 0.0, 0, false, true, true, false, true)
+        end
+      end
+    end
+  end
+  if car_jump and vh.key_pressed and vh.key_pressed("SPACE") then
+    local now = vh.ticks() or 0
+    if now - last_car_jump_tick > 650 then
+      local me = vh.native("PLAYER::PLAYER_PED_ID")
+      if me and in_vehicle(me) then
+        local ok_v, car = pcall(vh.native, "PED::GET_VEHICLE_PED_IS_USING", me, false)
+        if ok_v and car then
+          last_car_jump_tick = now
+          pcall(vh.native, "ENTITY::APPLY_FORCE_TO_ENTITY", car, 1, 0.0, 0.0, 12.5, 0.0, 0.0, 0.0, 0, false, true, true, false, true)
+        end
+      end
+    end
+  end
   if super_jump and vh.key_pressed and vh.key_pressed("SPACE") then
     local now = vh.ticks() or 0
     if now - last_jump_tick > 650 then
@@ -2340,6 +2574,82 @@ if hub then
           color = 0xFF5A5AFF,
           action_label = "Cancelar  >",
           on_select = function() limpar_uber(true) end,
+        },
+        {
+          label = "Cacador de Fuga",
+          tag = "$1.200",
+          desc = "Perseguicao policial: intercepte o fugitivo!",
+          color = 0xFF5A5AFF,
+          action_label = "Iniciar  >",
+          close_before = true,
+          on_select = iniciar_cacador_fuga,
+        },
+        {
+          label = "Entrega Moto",
+          tag = "$650",
+          desc = "Entrega expressa de moto ate o GPS!",
+          color = 0xFF7300FF,
+          action_label = "Iniciar  >",
+          close_before = true,
+          on_select = iniciar_entrega_moto,
+        },
+      },
+    },
+    {
+      name = "Carro Turbo",
+      items = {
+        {
+          label = function() return car_jump and "Pulo Carro: ON" or "Pulo Carro: OFF" end,
+          tag = "ESPACO",
+          color = 0xFF1493FF,
+          desc = "Aperte ESPACO dirigindo para pular com o carro!",
+          action_label = "Alternar  >",
+          on_select = function()
+            car_jump = not car_jump
+            vh.notify(car_jump and "Pulo de Carro ATIVADO (Espaco)!" or "Pulo de Carro desativado.")
+          end,
+        },
+        {
+          label = "Super Freio",
+          tag = "FREIO",
+          color = 0xFF7300FF,
+          desc = "Para o veiculo instantaneamente!",
+          action_label = "Frear Agora  >",
+          on_select = function()
+            local me = vh.native("PLAYER::PLAYER_PED_ID")
+            local ok_v, car = me and pcall(vh.native, "PED::GET_VEHICLE_PED_IS_USING", me, false)
+            if ok_v and car then
+              pcall(vh.native, "VEHICLE::SET_VEHICLE_FORWARD_SPEED", car, 0.0)
+              vh.notify("Super Freio aplicado!")
+            else
+              vh.notify("Entre em um veiculo primeiro!")
+            end
+          end,
+        },
+        { label = "Motor Turbo 2x", tag = "2X", color = 0x00F5D4FF, desc = "Dobra a potencia e velocidade maxima!", action_label = "Ativar 2x  >", on_select = function() aplicar_motor_turbo(2) end },
+        { label = "Motor Turbo 4x", tag = "4X", color = 0xFF1493FF, desc = "Quadruplica a potencia do motor!", action_label = "Ativar 4x  >", on_select = function() aplicar_motor_turbo(4) end },
+        { label = "Motor Normal 1x",tag = "1X", color = 0x2ECC71FF, desc = "Volta o motor ao padrao.", action_label = "Normal 1x  >", on_select = function() aplicar_motor_turbo(1) end },
+        {
+          label = function() return car_drift and "Drift Mode: ON" or "Drift Mode: OFF" end,
+          tag = "DRIFT",
+          color = 0xFFC43DFF,
+          desc = "Reduz aderencia para fazer drift facil!",
+          action_label = "Alternar  >",
+          on_select = function()
+            car_drift = not car_drift
+            local me = vh.native("PLAYER::PLAYER_PED_ID")
+            local ok_v, car = me and pcall(vh.native, "PED::GET_VEHICLE_PED_IS_USING", me, false)
+            if ok_v and car then pcall(vh.native, "VEHICLE::SET_VEHICLE_REDUCE_GRIP", car, car_drift) end
+            vh.notify(car_drift and "Drift Mode ATIVADO!" or "Drift Mode desativado.")
+          end,
+        },
+        {
+          label = function() return "Neon: " .. NEON_CORES[(car_neon_idx % #NEON_CORES) + 1].nome end,
+          tag = "NEON",
+          color = 0xFF7300FF,
+          desc = "Liga neon Rosa Choque, Laranja ou Ciano embaixo do carro!",
+          action_label = "Trocar Neon  >",
+          on_select = alternar_neon_carro,
         },
       },
     },
@@ -2852,6 +3162,12 @@ if hub then
           name = "Teleporte",
           items = {
             { label = "Ir p/ Marcador", tag = "WAYPOINT", color = 0xFF1493FF, desc = "Teleporta para o pino marcado no mapa!", action_label = "Teleportar  >", close_before = true, on_select = teleportar_waypoint },
+            { label = "Praia (Ocean)", tag = "PRAIA",    color = 0xFF7300FF, desc = "Vai direto para a praia de Vice City!", action_label = "Ir  >", close_before = true, on_select = function() teleportar_coord(320.0, -980.0, 29.0, "Praia") end },
+            { label = "Aeroporto VCI", tag = "AVIAO",    color = 0x00F5D4FF, desc = "Vai para a pista do aeroporto!", action_label = "Ir  >", close_before = true, on_select = function() teleportar_coord(-1250.0, -2400.0, 14.0, "Aeroporto") end },
+            { label = "Centro Cidade", tag = "CENTRO",   color = 0xB967FFFF, desc = "Vai para o centro urbano!", action_label = "Ir  >", close_before = true, on_select = function() teleportar_coord(-180.0, -600.0, 34.0, "Centro") end },
+            { label = "Porto Viceport",tag = "PORTO",    color = 0xFFC43DFF, desc = "Vai para a area portuaria!", action_label = "Ir  >", close_before = true, on_select = function() teleportar_coord(850.0, -2850.0, 6.0, "Porto") end },
+            { label = "Casa do Jason", tag = "CASA",     color = 0xFF1493FF, desc = "Volta para a regiao das Keys / Casa!", action_label = "Ir  >", close_before = true, on_select = function() teleportar_coord(-280.0, -3400.0, 5.0, "Casa do Jason") end },
+            { label = "Norte / Serra", tag = "SERRA",    color = 0x2ECC71FF, desc = "Vai para as estradas ao norte!", action_label = "Ir  >", close_before = true, on_select = function() teleportar_coord(120.0, 1400.0, 35.0, "Norte / Serra") end },
             { label = "Subir +30m",    tag = "CIMA",     color = 0x00F5D4FF, desc = "Move 30 metros para cima.", action_label = "Subir  >", close_before = true, on_select = function() teleportar_offset(0.0, 0.0, 30.0, "Subiu +30m!") end },
             { label = "Avancar +30m",  tag = "FRENTE",   color = 0xB967FFFF, desc = "Move 30 metros para frente.", action_label = "Avancar  >", close_before = true, on_select = function() teleportar_offset(0.0, 30.0, 1.5, "Avancou +30m!") end },
             { label = "Buscar Ped",    tag = "BUSCA",    color = 0xFF70A6FF, desc = "Busca qualquer personagem ou animal!", action_label = "Abrir Busca  >", close_before = true, on_select = abrir_busca_visual },
@@ -2947,6 +3263,16 @@ if hub then
           end)(),
         },
         { name = "Pistolas/Revolv", items = build_weapon_items("pistol", false) },
+        {
+          name = "Armas Esp.",
+          items = {
+            { label = function() return explosive_ammo and "Tiro Explosivo: ON" or "Tiro Explosivo: OFF" end, tag = "EXPLOSAO", color = 0xFF1493FF, desc = "Suas balas explodem ao atingir o alvo!", action_label = "Alternar  >", on_select = function() explosive_ammo = not explosive_ammo; vh.notify(explosive_ammo and "Tiro Explosivo ATIVADO!" or "Tiro Explosivo desativado.") end },
+            { label = function() return fire_ammo and "Municao Fogo: ON" or "Municao Fogo: OFF" end, tag = "INCENDIO", color = 0xFF7300FF, desc = "Tiros colocam fogo nos alvos!", action_label = "Alternar  >", on_select = function() fire_ammo = not fire_ammo; vh.notify(fire_ammo and "Municao de Fogo ATIVADA!" or "Municao de Fogo desativada.") end },
+            { label = function() return explosive_melee and "Soco Explosivo: ON" or "Soco Explosivo: OFF" end, tag = "SOCO", color = 0xFFC43DFF, desc = "Seus socos causam explosao!", action_label = "Alternar  >", on_select = function() explosive_melee = not explosive_melee; vh.notify(explosive_melee and "Soco Explosivo ATIVADO!" or "Soco Explosivo desativado.") end },
+            { label = function() return gravity_shots and "Gravidade Tiros: ON" or "Gravidade Tiros: OFF" end, tag = "VOAR", color = 0x00F5D4FF, desc = "Tiros arremessam carros e alvos para o alto!", action_label = "Alternar  >", on_select = function() gravity_shots = not gravity_shots; vh.notify(gravity_shots and "Gravidade nos Tiros ATIVADA!" or "Gravidade nos Tiros desativada.") end },
+          },
+        },
+        { name = "Mods Extras", items = carregar_mods_extras_importados() },
         { name = "Rifles",     items = build_weapon_items("rifle", false) },
         { name = "Explosivos", items = build_weapon_items("explos", false) },
         {
