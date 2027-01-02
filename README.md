@@ -88,6 +88,8 @@ Se o jogo **não abrir**, aparecer **erro de `.dll`**, ou o **Mod Menu `F4` não
 
 ## 🐧 Como Instalar e Rodar no Linux (1 Comando Automático)
 
+> 🚀 **Linux Recomendado para Máximo FPS (AMD RX 580 / RX 590):** **[Baixar CachyOS Oficial (cachyos.org/download)](https://cachyos.org/download/)** — clique no link para ir direto à página oficial de download do **CachyOS**!
+
 ![Guia de Instalação Linux v5.5](assets/guia-instalacao-linux-v54.png)
 
 ### ⚡ Jeito Mais Fácil (À Prova de Erro — Copiar e Colar 1 Comando)
